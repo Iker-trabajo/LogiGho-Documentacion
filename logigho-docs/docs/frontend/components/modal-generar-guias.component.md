@@ -10,7 +10,7 @@ Tipo: componente
 
 **Selector:** `app-modal-table`  
 **Ubicación:** `src/app/components/modal-generar-guias/modal-generar-guias`  
-**Acceso:** Autenticado | usado desde el vista de pedidos de el modulo tienda
+**Acceso:** Autenticado | usado desde el vista de pedidos de el modulo tienda (botón "Generar guías" de Pedidos, en la vista clásica y en **Aurora**)
 
 ---
 
@@ -45,6 +45,26 @@ Desde esta pantalla, los operadores pueden seleccionar una carga específica y e
 | `toggleChecked` | `boolean`     | Indica si se deben cargar alarmas al generar las guías (default: `true`)    |
 | `isGenerating`  | `boolean`     | Flag anti-doble ejecución: bloquea una segunda llamada a `cargaPreenvios`   |
 | `selectedCarga` | `string`      | Id de la carga seleccionada en el filtro; `"0"` o vacío significa "Todos"   |
+| `generandoRelacion` | `boolean` | Mientras se genera la relación de despacho                                |
+| `brilloRelacion` / `avisoRelacionNuevo` | `boolean` | Latido y mensaje automático del botón cuando aparecen guías nuevas; etiqueta «Nuevo» y globo las primeras veces |
+
+### Getters
+
+| Getter | Tipo | Descripción |
+| --- | --- | --- |
+| `cargaElegida` | `boolean` | Hay una carga concreta elegida (no "Todos") |
+| `guiasGeneradas` | `string[]` | Números de guía de la carga elegida (`NumeroPreenvio` o `Numeropreenvio`) |
+
+---
+
+## Relación de despacho
+
+En la fila de botones, junto a "Generar Guías" y "Ejecutar Validaciones", está **"Relación de despacho (N)"**: genera el PDF de la relación de despacho de las guías de la carga que ya tienen número y las guarda en el Histórico, con el servicio compartido `RelacionDesdeGeneracionService`. Ver [Relación desde los flujos que generan guías](../views/logistica/relacion-despacho/relacion-despacho.md#relacion-desde-los-flujos-que-generan-guias).
+
+- Se activa con una carga elegida y al menos una guía con número. Como `cargaPreenvios` es asíncrono, los números aparecen al **volver a abrir** el modal.
+- Mismos estilos que en Genera guías y Resultados (`@include aviso.estilos`), con el alto y tamaño de letra de los botones vecinos.
+- `filterRows()` llama a `revisarAvisoRelacion()` (privado): si hay más guías que la última vez, el botón late y el mensaje sale solo unos segundos.
+- `generarRelacionDespacho()` y `cerrarAvisoRelacion()` funcionan igual que en [Genera guías](../views/tienda/pedidos-masivo/genera-guias/genera-guias.md#relacion-de-despacho).
 
 ---
 
@@ -56,6 +76,7 @@ Desde esta pantalla, los operadores pueden seleccionar una carga específica y e
 | `ConsumoGenericoService`  | `insertarGenerico`  | `cargaPreenvios`                            | Al confirmar "Generar Guías"    |
 | `ConsumoGenericoService`  | `insertarGenerico`  | `validacionPedidos`                         | Al pulsar "Ejecutar Validaciones"|
 | `DecompressionService`    | `decompressGzip`    | —                                           | Descomprimir respuesta de tamaños|
+| `RelacionDesdeGeneracionService` | `generar`    | `PedidosInter`, `HistorialDespachos`        | Al pulsar "Relación de despacho" |
 
 ---
 
@@ -106,6 +127,7 @@ exportToCSV()
 
 | Fecha      | Autor              | Cambio                                                                           |
 | ---------- | ------------------ | -------------------------------------------------------------------------------- |
+| 2026-11-30 | Yadilton Torres    | Botón «Relación de despacho (N)» junto a Generar Guías y Ejecutar Validaciones (PDF + Histórico), también en Aurora. |
 | 2026-06-12 | Adaberto González  | Correcciones y mejoras en el proceso de generación de guías, optimizando la validación de pedidos cargados, el funcionamiento de los filtros, el manejo de operaciones asíncronas y la limpieza de código no utilizado para mejorar la estabilidad y mantenibilidad del módulo.           |
 
 ---

@@ -80,3 +80,34 @@ flowchart TD
     CC -->|Si, unir lotes| CD[getGuiasDeLote de cada lote]
     CD --> CE[generarPdfDespacho por partes: PDF sin archivar]
 ```
+
+## Relación desde los flujos que generan guías
+
+Mismo resultado que **Exportar PDF** (PDF por tienda + lote en `HistorialDespachos`), pero disparado desde la pantalla donde se creó la guía. Ver [Relación desde los flujos que generan guías](relacion-despacho.md#relacion-desde-los-flujos-que-generan-guias).
+
+```mermaid
+flowchart TD
+    A1[Modal uno a uno: guía creada] --> B[Botón Relación de despacho]
+    A2[Genera guías: carga con NumeroPreenvio] --> B
+    A3[Flujo por pasos: Resultados, aceptadas Cargado] --> B
+    A4[Modal Generar guías: carga con número] --> B
+
+    B --> C[RelacionDesdeGeneracionService.generar]
+    C --> D[Quitar repetidos y dejar solo números]
+    D --> E[buscarGuiasEnHistorial de 200 en 200]
+    E --> F{Ya tiene relación?}
+    F -->|Si| F1[Ya tenían: no se repite]
+    F -->|No| G[buscarPedidosPorGuias de 200 en 200]
+    G --> H{Está en PedidosInter?}
+    H -->|No| H1[No entraron: todavía no aparece en pedidos]
+    H -->|Si| I{validarEstadoGuia}
+    I -->|Estado avanzado| I1[No entraron: motivo del estado]
+    I -->|Válida| J[Agrupar por tienda, chunks de 250]
+    J --> K[generarPdfDespacho]
+    K --> L[archivarLote: POST HistorialDespachos con IdLote]
+    L --> M[DELETE en InventarioAdmision si estaba pendiente]
+    M --> N[Resumen: Generadas / Ya tenían / No entraron]
+    F1 --> N
+    H1 --> N
+    I1 --> N
+```

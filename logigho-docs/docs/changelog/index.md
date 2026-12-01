@@ -79,6 +79,16 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ### Documentación
 - Nueva: [Forma de la tienda](../frontend/core/forma-tienda.md). Detalle en [comercial-2026-11](comercial-2026-11.md) y [perfil-2026-11](perfil-2026-11.md).
+## [2026-11-27] — Registro como persona natural o empresa (backend en PreProd; front en PR; pendiente de producción)
+
+### Nuevas funcionalidades
+- `/app/registro` permite registrarse como **persona natural** (igual que antes) o como **empresa** (razón social, NIT con dígito de verificación, representante legal y nombre comercial opcional). `Users` gana `tipoPersona` y, en empresa, `tipoDocumento: NIT`, `documento` y el subdocumento `empresa`.
+
+### Cambios
+- Los campos nuevos del API son opcionales: sin ellos, el registro es el de siempre. Limitación: `/registerContact` aún descarta los campos de empresa (M-421).
+
+### Documentación
+- Detalle completo en [Registro como persona natural o empresa](registro-empresa-2026-11.md) y [ADR-AUT-004](../arquitectura/adr/autenticacion/ADR-AUT-004-registro-persona-natural-o-empresa.md).
 
 ---
 

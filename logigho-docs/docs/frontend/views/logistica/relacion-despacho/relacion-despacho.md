@@ -4,7 +4,7 @@
 
 ## Autor: Adalberto González
 Fecha creación: 2026-07-27  
-Última actualización: 2026-10-26  
+Última actualización: 2026-11-30  
 Estado: desarrollo  
 Tipo: módulo (1 vista + 1 componente hijo + 2 componentes genéricos compartidos)
 
@@ -14,9 +14,10 @@ Tipo: módulo (1 vista + 1 componente hijo + 2 componentes genéricos compartido
 
 1. [Vista: RelacionDespachoComponent](#1-vista-relaciondespachocomponent)
 2. [Histórico de lotes](#historico-de-lotes)
-3. [Helpers (store, repository, rules, pdf)](#helpers)
-4. [Componente: CargaMasivaComponent](components/carga-masiva.md)
-5. [Diagrama de flujo](relacion-despacho-flujo.md)
+3. [Relación desde los flujos que generan guías](#relacion-desde-los-flujos-que-generan-guias)
+4. [Helpers (store, repository, rules, pdf)](#helpers)
+5. [Componente: CargaMasivaComponent](components/carga-masiva.md)
+6. [Diagrama de flujo](relacion-despacho-flujo.md)
 
 ---
 
@@ -89,9 +90,13 @@ relacion-despacho/
 │   ├── despacho.repository.ts / .spec.ts
 │   ├── despacho.repository.fake.ts     # repositorio falso, solo para pruebas
 │   ├── despacho.rules.ts / .spec.ts
-│   └── despacho-pdf.helper.ts
+│   ├── despacho-pdf.helper.ts
+│   ├── relacion-desde-generacion.service.ts  # relación desde los flujos que generan guías
+│   └── aviso-nueva-funcion.ts                # cuántas veces se mostró el aviso «Nuevo» (localStorage)
 └── models/despacho.models.ts
 ```
+
+Los estilos del botón y del aviso que usan los flujos de generación de guías están fuera del módulo, en `src/scss/lared/_aviso-relacion.scss` (ver [Relación desde los flujos que generan guías](#relacion-desde-los-flujos-que-generan-guias)).
 
 El archivo móvil se carga después del de PC, así que solo sobrescribe lo necesario por tamaño de pantalla.
 
@@ -380,6 +385,67 @@ Tarjeta blanca con:
 
 ---
 
+### Relación desde los flujos que generan guías
+
+**Criterio de aceptación:** al terminar de generar una guía (uno a uno, masivo o cualquier otro flujo), poder generar la relación de despacho de esa guía con su número, sin pasar por esta pantalla.
+
+Cada pantalla que crea guías tiene un botón **"Relación de despacho"**. Todos llaman al mismo servicio, `RelacionDesdeGeneracionService` (`helpers/relacion-desde-generacion.service.ts`), que hace lo mismo que **Exportar PDF** de este módulo y deja el lote en el **Histórico**.
+
+#### Dónde está el botón
+
+| Flujo | Pantalla | Dónde | De dónde saca las guías |
+|---|---|---|---|
+| Uno a uno | [Modal de creación de pedidos](../../../components/modal-creacion-pedidos.component.md) (Pedidos, vista clásica y **Aurora**) | Pie del modal, entre "Anterior" y "Finalizar", solo después de generar la guía | El número que devuelve `creacionGuia` |
+| Masivo clásico | [Genera guías](../../tienda/pedidos-masivo/genera-guias/genera-guias.md) (Pedidos masivo → Genera guías) | Fila de botones, junto a "Exportar CSV": **"Relación de despacho (N)"** | Filas de la carga con número de guía (`NumeroPreenvio`). Se activa con una carga seleccionada |
+| Masivo por pasos | Flujo masivo de guías → paso **Resultados** (`views/tienda/flujo-masivo-guias/steps/step-resultados`) | Panel "Aceptadas", en la misma fila que "Descargar Guías PDF" y "Exportar CSV" | Filas `Cargado` con número de guía de la tabla filtrada |
+| Generar guías de Pedidos | [Modal Generar guías](../../../components/modal-generar-guias.component.md) ("Histórico Carga Pedidos", vista clásica y **Aurora**) | Fila de botones, junto a "Generar Guías" y "Ejecutar Validaciones" | Filas de la carga elegida con número de guía |
+
+En **Aurora** solo hay dos puntos que crean guías ("Nuevo pedido" y "Generar guías"). Los dos usan los mismos componentes que la vista clásica, así que el botón funciona igual; solo cambia el estilo de la página.
+
+En los flujos masivos la generación es **asíncrona** en el backend: el número de guía aparece después de "Refrescar Datos" (Genera guías), al recargar Resultados o al volver a abrir el modal Generar guías. Mientras no haya guías con número, el botón sale desactivado con "(0)".
+
+#### Qué hace el servicio
+
+`generar(guiasCrudas)` devuelve `true` si las guías quedaron con relación (nueva o de antes):
+
+1. Quita repetidos y deja solo números de guía válidos (`/^\d+$/`, comparando con `guiaKey()`).
+2. Busca en `HistorialDespachos` (`buscarGuiasEnHistorial`) las que **ya tienen relación**: esas no se repiten y en el resumen sale su lote.
+3. Trae el resto desde `PedidosInter` (`buscarPedidosPorGuias`), de **200 en 200** (`GUIAS_POR_CONSULTA`).
+4. Descarta las que todavía no aparecen en pedidos y las que ya avanzaron (tránsito, entregadas, canceladas), con la misma `validarEstadoGuia()` del módulo.
+5. Agrupa por tienda y genera **un PDF por tienda**, de máximo **250 guías** (`MAX_GUIAS_POR_PDF`, igual que el módulo), con `generarPdfDespacho()`.
+6. Solo si el PDF salió, archiva el lote con `archivarLote()` (`IdLote`, `FechaGeneracion`, `DespachoGenerado: true`). Si la guía estaba en "Guías pendientes", sale de ahí. Entre dos lotes de la misma tienda espera 1,1 s para que no compartan `IdLote`.
+7. Muestra el resumen final.
+
+| Colección | Uso |
+|---|---|
+| `PedidosInter` | Lectura (datos de cada guía) |
+| `HistorialDespachos` | Lectura (¿ya tiene relación?) y escritura (lote nuevo) |
+| `InventarioAdmision` | Borrado, solo si la guía estaba en Guías pendientes |
+
+El PDF se arma en el navegador; no se sube nada a S3.
+
+#### Resumen final
+
+Alerta (`Swal`, 560 px) con estilos propios que usan los colores del tema (`--lg-*`), así que se ve bien en claro y en noche:
+
+- Título según el caso: **"¡Relación de despacho lista!"**, **"Estas guías ya tenían relación"** o **"No se generó una relación nueva"**.
+- Tres contadores: **Generadas** (verde), **Ya tenían** (azul) y **No entraron** (ámbar). Los que están en 0 se ven apagados.
+- Una tarjeta por relación creada: tienda, `IdLote`, transportadoras (etiqueta naranja) y número de guías.
+- Listas desplegables de "Ya tenían relación" (guía y lote) y "No entraron" (guía y motivo), hasta 8 filas cada una (`MAX_FILAS_RESUMEN`). Si no se creó ninguna relación, "No entraron" sale abierta.
+- Pie: "Puedes volver a descargarlas en Logística → Relación de despacho → Histórico".
+
+#### El botón y el aviso de nueva función
+
+Los estilos son compartidos (`src/scss/lared/_aviso-relacion.scss`, `@include aviso.estilos`) para que los botones se vean igual en todos los flujos:
+
+- **Color:** borde y texto con el color de acento de la marca (`--lg-acento`) sobre un fondo suave del mismo color, con ícono de camión (`.btn-relacion-flujo`). Sale de los tokens del tema, así que cambia solo entre noche y claro. El del modal uno a uno tiene diseño propio: camión en una cajita con el degradado de "Finalizar", texto en dos líneas ("Generar relación de despacho" / "PDF + Histórico"); al generar queda verde con ✓ "Relación generada".
+- **Latido:** un anillo de luz cada 2,4 s mientras el botón está activo (desactivado no late).
+- **Mensaje automático:** cada vez que aparecen guías nuevas, el mensaje de ayuda sale solo unos 4 s, sin pasar el mouse, y se oculta. Al pasar el mouse sale unos 3 s y se oculta aunque el mouse siga encima. Reemplaza el `title` nativo del navegador.
+- **Etiqueta "Nuevo" y globo:** las **3 primeras veces** por navegador, o hasta que la persona use el botón o cierre el globo. El globo se quita solo a los 6 s. Lo controla `aviso-nueva-funcion.ts` con la clave `lg-aviso-relacion-despacho` en `localStorage` (`tomarAvisoRelacion()` / `terminarAvisoRelacion()`), así no depende del backend. En el modal uno a uno el globo sale al lado del botón para no tapar el número de guía; en celular solo queda la etiqueta.
+- Con "reducir movimiento" no hay animaciones, pero los mensajes igual se ocultan solos.
+
+---
+
 ### Helpers
 
 Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
@@ -421,14 +487,30 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | Función | Qué hace |
 |---|---|
 | `generarPdfDespacho(registros)` | Punto de entrada. Orquesta carga de imágenes, barcodes, construcción de HTML, render a canvas y guardado del PDF |
-| `cargarLogos(registros)` (privado) | Resuelve en paralelo el logo de cada transportadora presente (`LOGOS_TRANSPORTADORA`, match por substring en mayúsculas) |
+| `cargarLogos(registros)` (privado) | Resuelve en paralelo el logo de cada transportadora presente (`LOGOS_TRANSPORTADORA`) con `buscarLogo()` |
+| `buscarLogo(transportadora)` (privado) | Busca la entrada de `LOGOS_TRANSPORTADORA` por substring, **sin tildes** y en mayúsculas: "Envía" e "Interrapidísimo" también encuentran su logo |
+| `logoEnTarjeta(transportadora)` (privado) | `true` si el logo va dentro de una tarjeta blanca redondeada (`.logo-tarjeta`), para logos que traen fondo blanco propio |
+| `pasarABlanco(ctx, ancho, alto)` (privado) | Vuelve blanco un logo de color para que se lea sobre el azul de la cabecera: lo blanco del fondo queda transparente y lo de color queda blanco, conservando los bordes suaves |
 | `generarBarcodes(guias)` (privado) | Un `CODE128` por guía vía `JsBarcode` sobre un canvas en memoria (nunca toca el DOM visible). Recibe la guía ya pasada por `guiaParaMostrar()`, así el código de Envía incluye el 0 y la pistola lo lee igual que la guía impresa |
 | `construirHtml(...)` (privado) | Arma el documento agrupado por transportadora, con paginación cada `POR_PAGINA = 14` filas y firmas solo en la última página de cada grupo. Las cajas de logo de la cabecera miden 150px de ancho |
-| `cargarImagenBase64(src)` (privado) | Convierte una imagen local a base64 vía canvas, para que `html2canvas` la renderice sin problemas de CORS. Agranda hasta 3x (con suavizado alto) las imágenes de menos de 1200px de ancho para que no se vean pixeladas en el PDF |
+| `cargarImagenBase64(src, intentos, aBlanco)` (privado) | Convierte una imagen local a base64 vía canvas, para que `html2canvas` la renderice sin problemas de CORS. Agranda hasta 3x (con suavizado alto) las imágenes de menos de 1200px de ancho para que no se vean pixeladas en el PDF. Con `aBlanco` pasa la imagen por `pasarABlanco()` |
 | `renderizarHtmlACanvas(html)` (privado) | Inyecta el HTML en un `<iframe>` oculto fuera de la ventana, espera fuentes (máx. 3 s) y captura con `html2canvas` |
 | `guardarPDF(canvas, tienda)` (privado) | Corta el canvas en páginas A4 (JPEG 95%) y descarga `RelacionDespacho_<tiendaSlug>_<fecha>_<hora>.pdf` |
 
-> El logo de Envía (`assets/images/logos/actuales/envia.png`) es un PNG de 2000×403 con fondo transparente y la frase en blanco, pensado para ir directo sobre el azul de la cabecera.
+**Logos de la cabecera (`LOGOS_TRANSPORTADORA`):**
+
+| Transportadora | Archivo | Cómo se muestra |
+|---|---|---|
+| Servientrega | `logo-servientrega-blanco.svg` | Tal cual (ya es blanco) |
+| TCC | `tcc.svg` | Tal cual, a color (amarillo y rojo se leen bien sobre el azul) |
+| Coordinadora | `coordinadora.svg` | Tal cual |
+| Envía | `envia-eslogan.png` | **En blanco** (`blanco: true`), con el eslogan "pasión por lo que hacemos" |
+| Interrapidísimo | `inter.png` | Tal cual |
+| D2E | `d2e.png` | Dentro de una **tarjeta blanca** (`tarjeta: true`), porque el PNG trae fondo blanco |
+
+Todos están en `assets/images/logos/actuales/`. Si una transportadora no tiene logo, la cabecera muestra su nombre en texto.
+
+> **Envía:** el PDF usa `envia-eslogan.png` (e y "envia" en rojo, eslogan en gris) y lo pasa a blanco al armarlo. No se usa `envia.png` porque su eslogan ya es blanco sobre transparente y al pasarlo a blanco desaparecía. `envia.png` sigue siendo el logo del resto de la app.
 
 ---
 
@@ -515,6 +597,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/views/log
 | 2026-07-03 | Creación del módulo original: pistolero, tabla, PDF agrupado por transportadora (arquitectura reemplazada) |
 | 2026-07-27 | Reescritura sobre arquitectura Store/Repository/Rules, carga masiva vía Excel, cache-first de `PedidosInter`, escáner por cámara, pestaña de histórico agrupado por lote con detalle y regeneración de PDF |
 | 2026-10-26 | Histórico con fecha y hora, rango de fechas, columna y filtro de transportadora, filtro de ecosistema, "Ver 10/25/50/100", buscador Lote/Guía en todo el historial, Unir lotes con confirmación. 0 inicial de Envía en tablas, PDF y código de barras; logo de Envía nuevo y logos del PDF en alta calidad. Encabezado nuevo con pasos, tour de 11 pasos por las dos pestañas, versión completa para celular, estilos en `styles/` y 58 pruebas |
+| 2026-11-30 | Yadilton Torres: relación de despacho desde los flujos que generan guías (`RelacionDesdeGeneracionService`): botón en el modal uno a uno, Genera guías, Resultados del flujo por pasos y el modal Generar guías (vista clásica y Aurora), con aviso de nueva función y resumen final nuevo. PDF: logo de D2E en tarjeta, logo de Envía en blanco con eslogan y logos buscados sin tildes |
 
 ---
 
@@ -525,3 +608,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/views/log
 - Si `exportarLote()` archiva correctamente pero el `DELETE` del borrador falla parcialmente, las guías quedan en `idsPendientesDeLimpiar()` y el usuario puede reintentar la limpieza sin volver a generar el PDF ni duplicar el archivado.
 - El 0 de Envía no se guarda en la base de datos; si alguna vez se cambia cómo se guarda la guía, revisar `guiaParaMostrar()` para no poner el 0 dos veces (hoy ya lo evita: solo lo agrega si falta).
 - El filtro de tiendas asignadas del buscador de guías se aplica en el frontend (en el `$match` que arma el repositorio); el backend genérico no lo valida por su cuenta.
+- **Desde los flujos de generación**, una guía recién creada puede no estar todavía en `PedidosInter`; en ese caso sale en "No entraron" con el motivo *"Todavía no aparece en pedidos."* y no se genera PDF para ella. Basta con volver a intentarlo cuando aparezca.
+- El servicio no valida `validarTiendaAsignada()`: las guías vienen de la misma pantalla donde el usuario las acaba de crear.
+- **PreProd (2026-11-30):** la generación masiva rechaza las guías porque el backend no puede guardar la etiqueta en S3 (`putObject` → `bucket-guias-inter-prod` / `bucket-guias-envia-prod` → *Access Denied*), aunque la transportadora sí crea la guía. Con TCC funciona. Es un permiso de AWS del backend, no del front.
+- Antes de producción falta una prueba con un **usuario de tienda normal** (no uno con todos los roles) para confirmar que puede escribir en `HistorialDespachos`.

@@ -1,7 +1,7 @@
 ---
 autor: Iker
 fecha_creacion: 2026-03-31
-ultima_actualizacion: 2026-03-31
+ultima_actualizacion: 2026-11-30
 estado: desarrollo
 nivel: 2
 ---
@@ -61,7 +61,7 @@ genera-guias/
 | # | Sección | Descripción |
 |---|---|---|
 | 1 | **Panel de filtros** | Selectores encadenados: Carga Completa, Registro, IdCarga, Estado, Tienda + selector de tamaño de etiqueta |
-| 2 | **Barra de acciones** | Botones: Consultar datos, Generar Guías, Validar Pedidos, Exportar CSV. Toggle de alarmas |
+| 2 | **Barra de acciones** | Botones: Consultar datos, Generar Guías, Validar Pedidos, Exportar CSV y **Relación de despacho (N)**. Toggle de alarmas |
 | 3 | **Resumen de estados** | Texto dinámico con conteo de registros agrupados por estado (e.g. `Pendiente: 12, Cargado: 8`) |
 | 4 | **Tabla de pedidos** | Tabla paginada con columnas fijas que muestra los registros filtrados de `CargaPedido` |
 | 5 | **Paginación** | Botones Anterior / Siguiente con indicador de página actual sobre total |
@@ -92,6 +92,9 @@ genera-guias/
 | `dataLoaded` | `boolean` | `false` | Indica si se han traído datos al menos una vez |
 | `currentPage` | `number` | `1` | Página activa en la tabla |
 | `pageSize` | `number` | `50` | Registros por página |
+| `generandoRelacion` | `boolean` | `false` | Mientras se genera la relación de despacho |
+| `brilloRelacion` | `boolean` | `false` | Enciende el pulso del botón y el mensaje automático cuando aparecen guías nuevas |
+| `avisoRelacionNuevo` | `boolean` | `false` | Muestra la etiqueta «Nuevo» y el globo (solo las primeras veces) |
 
 ### Constantes de módulo
 
@@ -111,6 +114,7 @@ genera-guias/
 | `generarGuiasTitle` | `string` | Tooltip descriptivo del botón Generar Guías según el estado de los filtros |
 | `paginatedRows` | `CargaPedido[]` | Filas de la página actual |
 | `totalPages` | `number` | `Math.ceil(filteredRows.length / pageSize)` |
+| `guiasGeneradas` | `string[]` | Números de guía de `filteredRows`. Lee `NumeroPreenvio` (como viene de `CargaPedido`) y también `Numeropreenvio` |
 
 ---
 
@@ -194,6 +198,17 @@ generateValidaciones()
 
 ---
 
+## Relación de despacho
+
+El botón **"Relación de despacho (N)"**, junto a "Exportar CSV", genera la relación de despacho (PDF + Histórico) de las guías de la carga que ya tienen número, con el servicio compartido `RelacionDesdeGeneracionService`. Ver [Relación desde los flujos que generan guías](../../../logistica/relacion-despacho/relacion-despacho.md#relacion-desde-los-flujos-que-generan-guias).
+
+- Se activa solo con una carga seleccionada (`selectedCargaCompleta` o `selectedIdCarga`) y al menos una guía con número.
+- La generación de guías es asíncrona: después de "Generar Guías" hay que pulsar **"Refrescar Datos"** para que aparezcan los números y el contador suba.
+- Cuando el número de guías sube, el botón late, el mensaje de ayuda sale solo unos segundos y, las primeras veces, sale la etiqueta «Nuevo» con su globo.
+- Estilos compartidos: `@include aviso.estilos` (`src/scss/lared/_aviso-relacion.scss`). En celular el botón ocupa todo el ancho de la fila.
+
+---
+
 ## Métodos
 
 ### Públicos
@@ -215,6 +230,8 @@ generateValidaciones()
 | `getTotalByEstado()` | Retorna un string resumen con conteo por estado de los registros filtrados |
 | `nextPage()` | Avanza una página si no es la última |
 | `prevPage()` | Retrocede una página si no es la primera |
+| `generarRelacionDespacho()` | Llama a `RelacionDesdeGeneracionService.generar(guiasGeneradas)`; cierra el globo de «Nuevo» y apaga el pulso |
+| `cerrarAvisoRelacion()` | Cierra el globo de «Nuevo» y no lo vuelve a mostrar (`terminarAvisoRelacion()`) |
 
 ### Privados
 
@@ -227,6 +244,7 @@ generateValidaciones()
 | `extractUniqueIds(data, key)` | Extrae valores únicos de una propiedad para construir la lista de IDs a procesar |
 | `ejecutarConConcurrencia(tareas, limite)` | Ejecuta promesas en lotes del tamaño indicado, esperando cada lote antes del siguiente |
 | `mostrarResumen(titulo, resultados)` | Muestra un Swal con tabla HTML coloreada por estado (OK/EN_PROCESO/ERROR) y conteos totales. Escapa HTML para prevenir XSS |
+| `revisarAvisoRelacion()` | Al filtrar: si hay más guías con número que la última vez, enciende el pulso y toma el aviso «Nuevo» (`tomarAvisoRelacion()`); sin guías, lo apaga |
 
 ---
 
@@ -235,6 +253,7 @@ generateValidaciones()
 | Servicio | Métodos usados | Propósito |
 |---|---|---|
 | `ConsumoGenericoService` | `consultarGenerico()`, `insertarGenerico()` | Consulta y escritura a BD (CargaPedido, TipoEtiqueta, cargaPreenvios, validacionPedidos) |
+| `RelacionDesdeGeneracionService` | `generar()` | Relación de despacho (PDF + `HistorialDespachos`) de las guías generadas |
 | `DecompressionService` | `decompressZstd()`, `decompressGzip()` | Descomprime respuestas del backend (Zstd para CargaPedido, Gzip para TipoEtiqueta) |
 
 ---
@@ -309,6 +328,7 @@ Esta vista no realiza redirecciones. Es un componente autocontenido del módulo 
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-11-30 | Yadilton Torres | Botón «Relación de despacho (N)» junto a Exportar CSV, con latido, mensaje automático y aviso «Nuevo». Lee `NumeroPreenvio` (antes solo `Numeropreenvio`, y el botón quedaba en 0) |
 | 2026-03-31 | Iker | Mejoras en rendimiento y módulo pedidos masivo |
 | Anterior | Iker | Modularización del código del módulo pedidos masivo |
 

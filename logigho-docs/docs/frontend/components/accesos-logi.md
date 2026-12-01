@@ -60,7 +60,7 @@ Con `obligatorio = true` la ✕ se ve, pero no cierra: muestra una franja naranj
 
 | Paso | Campos |
 | --- | --- |
-| 1. Tu tienda | Nombre de la tienda, tipo de negocio, ciudad desde donde despacha, dirección de recolección |
+| 1. Tu tienda | Nombre de la tienda, tipo de negocio, ciudad desde donde despacha, dirección de recolección (ciudad y dirección no salen si es solo Dropshipper, ver [Dropshipper](#dropshipper-sin-ciudad-ni-direccion)) |
 | 2. Tus envíos | ¿Requiere fulfillment?, paquetes al mes |
 | 3. Tu usuario | Nombre completo, cédula o NIT, teléfono / WhatsApp, correo (de la cuenta, solo lectura), autorización de datos |
 | 4. Confirmar | Resumen por grupo; tocar un grupo lleva a ese paso. Botón **Enviar** |
@@ -73,8 +73,8 @@ Con `obligatorio = true` la ✕ se ve, pero no cierra: muestra una franja naranj
 | --- | --- |
 | Nombre de la tienda | Mínimo 2 caracteres |
 | Tipo de negocio | Elegir uno |
-| Ciudad | Elegir una |
-| Dirección | Mínimo 6 caracteres y con número (calle y número) |
+| Ciudad | Elegir una (no se pide si es solo Dropshipper) |
+| Dirección | Mínimo 6 caracteres y con número (calle y número); no se pide si es solo Dropshipper |
 | Fulfillment | Sí o No |
 | Paquetes al mes | Elegir uno |
 | Nombre | Solo letras y espacios, 3 a 80 |
@@ -93,6 +93,20 @@ Un solo campo con lista desplegable:
 - Flechas para moverse, Enter elige, Esc cierra la lista sin cerrar el formulario; clic afuera también la cierra.
 - La ciudad elegida queda como un dato lleno con "Cambiar".
 - Los nombres se muestran limpios: `SANTIAGO DE CALI` → **Cali**, `BOGOTA` → **Bogotá**, el resto en formato normal. Así no salen repetidas.
+
+### Dropshipper sin ciudad ni dirección
+
+El dropshipper no despacha desde su bodega, así que no se le piden ciudad ni dirección de recolección. Lo decide el getter `esSoloDropshipper`:
+
+| Tipo de negocio | Ciudad y dirección |
+| --- | --- |
+| Solo **Dropshipper** | No salen en el paso 1 ni en el resumen de Confirmar, y no son obligatorias |
+| Dropshipper junto con Tienda propia, Proveedor u Otro (lo puede marcar Comercial) | Salen y son obligatorias, porque esa tienda sí despacha |
+| Cualquier otro tipo | Salen y son obligatorias, como siempre |
+
+Si la persona ya tenía ciudad o dirección guardadas, **no se borran**: solo se ocultan. La tienda que se crea desde el formulario ya admitía `Direccion` y `CodigoDane` vacíos (quedan en `null`).
+
+**Mi perfil → Crear tienda** (`views/tienda/perfil`) aplica la misma regla: si se marca solo Dropshipper (sin Tienda propia, Proveedor ni Otro), en lugar de "Ciudad de origen" y "Dirección de origen" sale la nota *"Como dropshipper no despachas desde tu bodega, así que no te pedimos ciudad ni dirección de origen."*; la tienda se crea sin dirección ni código DANE y el resumen de confirmar cambios no las lista. Editar una tienda que ya existe no cambia.
 
 ### Datos que ya teníamos
 
@@ -147,6 +161,7 @@ Fondo blanco (igual que el resto de la página), pasos arriba con barra de avanc
 | 2026-11-11 | Yadilton Torres | Sale solo a quien tiene únicamente el rol Red social y no lo ha completado; obligatorio; antes de la guía |
 | 2026-11-11 | Yadilton Torres | Todos los campos obligatorios; ciudad con buscador desplegable; fondo blanco; etiqueta "✓ Guardado" |
 | 2026-11-11 | Yadilton Torres | Notificación a Comercial y COO al completarlo por primera vez |
+| 2026-11-30 | Yadilton Torres | Solo Dropshipper: no se piden ni se muestran ciudad y dirección de recolección (igual en Mi perfil → Crear tienda) |
 | 2026-11-20 | Yadilton Torres | Paquetes al mes: Menos de 50, De 50 a 150 y Más de 150; varios tipos de negocio pasan a `TipoTienda` |
 | 2026-11-23 | Yadilton Torres | La primera tienda nace con la [forma y el orden de Administración](../core/forma-tienda.md) (`armarTiendaNueva`); ejemplo del teléfono «Ej: 300 123 4567» |
 

@@ -24,6 +24,27 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-11-30] — Relación de despacho desde los flujos que generan guías y Dropshipper sin dirección (front en `feature/relacion-despacho-historico`; probado en PreProd; pendiente de PR)
+
+> **Estado:** probado en PreProd con Interrapidísimo, Servientrega, Envía y TCC. En PreProd la generación masiva rechaza las guías por *Access Denied* al guardar la etiqueta en S3 (`bucket-guias-inter-prod`, `bucket-guias-envia-prod`); con TCC funciona, y es de backend. Antes de producción falta una prueba con un usuario de tienda normal (escritura en `HistorialDespachos`).
+
+### Nuevas funcionalidades
+- **Relación de despacho al generar guías:** botón "Relación de despacho" en el modal uno a uno, Genera guías, Resultados del flujo masivo por pasos y el modal Generar guías de Pedidos (vista clásica y Aurora). Genera el PDF por tienda y deja el lote en Logística → Relación de despacho → **Histórico**, sin repetir las guías que ya tenían relación.
+- Resumen final con contadores (generadas, ya tenían, no entraron), una tarjeta por relación creada y el motivo de cada guía que no entró.
+- El botón late, su mensaje de ayuda sale solo unos segundos y, las primeras 3 veces, muestra la etiqueta «Nuevo» con un globo.
+
+### Cambios
+- **PDF de la relación:** logo de D2E en una tarjeta blanca, logo de Envía en blanco con su eslogan y logos de transportadora encontrados aunque el nombre venga con tildes.
+- **Solo Dropshipper:** en Accesos en LOGI y en Mi perfil → Crear tienda ya no se piden ni se muestran la ciudad y la dirección de origen. Con otros tipos (o combinados) siguen siendo obligatorias.
+
+### Correcciones
+- Genera guías leía `Numeropreenvio` y `CargaPedido` trae `NumeroPreenvio`: el botón de la relación quedaba en "(0)".
+
+### Documentación
+- [Relación de Despacho](../frontend/views/logistica/relacion-despacho/relacion-despacho.md#relacion-desde-los-flujos-que-generan-guias) y su [diagrama de flujo](../frontend/views/logistica/relacion-despacho/relacion-despacho-flujo.md), [Genera guías](../frontend/views/tienda/pedidos-masivo/genera-guias/genera-guias.md#relacion-de-despacho), [Modal de creación de pedidos](../frontend/components/modal-creacion-pedidos.component.md), [Modal Generar guías](../frontend/components/modal-generar-guias.component.md) y [Accesos en LOGI](../frontend/components/accesos-logi.md#dropshipper-sin-ciudad-ni-direccion).
+
+---
+
 ## [2026-11-25] — Integración para presentación a gerencia: cobro de servicios, experiencias (Aurora), Logi, costos y Mi perfil (PreProd)
 
 ### Nuevas funcionalidades

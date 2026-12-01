@@ -39,6 +39,25 @@ Modal de 4 pasos para crear un pedido manual: elegir productos del catálogo (o 
 
 ---
 
+## Relación de despacho después de generar la guía (paso 4)
+
+Cuando la guía queda creada, el pie del modal muestra el botón **"Generar relación de despacho"** (entre "Anterior" y "Finalizar"). Genera el PDF de la relación de despacho de esa guía y la guarda en el Histórico, con el servicio compartido `RelacionDesdeGeneracionService`. Ver [Relación desde los flujos que generan guías](../views/logistica/relacion-despacho/relacion-despacho.md#relacion-desde-los-flujos-que-generan-guias).
+
+Es el mismo modal en Pedidos de la vista clásica y de **Aurora**, así que el botón funciona igual en los dos.
+
+| Propiedad / método | Qué hace |
+|---|---|
+| `generandoRelacion` | Mientras genera: el camión se mueve y dice "Generando…"; el modal no se cierra |
+| `relacionGenerada` | La guía ya tiene relación (nueva o de antes): el botón queda verde con ✓ "Relación generada" |
+| `brilloRelacion` / `avisoRelacionNuevo` | Latido y mensaje automático al generarse la guía; etiqueta «Nuevo» y globo las primeras veces |
+| `generarRelacionDespacho()` | `generar([numeroGuia])` con el número que devolvió `creacionGuia` |
+| `activarAvisoRelacion()` (privado) | Enciende el botón cada vez que queda lista una guía nueva |
+| `cerrarAvisoRelacion()` | Cierra el globo de «Nuevo» y no lo vuelve a mostrar |
+
+Diseño: fondo del tema con borde y texto en el color de acento, camión en una cajita con el degradado de "Finalizar" y dos líneas ("Generar relación de despacho" / "PDF + Histórico"). Entra subiendo con un fundido, late con un anillo de luz y, con el mouse encima, el camión avanza con rayitas de velocidad. El globo de «Nuevo» sale **al lado** del botón para no tapar el número de guía; en celular solo queda la etiqueta. Respeta "reducir movimiento".
+
+---
+
 ## Visibilidad de productos en el catálogo (paso 1)
 
 El catálogo no muestra todos los productos del sistema — filtra según quién está viendo. La regla, aplicada tanto en memoria (`esProductoVisibleParaUsuario`) como en el pipeline Mongo que trae la página (`construirPipelineProductos`):
@@ -90,6 +109,7 @@ Validación de IDs pegados a mano (modo valor-declarado)
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-11-30 | Yadilton Torres | Botón "Generar relación de despacho" en el pie del modal al terminar la guía (PDF + Histórico), con animaciones, aviso «Nuevo» y estado "Relación generada". |
 | 2026-11-06 | Yadilton Torres | La lista de ciudades muestra "VILLA DEL ROSARIO" cuando la base trae "LA PARADA" (`nombreCiudad()`); solo cambia el nombre visible, el código DANE sigue igual. |
 | 2026-09-09 | Iker Acevedo | Paso 3 (Cotización) extraído a `PasoCotizacionComponent`, con switch con/sin recaudo aplicando a las 3 transportadoras. Paso 4 (Guía) corrige bug de Envía forzado a Crédito y centraliza la regla de forma de pago en `reglas-modalidad-pago.ts`. |
 | 2026-08-19 | Adalberto González | Integración con Product HUB: productos privados con autorización vigente amplían el catálogo visible, sin afectar las reglas de público/privado-propio ya existentes |

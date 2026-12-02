@@ -1,9 +1,13 @@
 # Servidor MCP para agentes de IA
 
+!!! warning "Uso interno (Iker 2026-12-02)"
+    El servidor MCP no se publica a integradores externos. Esta página es solo para el equipo de LogiGho.
+
+
 LogiGho tiene un servidor **MCP** (Model Context Protocol) para que un asistente de IA, como Claude, consulte datos de LogiGho en nombre de una persona.
 
 !!! warning "Beta, solo lectura"
-    El servidor MCP está en beta. Hoy solo expone herramientas de **lectura**. No crea ni anula pedidos. Para crear pedidos desde tu sistema usa la [API REST](pedidos.md).
+    El servidor MCP está en beta. Hoy solo expone herramientas de **lectura**. No crea ni anula pedidos. Para crear pedidos desde tu sistema usa la [API REST](../../api/publica/pedidos.md).
 
 !!! info "URL definitiva pendiente"
     La dirección pública del servidor MCP todavía no está decidida. En esta página aparece como `{{MCP_URL}}`. Siempre termina en `/mcp`. LogiGho te la entregará cuando se publique.
@@ -45,5 +49,5 @@ Cuando la API REST responde un error, la herramienta lo devuelve con el mensaje,
 
 ## Otras formas de trabajar con IA
 
-Si prefieres que tu propia IA programe la integración, usa la API REST con el [OpenAPI y la colección de Postman](postman-y-openapi.md). Logi Connect también ofrece documentación y mensajes listos para asistentes de programación.
+Si prefieres que tu propia IA programe la integración, usa la API REST con el [OpenAPI y la colección de Postman](../../api/publica/postman-y-openapi.md). Logi Connect también ofrece documentación y mensajes listos para asistentes de programación.
 <!-- discrepancia: no hay endpoint MCP publicado ni URL decidida; el comportamiento sale del código de src/ApiLambdaGuiasMcp (Program.cs, HerramientasCatalogo.cs, OpcionesMcp.cs). Los pasos de "conector personalizado" en Claude son genéricos (el código solo dice que la URL "es la que el usuario pega en Claude"); no se probó el flujo completo. Confirmar con Iker si el MCP se publica para integradores externos en el lanzamiento. -->

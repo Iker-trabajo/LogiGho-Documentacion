@@ -96,5 +96,4 @@ Resumen en palabras:
 - [Idempotencia y reintentos](idempotencia-y-reintentos.md): cómo reintentar sin duplicar guías.
 - [Errores](errores.md): formato y códigos.
 - [Límites y paginación](limites-y-paginacion.md)
-- [Servidor MCP](mcp.md): para agentes de IA.
 - [Postman y OpenAPI](postman-y-openapi.md)

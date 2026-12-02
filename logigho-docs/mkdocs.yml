@@ -280,6 +280,7 @@ nav:
           - Cupo y wallet: backend/api-publica/cupo-y-wallet.md
           - Backend del portal: backend/api-publica/portal-backend.md
           - Seguridad: backend/api-publica/seguridad.md
+          - Servidor MCP (interno, beta): backend/api-publica/mcp.md
           - Pruebas: backend/api-publica/pruebas.md
           - CI/CD y despliegue: backend/api-publica/ci-cd-y-despliegue.md
           - Operacion y runbooks: backend/api-publica/operacion-y-runbooks.md
@@ -544,7 +545,6 @@ nav:
           - Idempotencia y reintentos: api/publica/idempotencia-y-reintentos.md
           - Errores: api/publica/errores.md
           - Limites y paginacion: api/publica/limites-y-paginacion.md
-          - Servidor MCP: api/publica/mcp.md
           - Postman y OpenAPI: api/publica/postman-y-openapi.md
 
   - Guias:

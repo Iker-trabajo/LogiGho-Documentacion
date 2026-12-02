@@ -122,4 +122,4 @@ Cada elemento de `errores[]` trae `campo` (ruta del campo, como `productos[1].ca
 | `500` y `503` | Sí, con espera creciente. En creación, con la misma `Idempotency-Key`. |
 
 Ver [Idempotencia y reintentos](idempotencia-y-reintentos.md).
-<!-- discrepancia: los códigos ACTUA_COMO_NO_AUTORIZADO, ACTUA_COMO_REQUERIDO, USUARIO_NO_REGISTRADO y USUARIO_BLOQUEADO existen en CodigosError.cs pero son de la delegación del servidor MCP; se describen en mcp.md. RECAUDO_DISTINTO_DECLARADO está apagado por defecto. La spec 038 listaba 429 sin código de la API para el límite del plan de uso. -->
+<!-- discrepancia: los códigos ACTUA_COMO_NO_AUTORIZADO, ACTUA_COMO_REQUERIDO, USUARIO_NO_REGISTRADO y USUARIO_BLOQUEADO existen en CodigosError.cs pero son de la delegación del servidor MCP; son internos (MCP no se publica a externos). RECAUDO_DISTINTO_DECLARADO está apagado por defecto. La spec 038 listaba 429 sin código de la API para el límite del plan de uso. -->

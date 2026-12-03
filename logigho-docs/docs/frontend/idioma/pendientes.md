@@ -2,13 +2,6 @@
 
 Estado a 2026-12-02. Fuente: ficha de dominio `frontend-idioma` y observación en `origin/preprod`.
 
-## En curso
-
-!!! warning "Logi Connect"
-    La traducción de Logi Connect está **en curso** en la rama `feature/2026-12-02-logi-connect-idioma`. Hoy sigue en español en producción.
-
-    Observado en `origin/preprod`: ya existe el scope `logiconnect` (`src/i18n/logiconnect/{es,pt,en}.json`), registrado en `diccionarios.ts` y cargado en la ruta `logi-connect` y en `administracion`. La rama en curso completa la migración de las pantallas. Cuando se libere, actualizar esta página y el comentario de `environment.ts`.
-
 ## Deuda técnica
 
 | Tema | Detalle | Etiqueta |
@@ -17,7 +10,7 @@ Estado a 2026-12-02. Fuente: ficha de dominio `frontend-idioma` y observación e
 | Meses a mano | Nombres de mes y fechas escritos a mano o con `es-CO` fijo: migrar a `FormatoService` | mejora |
 | Rango de fechas | `views/tienda/entregas/entregas.component.ts` anota que los meses abreviados siguen en español, pendiente de `FormatoService` | mejora |
 | Funciones duplicadas | `mis-servicios.helpers.ts` duplica funciones de `core/domain` para traducir. Mantenerlas alineadas | mejora |
-| `environment.spec.ts` | Espera producción apagada, pero la bandera está encendida. Ver [Bandera y despliegue](bandera-y-despliegue.md) | corregir |
+| Publicaciones nuevas | Salen en español hasta transcribirlas. Ver [Publicaciones y asistente](publicaciones-y-asistente.md) | operación |
 | Faltas en español | Se conservaron tal cual para que `es` sea idéntico. Corregirlas es historia aparte | mejora |
 
 ## Calidad de traducción
@@ -31,13 +24,12 @@ Estado a 2026-12-02. Fuente: ficha de dominio `frontend-idioma` y observación e
 - Correos multilingües.
 - Excel (cabeceras y hojas multilingües).
 - PDF y textos legales.
-- Asistente Logi en pt y en (hoy "solo en español").
 - Menú y títulos de módulo que vienen de la BD.
 - SEO / hreflang.
 
 ## Sugerencia de siguiente paso
 
-1. Terminar y liberar Logi Connect.
+1. Revisión nativa de pt y en.
 2. Arreglar `environment.spec.ts`.
 3. Conseguir revisor nativo pt y en.
 4. Migrar servicios puros y meses a `FormatoService`.

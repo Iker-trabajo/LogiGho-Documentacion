@@ -5,8 +5,8 @@ Fecha: 2026-12-02 · Historia 040 · Spec `specs/040_selector_idioma/` · Repo: 
 !!! success "Estado: en producción"
     El selector de idioma está **encendido en producción** desde el 2026-12-02 (PR 846). Verificado en `logigho.com/app/login`: el selector aparece y al elegir English cambian los textos.
 
-!!! warning "Pendiente en curso: Logi Connect"
-    Hoy Logi Connect sigue en español. Su traducción está en curso en la rama `feature/2026-12-02-logi-connect-idioma`. Ver [Pendientes](pendientes.md).
+!!! info "Logi Connect, publicaciones y asistente Logi"
+    Logi Connect ya está traducido en `main`. Las publicaciones del muro y el asistente Logi se traducen con la entrega descrita en [Publicaciones y asistente](publicaciones-y-asistente.md).
 
 ## Qué es
 
@@ -81,6 +81,6 @@ Donde la ficha de dominio (`docs/architecture/dominios/frontend-idioma.md`) y el
 | Tema | Ficha de dominio | Código observado (`origin/preprod`) |
 |---|---|---|
 | Bandera en producción | `false` en `environment.ts` | `selectorIdiomaActivo: true` desde PR 846 (`SitioLogiGho/src/environments/environment.ts`) |
-| `environment.spec.ts` | "falla si prod la enciende" | La spec **aún espera `toBeFalse()` para producción** (`SitioLogiGho/src/environments/environment.spec.ts`). Con la bandera en `true` esa prueba contradice el código. Ver [Bandera y despliegue](bandera-y-despliegue.md) |
-| Logi Connect | "solo en español" | Ya existe el scope `logiconnect` (es/pt/en, ruta `logi-connect` con `cargarScope('logiconnect')`). El comentario de `environment.ts` dice que Logi Connect sigue en español. La traducción completa está en una rama aparte |
+| `environment.spec.ts` | "falla si prod la enciende" | La spec ya espera la bandera encendida en producción |
+| Logi Connect | "solo en español" | Traducido y en `main` |
 | Rama de la ficha | `feature/cambio-idioma` | Ya integrada a `preprod` (PR 838, 841) |

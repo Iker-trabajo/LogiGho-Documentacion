@@ -47,22 +47,11 @@ PR 846 agregó `margin-inline-end` al selector en:
 - `default-header.component.scss` (cabecera clásica),
 - `cabecera-aurora.component.scss` (cabecera Aurora).
 
-## Alerta: `environment.spec.ts` desactualizado
+## Despliegue automático (2026-12-02)
 
-!!! warning "Discrepancia observada (origin/preprod)"
-    `SitioLogiGho/src/environments/environment.spec.ts` todavía contiene:
-
-    ```ts
-    it('selector de idioma (spec 040): apagado en producción, encendido en preprod', () => {
-      expect(produccion.selectorIdiomaActivo).toBeFalse();
-      expect(preprod.selectorIdiomaActivo).toBeTrue();
-    });
-    ```
-
-    Con `selectorIdiomaActivo: true` en `environment.ts`, esa prueba falla. El commit `484e0d99` (PR 846) no tocó la spec. Hay que actualizarla (esperar `true` en producción) o decidir si la regla "producción apagada" sigue vigente.
-
-    Se anota aquí como discrepancia de evidencia. No se verificó la corrida de CI.
-    **Corrección en curso (2026-12-02):** la spec pasa a esperar `toBeTrue()` en producción y preprod, en la rama `feature/2026-12-02-logi-connect-idioma`.
+- `Frontend-CD-PreProd` y `Frontend-CD-Prod` compilan y corren `npm run test:criticos` antes de desplegar. Si algo falla no se despliega y llega aviso a Slack.
+- Producción ya no depende de aprobación manual. El entorno `produccion-frontend` conserva el control de rama (solo `main`).
+- El CI del Pull Request (`Frontend-CI`) informa, no impide completar el PR.
 
 ## Antes de encender o apagar
 

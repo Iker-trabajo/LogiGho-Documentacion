@@ -64,7 +64,7 @@ Sigue en español en `pt` y `en`:
 | Excel (cabeceras, hojas) | Es contrato. Historia aparte |
 | PDF | Historia aparte |
 | Textos legales | Sin traducir |
-| Asistente Logi | Muestra "Disponible solo en español" en pt y en (según la ficha de dominio) |
+| Asistente Logi | Se traduce al hablar y al pintar. Ver [Publicaciones y asistente](publicaciones-y-asistente.md) |
 | Menú y títulos de módulo que vienen de la BD | Se muestran tal cual |
 | Mensajes del backend | No se traducen en el front |
 | SEO / hreflang | Fuera de alcance |

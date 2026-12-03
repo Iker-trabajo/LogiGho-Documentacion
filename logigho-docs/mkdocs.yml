@@ -270,6 +270,20 @@ nav:
           - Contrato de la API (administración de experiencias): api/experiencias.md
           - Catálogo en BD y Native AOT (ADR-002): backend/core/preferencias-usuario/ADR-002-catalogo-en-base-de-datos-y-aot.md
           - Cambios de nov 2026: changelog/preferencias-2026-11.md
+      - API publica de pedidos:
+          - Vision general: backend/api-publica/index.md
+          - Arquitectura limpia: backend/api-publica/arquitectura-clean.md
+          - Componentes y Lambdas: backend/api-publica/componentes-y-lambdas.md
+          - Datos en Mongo: backend/api-publica/datos-mongo.md
+          - Flujo de un pedido: backend/api-publica/flujo-pedido.md
+          - Transportadoras: backend/api-publica/transportadoras.md
+          - Cupo y wallet: backend/api-publica/cupo-y-wallet.md
+          - Backend del portal: backend/api-publica/portal-backend.md
+          - Seguridad: backend/api-publica/seguridad.md
+          - Servidor MCP (interno, beta): backend/api-publica/mcp.md
+          - Pruebas: backend/api-publica/pruebas.md
+          - CI/CD y despliegue: backend/api-publica/ci-cd-y-despliegue.md
+          - Operacion y runbooks: backend/api-publica/operacion-y-runbooks.md
 
   - Frontend:
       - Overview: frontend/overview.md
@@ -311,6 +325,21 @@ nav:
           - Migracion de vistas: frontend/experiencias/migracion-vistas.md
           - "Ejemplo: tienda/pedidos": frontend/experiencias/ejemplo-tienda-pedidos.md
           - Plan de implementacion: frontend/experiencias/plan-implementacion.md
+      - Idioma (es / pt / en):
+          - Que es y estado: frontend/idioma/index.md
+          - Arquitectura: frontend/idioma/arquitectura.md
+          - Como traducir un texto: frontend/idioma/como-traducir-un-texto.md
+          - Reglas: frontend/idioma/reglas.md
+          - Pruebas y verificacion: frontend/idioma/pruebas-y-verificacion.md
+          - Bandera y despliegue: frontend/idioma/bandera-y-despliegue.md
+          - Publicaciones y asistente Logi: frontend/idioma/publicaciones-y-asistente.md
+          - Glosario: frontend/idioma/glosario.md
+          - Pendientes: frontend/idioma/pendientes.md
+          - Cambios de dic 2026: changelog/idioma-2026-12.md
+      - Logi Connect:
+          - Pantallas, rutas y roles: frontend/logi-connect/index.md
+          - Arquitectura: frontend/logi-connect/arquitectura.md
+          - Como extender: frontend/logi-connect/como-extender.md
       - Componentes:
           - Core:
             - Estandarizador de direcciones: frontend/core/estandarizador-direcciones.md
@@ -509,6 +538,15 @@ nav:
       - Metricas (entrega por ciudad): api/metricas.md
       - Preferencias de usuario (experiencias): api/preferencias.md
       - Administración de experiencias (solo desarrollo): api/experiencias.md
+      - API publica de pedidos (integradores):
+          - Introduccion: api/publica/index.md
+          - Autenticacion: api/publica/autenticacion.md
+          - Pedidos: api/publica/pedidos.md
+          - Estados: api/publica/estados.md
+          - Idempotencia y reintentos: api/publica/idempotencia-y-reintentos.md
+          - Errores: api/publica/errores.md
+          - Limites y paginacion: api/publica/limites-y-paginacion.md
+          - Postman y OpenAPI: api/publica/postman-y-openapi.md
 
   - Guias:
       - Setup local: guias/setup-local.md
@@ -542,3 +580,5 @@ nav:
       - Logi, asistente y seguridad por rol (nov 2026): changelog/logi-2026-11.md
       - Costos transporte tienda (nov 2026): changelog/costos-transporte-tienda-2026-11.md
       - Mi perfil y cuentas bancarias (nov 2026): changelog/perfil-2026-11.md
+      - API publica y Logi Connect (dic 2026): changelog/api-publica-2026-12.md
+      - Cambio de idioma es/pt/en (dic 2026): changelog/idioma-2026-12.md

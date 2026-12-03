@@ -24,6 +24,19 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-02] — La exportación a S3 de pedidos y liquidaciones trae solo los últimos meses (back en `feature/2026-11-27-lambda-s3-filtro-meses`; probado en PreProd; pendiente de PR)
+
+> **Estado:** probado en PreProd. Antes de producción falta confirmar que ningún reporte necesita la historia completa de esos dos archivos. No se ha probado con el volumen de producción.
+
+### Cambios
+- `PedidosInter` y `LiquidacionesLogigho` se exportan con los últimos 7 meses, por fecha de creación. Las demás colecciones salen completas. No se borra nada en la base.
+- La cantidad de meses se configura con la variable de entorno `MESES_SINCRONIZACION`; no se envía en el evento.
+
+### Documentación
+- [ApiLambdaGuardaTablaS3AOT](../backend/lambdas-dotnet/lambdas/ApiLambdaGuardaTablaS3AOT/ApiLambdaGuardaTablaS3AOT.md) y sus [variables de entorno](../guias/variables-entorno.md).
+
+---
+
 ## [2026-11-30] — Relación de despacho desde los flujos que generan guías y Dropshipper sin dirección (front en `feature/relacion-despacho-historico`; probado en PreProd; pendiente de PR)
 
 > **Estado:** probado en PreProd con Interrapidísimo, Servientrega, Envía y TCC. En PreProd la generación masiva rechaza las guías por *Access Denied* al guardar la etiqueta en S3 (`bucket-guias-inter-prod`, `bucket-guias-envia-prod`); con TCC funciona, y es de backend. Antes de producción falta una prueba con un usuario de tienda normal (escritura en `HistorialDespachos`).

@@ -57,3 +57,14 @@ Frontend (llave en `preprod` desde los PR 628 y 637; actualizado 2026-11-09):
 | `googleMapsEmbedKey` | Llave de **navegador** de Google Maps, restringida por dominio y por API (pública por diseño). La vista la usa para cargar la Maps JavaScript API (mapa propio) y, solo en intentos anteriores al último, la geocodificación inversa del navegador. Vacía = la vista usa los iframes de siempre. **No se pide ninguna ruta a Google desde el navegador** (decisión 2026-11-08) | `environments/environment.ts` y `environment.preprod.ts` |
 
 Para cambiar una variable ya publicada: `quitar-variables` y volver a correr el CD (las variables del pipeline son aditivas).
+
+## Exportación de colecciones a S3 (ApiLambdaGuardaTablaS3AOT)
+
+Solo **nombres**. Detalle: [ApiLambdaGuardaTablaS3AOT](../backend/lambdas-dotnet/lambdas/ApiLambdaGuardaTablaS3AOT/ApiLambdaGuardaTablaS3AOT.md).
+
+| Variable | ¿Cifrada? | Descripción |
+|---|---|---|
+| `CADENA_CONEXION` | Sí (AES) | Cadena de conexión a la base |
+| `DATABASE_NAME` | No | Base de datos |
+| `BUCKET_NAME` | No (opcional) | Bucket por defecto si el evento no trae `bucketName` |
+| `MESES_SINCRONIZACION` | No (opcional) | Meses a exportar de `PedidosInter` y `LiquidacionesLogigho`; 7 por defecto |

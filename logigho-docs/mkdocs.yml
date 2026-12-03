@@ -126,6 +126,8 @@ nav:
                   - Lambda: backend/lambdas-dotnet/lambdas/ApiLambdaCrudGenericoAOT/ApiLambdaCrudGenericoAOT.md
               - ApiLambdaSincronizacionSqlMongo:
                   - Lambda: backend/lambdas-dotnet/lambdas/ApiLambdaSincronizacionSqlMongo/ApiLambdaSincronizacionSqlMongo.md
+              - ApiLambdaGuardaTablaS3AOT:
+                  - Lambda: backend/lambdas-dotnet/lambdas/ApiLambdaGuardaTablaS3AOT/ApiLambdaGuardaTablaS3AOT.md
               - Cotizacion (FuncionesCotizar):
                   - Orquestador: backend/lambdas-dotnet/aplicacion/Cotizacion/FuncionesCotizar/ApiLambdaOrquestadorCotizaciones/ApiLambdaOrquestadorCotizaciones.md
                   - Arquitectura (ADR-001, Strategy + recaudo): backend/lambdas-dotnet/aplicacion/Cotizacion/FuncionesCotizar/ApiLambdaOrquestadorCotizaciones/ADR-001-strategy-cotizadores.md

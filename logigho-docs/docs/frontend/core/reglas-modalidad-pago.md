@@ -8,7 +8,7 @@ Estado: produccion
 # Módulo de dominio: reglas-modalidad-pago.ts
 
 **Ubicación:** `src/app/core/domain/reglas-modalidad-pago.ts`
-**Usado por:** paso 4 (Guía) del `ModalCreacionPedidosComponent`
+**Usado por:** paso 4 (Guía) del `ModalCreacionPedidosComponent`, píldoras Contado/Crédito de [`PasoCotizacionComponent`](../components/paso-cotizacion.md) y el aviso «Atención con la modalidad de pago» del modal
 
 ---
 
@@ -43,6 +43,7 @@ Existe porque había un bug real en producción: Envía estaba **forzado** a `FO
 | `resolverFormaPago(transportadora, conRecaudo)` | Devuelve la etiqueta de `FORMA DE PAGO` según la tabla de arriba. |
 | `resolverAplicaContraPago(conRecaudo)` | Devuelve `SI`/`NO`. Universal, no depende de la transportadora. |
 | `resolverTotalRecaudo(conRecaudo, valorDeclarado)` | Devuelve el total a recaudar (universal). |
+| `cobroDistintoAlCotizado(cotizadoConRecaudo, guiaConRecaudo)` | `true` si la forma de cobro de la guía es distinta a la que se usó para cotizar. Si todavía no se ha cotizado (sin valor sí/no) devuelve `false`: no hay nada que avisar. La usa `formaCobroNoCoincide` del modal. |
 | `describirRegla(transportadora)` | Texto legible de la regla, usado para mostrarla en la UI del paso 4 (para que nunca se desincronice el texto mostrado de la lógica real). |
 
 ---
@@ -50,7 +51,7 @@ Existe porque había un bug real en producción: Envía estaba **forzado** a `FO
 ## UI del paso 4 (Guía)
 
 - Label "Tipo de Pago" → **"Modalidad de pago"** (mismo lenguaje que la cotización del paso 3).
-- Advertencia visible: la modalidad de pago de la guía puede diferir de lo elegido en la cotización si el usuario cambia el switch entre pasos.
+- Advertencia visible: la modalidad de pago de la guía puede diferir de lo elegido en la cotización si el usuario cambia el switch entre pasos. Desde el 2026-12-06 el aviso «Atención con la modalidad de pago» solo sale cuando de verdad son distintas (`cobroDistintoAlCotizado()`), y el switch vive en el bloque «Transportadora y cobro» del paso 3.
 - Reglas visibles debajo del switch, leídas de `describirRegla()` — nunca se desincroniza el texto mostrado de la lógica real.
 - Botones a 50%/50% de ancho, igual que los banners del resto del modal.
 
@@ -66,11 +67,12 @@ Este módulo no consume endpoints. Es lógica pura de dominio (funciones sin efe
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-06 | Yadilton Torres | `cobroDistintoAlCotizado()`: la regla del aviso de cobro distinto al cotizado sale del componente y queda aquí, con sus pruebas. |
 | 2026-09-09 | Iker Acevedo | Creación del módulo. Corrige el bug de Envía forzado a Crédito/No-contra-pago. Se eliminó el bloque duplicado dentro de `generarGuia()`. |
 
 ---
 
 ## Observaciones
 
-- Tests: `reglas-modalidad-pago.spec.ts` (17 tests) — cubre especialmente el caso Envía invertido, que es el que estaba mal en producción.
+- Tests: `reglas-modalidad-pago.spec.ts` (21 tests) — cubre especialmente el caso Envía invertido, que es el que estaba mal en producción, y `cobroDistintoAlCotizado()` (sin cotizar, iguales y distintas).
 - Antes de este módulo, el paso 4 tenía **2 lugares distintos calculando forma de pago** (`prepararDatosParaEnvio` y un bloque suelto en `generarGuia()`). Si en el futuro aparece un tercer sitio calculando esto, es una señal de que se está repitiendo el bug — todo debería pasar por acá.

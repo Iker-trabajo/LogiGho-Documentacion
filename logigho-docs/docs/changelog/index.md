@@ -24,6 +24,23 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-07] — Ventanas de Tiendas, Roles y Usuarios; `username` editable y fecha de actualización (front en `feature/ventanas-tiendas-roles-usuarios`, Lambda en `feature/usuarios-username-fecha`; probado en PreProd; pendiente de PR)
+
+### Nuevas funcionalidades
+- Crear y Actualizar de Tiendas, Roles y Usuarios con el mismo diseño: ESC, antes y después al guardar, datos fijos bloqueados y campos que faltan marcados en rojo.
+- El `username` de un usuario se puede editar (validado en el front y en `ApiLambdaUser`).
+
+### Cambios
+- Tiendas: máximo 2 tipos; Propia y Proveedor exigen ciudad y dirección al crear y al actualizar; Remitente opcional.
+- Avisos con los colores del modo claro, oscuro o Aurora.
+- Las búsquedas del dueño de una tienda se hacen por correo.
+
+### Correcciones
+- `updatedAt` no cambiaba al editar un usuario cuando estaba guardado como texto.
+- Las casillas de Crear Usuario y Configuración de entregas no se dejaban marcar.
+
+### Documentación
+- [Ventanas de Tiendas, Roles y Usuarios](../frontend/views/administracion/ventanas-tiendas-roles-usuarios/ventanas-tiendas-roles-usuarios.md) y la sección "Edición de usuarios" en [Autenticación](../backend/autenticacion.md).
 ## [2026-12-06] — Crear pedido 1 a 1 reorganizado, Logi callado y ajustes de Pedidos (front en `feature/mi-tienda-pedidos-1a1`; pendiente de PR)
 
 > **Estado:** commit `73dae643` subido a Azure DevOps. No está en PreProd ni en producción. Pruebas unitarias de los archivos tocados en verde; falta probarlo en la app. Detalle en [Crear pedido 1 a 1 y Pedidos (dic 2026)](pedidos-2026-12.md).

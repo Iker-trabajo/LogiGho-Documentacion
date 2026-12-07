@@ -1,7 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-11-24
-ultima_actualizacion: 2026-11-24
+ultima_actualizacion: 2026-12-06
 estado: desarrollo
 nivel: 2
 ---
@@ -24,7 +24,7 @@ Logi es el robot que acompaña al usuario en todas las pantallas internas. Reemp
 
 1. **Explica:** el menú lateral, los botones importantes y para qué sirve cada pantalla.
 2. **Responde:** «Pregúntale a Logi» (**Ctrl + K**) tiene 39 guías paso a paso.
-3. **Avisa:** errores, formularios incompletos, campos mal escritos, falta de internet, versión nueva, sesión por vencer y notificaciones nuevas.
+3. **Avisa:** errores, formularios incompletos, campos mal escritos, falta de internet, versión nueva, sesión por vencer y notificaciones nuevas. **Hoy está callado:** solo habla cuando falla la creación de una guía (ver [Solo habla si falla la guía](#solo-habla-si-falla-la-guia)).
 4. **Reporta a soporte:** guarda los últimos 10 errores y los manda al equipo técnico con diagnóstico.
 5. **Cambia de entorno:** muestra la opción «Cambiar entorno» (experiencias) cuando el servidor la habilita.
 
@@ -142,6 +142,18 @@ Fuera de `logi-assistant` también participan:
 
 ---
 
+## Solo habla si falla la guía
+
+Desde el 2026-12-06 Logi **sale en pantalla pero no dice nada**: ni saludos, ni consejos, ni avisos. Lo único que dice es por qué no se pudo crear una guía en el 1 a 1.
+
+- Lo controla la constante `SOLO_HABLA_SI_FALLA_GUIA = true` en `logi-assistant.component.ts`. Con ella, `decir()` no muestra nada.
+- El modal de creación de pedidos llama `LogiService.falloGuia(guiaError)` cuando `creacionGuia` responde con error o la petición falla.
+- `alFallarGuia(motivo)` corta lo que Logi estuviera haciendo, lo despierta y pone cara de preocupado y estado de error. Dice **el mismo error que el usuario ve en la ventana**, sin tecnicismos. Si no hay mensaje, dice «No se pudo crear la guía. Mira el detalle en la ventana.». Lo deja en pantalla al menos 8 s.
+- `alFallarGuia` abre un pase de un solo uso (`hablaPorFallaGuia`) solo para ese mensaje. Después Logi vuelve a quedar callado.
+- Para que vuelva a hablar como antes basta con poner la constante en `false`. Lo demás (guías, «¿Qué pasó?», soporte) no cambió.
+
+---
+
 ## Errores que detecta y explica
 
 - Alertas (SweetAlert y toasts), fallas de servicios, errores de JavaScript y pantallas que no abren.
@@ -197,7 +209,7 @@ Interceptor / manejador de errores
 
 | Archivo | Pruebas |
 |---|---|
-| `logi-assistant.component.spec.ts` | Seguridad: buscador, preguntas frecuentes, «¿Qué hago aquí?» y guías abiertas directo |
+| `logi-assistant.component.spec.ts` | Seguridad: buscador, preguntas frecuentes, «¿Qué hago aquí?» y guías abiertas directo. Callado: no dice nada, si falla la guía dice el mismo error, texto claro sin mensaje y vuelve a callar después |
 | `services/*.spec.ts` | Esperas, fallas y avisos; Cambiar entorno apagado sin llamar al servidor |
 | `conocimiento/*.spec.ts` | Rutas bien escritas, ids únicos, búsqueda sin tildes, rotación de consejos |
 | `helpers/*.spec.ts` | Explicación de alertas, texto sin tecnicismos, diagnóstico por HTTP, revisión de campos |
@@ -214,6 +226,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/component
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-06 | Yadilton Torres | Logi queda en pantalla pero callado (`SOLO_HABLA_SI_FALLA_GUIA`): solo habla cuando falla la creación de una guía (`LogiService.falloGuia`). Pruebas del modo callado. |
 | 2026-11-24 | Yadilton Torres | Carpeta `logi-pet` → `logi-assistant`, `LogiMascotComponent` → `LogiAssistantComponent` y `LogiEntornosService` → `LogiExperienciasService` |
 | 2026-11-24 | Yadilton Torres | Seguridad por rol; carpetas `services/`, `conocimiento/`, `helpers/` y `styles/`; pruebas unitarias |
 | 2026-11 | Yadilton Torres | Diseño del dron, guías, recorridos, errores, reportes a soporte, ayuda en todo el menú y Cambiar entorno |

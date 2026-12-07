@@ -54,6 +54,26 @@ Regla de Iker (2026-11-02): no llenar el repositorio de lambdas que luego hay qu
 - **`ApiLambdaRegistro` es aparte** porque es **pública** (sin token) y es la única que crea cuentas o cambia contraseñas a partir de un código: mezclarla con una lambda de usuarios con sesión le daría esos permisos a rutas con otra superficie. Por eso la **recuperación de contraseña** (también pública) se agregó aquí en vez de crear otra lambda (decisión 2026-11-03).
 - No hay lambda de aprobación ni de rotación: el usuario nace activo con `Red social` y la clave del código se rota a mano.
 
+## Edición de usuarios (`PUT /users`)
+
+Cambios del 2026-12-07 (rama `feature/usuarios-username-fecha`):
+
+- **`username` editable.** Antes era identidad y no se podía cambiar. Ahora:
+    - Formato `a-z 0-9 . _ + -`, de 3 a 60 caracteres. Si no cumple, o no es texto: **400 `USUARIO_INVALIDO`**.
+    - Si otro usuario ya lo tiene (sin importar mayúsculas): **409 `USUARIO_DUPLICADO`**.
+    - Cuenta como privilegio, igual que roles y tiendas: solo lo cambian los roles de `ROLES_GESTION_PRIVILEGIOS` (también el suyo propio). Sin ese rol: 403.
+    - Siguen bloqueados: `_id`, `cognitoId`, `email` y `createdAt`.
+- **Fecha de actualización (`updatedAt`).** La pone solo el servidor; la que mande el cliente se ignora.
+    - Si es una lista de fechas, agrega la de ahora al final.
+    - Si es una fecha suelta, la pasa a lista con la nueva.
+    - Si es un **texto con fecha** (así lo guardan algunas pantallas del front), lo reemplaza por la fecha de ahora **en el mismo formato de texto** (`2026-12-07T14:00:00.000Z`), para no cambiarle el tipo al dato.
+    - Cualquier otro valor no se toca.
+
+Límites conocidos:
+
+- Cognito y los registros viejos conservan el `username` anterior: los que buscan por `username` deben buscar por correo.
+- Dos guardados al mismo tiempo con el mismo nombre podrían pasar la validación de repetidos (no hay índice único).
+
 ## Código de un solo uso (OTP)
 
 Un solo motor en `Autenticacion.Nucleo`, usado por el registro, la recuperación y el cambio de contraseña:

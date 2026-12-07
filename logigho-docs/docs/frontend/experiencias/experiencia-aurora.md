@@ -70,6 +70,10 @@ scripts/verificar-arquitectura.mjs  reglas de dependencias (npm run test:arquite
 Vistas con versión `aurora` hoy: `tienda/pedidos`, `dropshipping/productos`, `dropshipping/proveedores`. Las demás
 se recolorean con los tokens.
 
+Un componente compartido también puede tener versión `aurora` en su propia carpeta: `src/app/components/<componente>/experiencias/aurora/`.
+Hoy es el caso de «Crear pedido 1 a 1» (`NuevoPedidoAuroraComponent`), que extiende al modal clásico y lo muestra como página
+propia en Pedidos de Aurora. Ver [Modal de creación de pedidos](../components/modal-creacion-pedidos.component.md#version-aurora-nuevopedidoauroracomponent).
+
 ## Reglas obligatorias
 
 1. **Una experiencia solo pinta.** Shells y versiones de vista no hacen HTTP, no leen `localStorage` ni
@@ -169,3 +173,4 @@ Si hace falta tocar el motor, el motor está mal: se corrige el motor.
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-11-24 | Iker Acevedo | Creación: motor y experiencia Aurora implementados en `feature/sistema-experiencias` |
+| 2026-12-06 | Yadilton Torres | Pedidos de Aurora muestra «Crear pedido 1 a 1» como página propia (`NuevoPedidoAuroraComponent`), con PDF junto a «Copiar», aviso amable si el PDF no está listo y relación de despacho a todo el ancho |

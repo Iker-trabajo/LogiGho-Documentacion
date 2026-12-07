@@ -345,6 +345,7 @@ nav:
             - Estandarizador de direcciones: frontend/core/estandarizador-direcciones.md
             - Servicio de Cotizacion: frontend/core/cotizacion-service.md
             - Reglas Modalidad de Pago: frontend/core/reglas-modalidad-pago.md
+            - Cliente anterior (autollenado 1 a 1): frontend/core/cliente-anterior.md
             - Servicio de Notificaciones: frontend/core/notificaciones-service.md
             - Acceso a modulos (seguridad de rutas): frontend/core/acceso-modulos.md
             - "Forma de la tienda (campos, orden e Id)": frontend/core/forma-tienda.md
@@ -361,6 +362,7 @@ nav:
                   - Servicios: frontend/components/logi/services.md
               - Lista de opciones: frontend/components/lista-opciones.md
               - Filtro de fechas: frontend/components/filtro-fechas.md
+              - Paso Cliente (Modal Pedidos): frontend/components/paso-cliente.md
               - Paso Cotizacion (Modal Pedidos): frontend/components/paso-cotizacion.md
               - Importacion Pauta: frontend/components/importacion-pauta.md
               - Importacion Facturas Inter: frontend/components/importacion-facturas.md
@@ -475,6 +477,8 @@ nav:
                       - Componente: frontend/views/tienda/gestion-paginas/gestion-paginas.md
                   - Pancake Paginas:
                       - Componente: frontend/views/tienda/pancake-paginas/pancake-paginas.md
+                  - Pedidos:
+                      - Cabecera, buscador y filtros: frontend/views/tienda/pedidos/pedidos.md
                   - Pedidos Masivo:
                       - Arquitectura: frontend/views/tienda/pedidos-masivo/pedidos-masivo-ADR.md
                       - Carga-guias: frontend/views/tienda/pedidos-masivo/carga-guias/carga-guias.md
@@ -583,3 +587,4 @@ nav:
       - Mi perfil y cuentas bancarias (nov 2026): changelog/perfil-2026-11.md
       - API publica y Logi Connect (dic 2026): changelog/api-publica-2026-12.md
       - Cambio de idioma es/pt/en (dic 2026): changelog/idioma-2026-12.md
+      - Crear pedido 1 a 1 y Pedidos (dic 2026): changelog/pedidos-2026-12.md

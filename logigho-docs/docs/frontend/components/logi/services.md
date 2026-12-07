@@ -1,7 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-11-24
-ultima_actualizacion: 2026-11-24
+ultima_actualizacion: 2026-12-06
 estado: desarrollo
 nivel: 2
 ---
@@ -25,6 +25,8 @@ Puente entre la plataforma y Logi (`providedIn: 'root'`). Cualquier parte de la 
 | `peticionFallo(error)` | El interceptor | Mensaje del servidor si es legible (`mensaje`, `message`…), o una frase según el código HTTP; más el detalle técnico |
 | `falloCodigo(error)` | `logi-error.handler` | Versión nueva (recargar), red cortada, sin espacio, o «Algo falló dentro de esta pantalla» |
 | `avisar(texto)` | Cualquiera (ej. campana) | Logi dice el mensaje |
+| `celebrar(texto)` | Modal de creación de pedidos, al generar la guía | Logi se ríe y lo dice corto (ej. «¡Guía lista!») |
+| `falloGuia(texto)` | Modal de creación de pedidos, si no se pudo crear la guía | Logi dice el mismo error que ve el usuario en la ventana. Es lo único que dice mientras está callado (ver [Solo habla si falla la guía](logi.md#solo-habla-si-falla-la-guia)) |
 
 Todo corre fuera de la zona de Angular y dentro de `try/catch`: **Logi nunca rompe el flujo de la app**.
 
@@ -60,5 +62,5 @@ Con `environment.preferenciasActivas = false` (producción) el estado es `apagad
 
 ## Pruebas
 
-- `logi.service.spec.ts`: avisos sin Logi, una sola espera con varias peticiones, conexión tardía, desconexión, error del oyente sin romper la app, mensaje del servidor, frase por código, versión nueva y detalle técnico.
+- `logi.service.spec.ts`: avisos sin Logi, una sola espera con varias peticiones, conexión tardía, desconexión, error del oyente sin romper la app, mensaje del servidor, frase por código, versión nueva y detalle técnico. Desde el 2026-12-06, también que `falloGuia` llega al oyente con el texto y que sin Logi no hace nada.
 - `logi-experiencias.service.spec.ts`: delegación en el store (con un `PREFERENCIAS_PORT` falso), estados, cargar, cambiar, errores 422 y 500, guardia y `en-curso`.

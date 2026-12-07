@@ -41,6 +41,27 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ### Documentación
 - [Ventanas de Tiendas, Roles y Usuarios](../frontend/views/administracion/ventanas-tiendas-roles-usuarios/ventanas-tiendas-roles-usuarios.md) y la sección "Edición de usuarios" en [Autenticación](../backend/autenticacion.md).
+## [2026-12-06] — Crear pedido 1 a 1 reorganizado, Logi callado y ajustes de Pedidos (front en `feature/mi-tienda-pedidos-1a1`; pendiente de PR)
+
+> **Estado:** commit `73dae643` subido a Azure DevOps. No está en PreProd ni en producción. Pruebas unitarias de los archivos tocados en verde; falta probarlo en la app. Detalle en [Crear pedido 1 a 1 y Pedidos (dic 2026)](pedidos-2026-12.md).
+
+### Nuevas funcionalidades
+- **Paso Cliente con autollenado:** con el teléfono o la cédula de alguien que ya compró se llenan sus datos y su última dirección; también se ofrecen sus otras direcciones y lo que pidió antes. Solo lee `PedidosInter`.
+- Ventana **«Creando tu guía…»** y resultado en **dos columnas**, con la relación de despacho en la columna de la guía.
+- **Aviso amable cuando el PDF de la guía no está listo**, en el 1 a 1 clásico y en Aurora.
+- En **Aurora** el 1 a 1 es una página propia en Pedidos, con cotización automática.
+
+### Cambios
+- Orden del 1 a 1: Cliente → Qué envías → Transportadora → Confirmar, con un solo bloque «Transportadora y cobro».
+- Campos alineados, ejemplos con «Ej:» y avisos fijos que se quitan al corregir.
+- Logi sale en pantalla pero solo habla cuando falla la creación de una guía.
+- Pedidos: «Más funciones» agrupa importar y exportar, «Anular guías» queda a la vista y el chip de registros queda centrado.
+
+### Correcciones
+- El aviso «Atención con la modalidad de pago» solo sale cuando la forma de cobro de la guía es distinta a la cotizada.
+
+### Documentación
+- [Modal de creación de pedidos](../frontend/components/modal-creacion-pedidos.component.md), [Paso Cliente](../frontend/components/paso-cliente.md), [cliente-anterior.ts](../frontend/core/cliente-anterior.md), [Paso Cotización](../frontend/components/paso-cotizacion.md), [Reglas de modalidad de pago](../frontend/core/reglas-modalidad-pago.md), [Logi](../frontend/components/logi/logi.md#solo-habla-si-falla-la-guia), [Pedidos](../frontend/views/tienda/pedidos/pedidos.md) y [Experiencia Aurora](../frontend/experiencias/experiencia-aurora.md).
 
 ---
 

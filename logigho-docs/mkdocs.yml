@@ -82,6 +82,7 @@ nav:
           - ADR-AUT-002 Nombre, fecha, imagenes y boton de copiar: arquitectura/adr/autenticacion/ADR-AUT-002-nombre-fecha-imagenes-y-boton-copiar.md
           - ADR-AUT-003 Correo sin Collation en DocumentDB: arquitectura/adr/autenticacion/ADR-AUT-003-correo-sin-collation-en-documentdb.md
           - ADR-AUT-004 Registro como persona natural o empresa: arquitectura/adr/autenticacion/ADR-AUT-004-registro-persona-natural-o-empresa.md
+          - ADR-AUT-005 Boton del correo de recuperacion con el codigo: arquitectura/adr/autenticacion/ADR-AUT-005-boton-del-correo-de-recuperacion-trae-el-codigo.md
       - Decisiones de Inventario (ADR):
           - Indice: arquitectura/adr/inventario/index.md
           - ADR-INV-001 Clave unica e indice sparse: arquitectura/adr/inventario/ADR-INV-001-clave-unica-e-indice-sparse.md

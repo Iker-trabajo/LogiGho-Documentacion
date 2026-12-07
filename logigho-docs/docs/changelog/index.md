@@ -24,6 +24,20 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-07] — El botón del correo de recuperación abre la página con el código ya puesto (lambdas, sitio y documentación en `feature/…recuperacion-enlace-codigo`; pendiente de PR)
+
+### Correcciones
+- Bug de ClickUp «BUG: El botón "Copiar" del correo»: en «Olvidé mi contraseña», el ícono de copiar del correo abría la página sin el código. Ahora el correo tiene un solo botón, «Crear contraseña nueva», cuyo enlace trae el código (`#codigo=`). La página llena las casillas y la persona solo escribe la contraseña nueva.
+
+### Cambios
+- Lambda `ApiLambdaRegistro`: enlace `?solicitud=<id>#codigo=<código>` y plantilla `03-recuperacion-codigo` sin ícono de copiar.
+- Front: `login` lee `#codigo` (solo 6 dígitos y con `solicitud`), lo borra de la barra de direcciones, no manda `Referer` en la recuperación y no confirma solo.
+
+### Documentación
+- [ADR-AUT-005](../arquitectura/adr/autenticacion/ADR-AUT-005-boton-del-correo-de-recuperacion-trae-el-codigo.md), [API de autenticación](../api/autenticacion.md) y [backend de autenticación](../backend/autenticacion.md).
+
+---
+
 ## [2026-12-07] — Ventanas de Tiendas, Roles y Usuarios; `username` editable y fecha de actualización (front en `feature/ventanas-tiendas-roles-usuarios`, Lambda en `feature/usuarios-username-fecha`; probado en PreProd; pendiente de PR)
 
 ### Nuevas funcionalidades

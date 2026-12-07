@@ -305,8 +305,8 @@ sequenceDiagram
   P->>F: escribe su correo
   F->>A: POST /autenticacion/recuperacion/solicitudes
   A-->>F: 202 (siempre igual)
-  A->>P: correo con código y enlace ?solicitud=id
-  P->>F: abre el enlace, escribe código y contraseña nueva
+  A->>P: correo con código y enlace ?solicitud=id#codigo=123456
+  P->>F: abre el enlace (el código ya viene puesto) y escribe la contraseña nueva
   F->>A: POST /autenticacion/recuperacion/confirmaciones
   A-->>F: 200 contraseña actualizada
   A->>P: correo de aviso del cambio
@@ -320,7 +320,7 @@ sequenceDiagram
 ```
 
 - **Responde 202 con el mismo cuerpo exista o no la cuenta** (no revela qué correos están registrados). Si la cuenta existe, guarda la solicitud y manda el código al correo. Si no existe, no hace nada.
-- El `solicitudId` **no** viaja en la respuesta: solo llega en el enlace del correo, `{URL_RECUPERACION}?solicitud=<solicitudId>`. `URL_RECUPERACION` hoy es `https://www.logigho.com/app/recuperar`; el equipo de front define la ruta final y se cambia con una variable.
+- El `solicitudId` **no** viaja en la respuesta: solo llega en el enlace del correo, `{URL_RECUPERACION}?solicitud=<solicitudId>#codigo=<código>` (desde 2026-12-07). El código va en el fragmento (`#`): el navegador no lo manda al servidor ni en el `Referer`. El front lo precarga en las casillas, lo borra de la barra de direcciones y solo lo envía cuando la persona confirma. Ver [ADR-AUT-005](../arquitectura/adr/autenticacion/ADR-AUT-005-boton-del-correo-de-recuperacion-trae-el-codigo.md). `URL_RECUPERACION` hoy es `https://www.logigho.com/app/recuperar`; el equipo de front define la ruta final y se cambia con una variable.
 - Límites: 60 segundos entre envíos y 3 por hora por correo; pasado el límite sigue respondiendo 202 sin enviar nada.
 - Las cuentas creadas con una red social (Google, etc.) no tienen contraseña propia: el cambio falla con `500` en la confirmación. Pendiente decidir el mensaje (backlog).
 

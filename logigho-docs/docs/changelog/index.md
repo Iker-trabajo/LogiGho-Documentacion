@@ -27,7 +27,7 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 ## [2026-12-07] — Pauta: filtro por ecosistema y plataforma, y orden por columnas (HU fix-pautas; front en `feature/2026-12-07-fix-pautas`; pendiente de probar en PreProd y de PR)
 
 ### Nuevas funcionalidades
-- Pauta: filtro por **ecosistema** con casillas para marcar **varios a la vez** (leído de `Tienda`, con «Sin ecosistema»; selector propio de Pauta, sin tocar `app-lista-opciones`) y por **plataforma** (solo registros con inversión en Meta, TikTok, Google u Otros); todos los filtros se suman.
+- Pauta: filtro por **ecosistema** con casillas para marcar **varios a la vez** (leído de `Tienda`, con «Sin ecosistema»; selector propio de Pauta, sin tocar `app-lista-opciones`) y por **plataforma**, también con casillas para marcar varias (registros con inversión en cualquiera de las marcadas: Meta, TikTok, Google u Otros); todos los filtros se suman. La columna Ecosistema no se ordena, solo se filtra.
 - Pauta: columna **Ecosistema** y **orden al tocar cualquier encabezado** (▼/▲; tercer clic vuelve a fecha).
 - Pauta: filtros y orden se recuerdan en la pestaña; 100 y 250 registros por página.
 

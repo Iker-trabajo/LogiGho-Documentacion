@@ -77,7 +77,7 @@ pauta/
 | 2 | **Modal de importación** | `app-importacion-pauta` — se abre con el botón Importar |
 | 3 | **Aviso de carga** | Barra "Cargando registros… X de N" mientras llegan las páginas. Si alguna no llega: aviso rojo "Se cargaron X de Y registros" con botón `Reintentar` |
 | 4 | **Tarjetas de resumen** | 4 stat-cards: Total Meta, Total TikTok, Total Google y Otros (suman el conjunto filtrado activo; se atenúan mientras carga) |
-| 5 | **Barra de herramientas** | Buscador con debounce de 220 ms, filtro de fechas `Desde` / `Hasta` con calendario propio, **Ecosistema** con casillas para marcar varios ([`app-selector-ecosistemas`](components/selector-ecosistemas.md), con «Sin ecosistema» si alguna tienda no lo tiene), **Plataforma** (`app-lista-opciones`), `Limpiar` (quita todos los filtros, el orden se queda) y contador de registros filtrados |
+| 5 | **Barra de herramientas** | Buscador con debounce de 220 ms, filtro de fechas `Desde` / `Hasta` con calendario propio, **Ecosistema** con casillas para marcar varios ([`app-selector-ecosistemas`](components/selector-ecosistemas.md), con «Sin ecosistema» si alguna tienda no lo tiene), **Plataforma** (el mismo selector con casillas, varias a la vez), `Limpiar` (quita todos los filtros, el orden se queda) y contador de registros filtrados |
 | 6 | **Tabla de pautas** | Listado paginado con edición inline por fila: Fecha, ID Tienda, Tienda, **Ecosistema**, Meta, TikTok, Google, Otros y Acción. Los encabezados (menos Ecosistema y Acción) **ordenan** al tocarlos: ▼/▲ y la columna activa en naranja |
 | 7 | **Pie de tabla / Paginación** | Selector de registros por página (5, 10, 25, 50, 100, 250) y controles de paginación con elipsis. En celular: "‹ Página X de N ›" |
 | 8 | **Tour guiado** | `app-tour-guiado` con 11 pasos sobre la vista (incluye Ecosistema y plataforma) |
@@ -114,7 +114,7 @@ pauta/
 | `activeCalendar` | `'inicio' \| 'fin' \| null` | `null` | Calendario abierto. Un clic fuera (`document:click`) lo cierra. |
 | `filterTimeout` | `number \| null` | `null` | ID del `setTimeout` de debounce. Se cancela en cada keystroke antes de crear uno nuevo. |
 | `ecosistemasFiltro` | `string[]` | `[]` | Ecosistemas marcados (normalizados en mayúsculas; puede incluir `SIN_ECOSISTEMA`). Vacío = todos; varios = cualquiera de ellos. |
-| `plataformaFiltro` | `'Meta' \| 'TikTok' \| 'Google' \| 'Otros' \| ''` | `''` | Solo registros con inversión válida mayor a 0 en esa plataforma. |
+| `plataformasFiltro` | `PlataformaPauta[]` | `[]` | Registros con inversión válida mayor a 0 en CUALQUIERA de las plataformas marcadas; vacío = todas. |
 | `orden` | `OrdenPauta` | `{ Fecha, desc }` | Columna y sentido del orden actual. |
 | `estadoEcosistemas` | `'cargando' \| 'listo' \| 'error'` | `'cargando'` | Estado de la consulta a `Tienda`. Con `error` el filtro de ecosistema queda apagado y la columna muestra `—`. |
 | `hayEdicion` (getter) | `boolean` | — | Hay una fila en edición: se bloquean filtros, orden, paginación, descarga e importación. |
@@ -219,7 +219,7 @@ Arma `pauta` = `ordenarPauta(filtrarPauta(pautaOriginal, filtros), orden)`: prim
 ### Filtros y orden
 | Método | Descripción |
 |---|---|
-| `cambiarEcosistemas(valores)` / `cambiarPlataforma(valor)` | Cambian el filtro y vuelven a aplicar. No hacen nada si hay una fila en edición. |
+| `cambiarEcosistemas(valores)` / `cambiarPlataformas(valores)` | Cambian el filtro y vuelven a aplicar. No hacen nada si hay una fila en edición. |
 | `limpiarFiltros()` | Quita texto, fechas, ecosistema y plataforma. El orden se queda. `limpiarFechas()` queda como alias. |
 | `ordenarPor(columna)` | Clic en un encabezado: primer sentido → contrario → vuelve a fecha más reciente. Bloqueado con fila en edición o mientras carga. |
 | `ariaOrden(columna)` | `aria-sort` del encabezado para lectores de pantalla. |
@@ -330,7 +330,7 @@ Controlan `isImpPautaModalOpen` para abrir y cerrar el modal `app-importacion-pa
 |---|---|---|---|
 | `ImportacionPautaComponent` | `app-importacion-pauta` | Siempre (controlado por `[isOpen]`) | `(closeEvent)` → `closeImpInveModal()` / `(refreshDataEvent)` → `fetchTableData()` |
 | `SelectorEcosistemasComponent` | `app-selector-ecosistemas` | Siempre (filtro Ecosistema, varios a la vez) | `(valoresChange)` → `cambiarEcosistemas()` |
-| `ListaOpcionesComponent` | `app-lista-opciones` | Siempre (filtro Plataforma) | `(valorChange)` → `cambiarPlataforma()` |
+| `SelectorEcosistemasComponent` | `app-selector-ecosistemas` | Siempre (filtro Plataforma, mismo selector con casillas) | `(valoresChange)` → `cambiarPlataformas()` |
 | `TourGuiadoComponent` | `app-tour-guiado` | Siempre (controlado por `[isOpen]="tourAbierto"`) | `(closed)` → `tourAbierto = false` |
 
 **Directiva:** los inputs de montos en edición usan [`appCampoSoloNumeros`](directives/campo-solo-numeros-directive.md).

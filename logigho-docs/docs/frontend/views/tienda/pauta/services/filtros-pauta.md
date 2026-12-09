@@ -21,7 +21,7 @@ Reúne las reglas de la tabla de Pauta para que se puedan probar solas: ecosiste
 
 | # | Regla |
 |---|---|
-| R1 | Todos los filtros se **suman**: texto Y fechas Y ecosistema Y plataforma. Dentro de Ecosistema se pueden marcar **varios**: trae los de **cualquiera** de ellos (BTK **o** COMERCIAL). Ninguno marcado = todos. |
+| R1 | Todos los filtros se **suman**: texto Y fechas Y ecosistema Y plataforma. Dentro de Ecosistema y de Plataforma se pueden marcar **varios**: trae los de **cualquiera** de ellos (BTK **o** COMERCIAL; Meta **o** TikTok). Ninguno marcado = todos. |
 | R2 | Si `Desde` queda después de `Hasta`, se borra `Hasta` (no se filtra con un rango imposible). |
 | R3 | Con una fila en edición no se filtra, ordena, pagina, descarga ni importa, y no se puede editar otra fila. |
 | R4 | Primero se filtra, después se ordena y al final se pagina. Cambiar filtro u orden vuelve a la página 1. |
@@ -30,7 +30,7 @@ Reúne las reglas de la tabla de Pauta para que se puedan probar solas: ecosiste
 | R7 | Filtros y orden se recuerdan en la pestaña (`sessionStorage`). Lo inválido vuelve al valor por defecto y los ecosistemas marcados que ya no existen se quitan (si no queda ninguno, es «Todos»). |
 | R8 | Si falla la consulta a `Tienda`, la tabla carga igual, el filtro de ecosistema se apaga y la columna muestra `—`. |
 | R9 | Ecosistema vacío, `N/A` o `No definido` = «Sin ecosistema». Se compara sin espacios de sobra y en mayúsculas. Si una tienda tiene varios documentos con ecosistemas distintos, gana el que más se repite; si empatan, el primero A-Z. |
-| R10 | Plataforma = monto **válido** mayor a 0 (vacío o mal guardado no cuenta). Lo que no tiene valor va **al final en los dos sentidos**. Empates: fecha más reciente, tienda A-Z, `_id`. |
+| R10 | Plataforma(s) marcada(s) = monto **válido** mayor a 0 en alguna de ellas (vacío o mal guardado no cuenta). Lo que no tiene valor va **al final en los dos sentidos**. Empates: fecha más reciente, tienda A-Z, `_id`. |
 
 Orden al tocar un encabezado:
 
@@ -55,7 +55,7 @@ Orden al tocar un encabezado:
 | `siguienteOrden(actual, columna)` / `sentidoInicial(columna)` | Ciclo de clics del encabezado. |
 | `leerEstadoVista(crudo)` | Lee `{ filtros, orden }` de `sessionStorage` validando cada campo (regla R7). Acepta también el formato anterior con un solo `ecosistema`. |
 
-**Constantes:** `ORDEN_INICIAL` (`Fecha` desc), `FILTROS_VACIOS` / `filtrosVacios()`, `SIN_ECOSISTEMA` (`'__sin__'`), `PLATAFORMAS_PAUTA`. En `FiltrosPauta`, `ecosistemas` es una lista (`string[]`).
+**Constantes:** `ORDEN_INICIAL` (`Fecha` desc), `FILTROS_VACIOS` / `filtrosVacios()`, `SIN_ECOSISTEMA` (`'__sin__'`), `PLATAFORMAS_PAUTA`. En `FiltrosPauta`, `ecosistemas` y `plataformas` son listas. El estado guardado con el formato viejo (`plataforma` suelta) se sigue leyendo.
 
 ---
 

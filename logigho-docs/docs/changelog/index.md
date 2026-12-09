@@ -28,6 +28,8 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ### Nuevas funcionalidades
 - Pauta: filtro por **ecosistema** con casillas para marcar **varios a la vez** (leído de `Tienda`, con «Sin ecosistema»; selector propio de Pauta, sin tocar `app-lista-opciones`) y por **plataforma**, también con casillas para marcar varias (registros con inversión en cualquiera de las marcadas: Meta, TikTok, Google u Otros); todos los filtros se suman. La columna Ecosistema no se ordena, solo se filtra.
+- Pauta: botón **Eliminar** por fila, solo para **CEO y Desarrollador**, con aviso de confirmación; borra por `_id` con el endpoint genérico y solo quita la fila de pantalla si el servidor confirma. La restricción de rol es de pantalla: el backend debe validarla también. Bloqueado con una fila en edición.
+- Pauta: los montos se escriben con formato **$400,000** y se guardan como `400000` (directiva `appMontoFormateado`).
 - Pauta: columna **Ecosistema** y **orden al tocar cualquier encabezado** (▼/▲; tercer clic vuelve a fecha).
 - Pauta: filtros y orden se recuerdan en la pestaña; 100 y 250 registros por página.
 

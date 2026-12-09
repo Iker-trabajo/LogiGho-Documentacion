@@ -220,6 +220,7 @@ Arma `pauta` = `ordenarPauta(filtrarPauta(pautaOriginal, filtros), orden)`: prim
 | Método | Descripción |
 |---|---|
 | `cambiarEcosistemas(valores)` / `cambiarPlataformas(valores)` | Cambian el filtro y vuelven a aplicar. No hacen nada si hay una fila en edición. |
+| `eliminarFila(id)` | Solo CEO y Desarrollador (`puedeEliminar`). Pide confirmación (Swal), llama a `PautaRepository.eliminar` (`DELETE metodoGenerico?coleccion=Pauta&_id=…`), quita la fila y reaplica filtros. Bloqueado con una fila en edición; si el servidor falla, la fila se queda. |
 | `limpiarFiltros()` | Quita texto, fechas, ecosistema y plataforma. El orden se queda. `limpiarFechas()` queda como alias. |
 | `ordenarPor(columna)` | Clic en un encabezado: primer sentido → contrario → vuelve a fecha más reciente. Bloqueado con fila en edición o mientras carga. |
 | `ariaOrden(columna)` | `aria-sort` del encabezado para lectores de pantalla. |
@@ -334,6 +335,7 @@ Controlan `isImpPautaModalOpen` para abrir y cerrar el modal `app-importacion-pa
 | `TourGuiadoComponent` | `app-tour-guiado` | Siempre (controlado por `[isOpen]="tourAbierto"`) | `(closed)` → `tourAbierto = false` |
 
 **Directiva:** los inputs de montos en edición usan [`appCampoSoloNumeros`](directives/campo-solo-numeros-directive.md).
+En Pauta se les suma `appMontoFormateado` (`directives/monto-formateado.directive.ts`): muestra `$400,000` y el modelo guarda solo dígitos (`"400000"`); un valor mal guardado se ve tal cual hasta que se edita.
 
 ---
 

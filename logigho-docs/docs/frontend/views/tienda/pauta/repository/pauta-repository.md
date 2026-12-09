@@ -50,6 +50,14 @@ Consulta en la colección `Tienda` solo `Id`, `NombreTienda` y `Estado` de todos
 
 **Retorna:** los documentos encontrados, o `[]` si la respuesta no es un array. Una tienda puede tener varios documentos (uno por integración), por eso se pide un `lote` de `max(100, ids × 10)`.
 
+### `consultarEcosistemas(ids: string[]): Promise<{ Id, Ecosistema }[]>`
+
+**Solo lectura.** Consulta en la colección `Tienda` solo `Id` y `Ecosistema` de los Idtienda que aparecen en la pauta, para el filtro y la columna de ecosistema de la vista.
+
+- Manda los Id en lotes de 150 (`IDS_POR_CONSULTA`), de a 4 lotes al tiempo, para no armar una consulta gigante.
+- `lote` de `max(100, ids × 10)` por la misma razón que `consultarTiendas`: una tienda puede tener varios documentos (uno por integración).
+- No escribe nada: el ecosistema **no se guarda en Pauta**, solo se pega a cada registro en memoria.
+
 ### `obtenerPlantilla(): Observable<any>`
 
 Descarga `Pauta.xlsx` del bucket `logigho-plantillas` (contenido en base64).
@@ -64,6 +72,7 @@ Descarga `Pauta.xlsx` del bucket `logigho-plantillas` (contenido en base64).
 | `PUT` | `/metodoGenerico?coleccion=Pauta` (con el `_id`) | Actualiza un registro |
 | `POST` | `/metodoGenerico?coleccion=Pauta` | Inserta los registros importados |
 | `GET` | `/metodoGenerico?coleccion=Tienda&Id={ids}&campos=Id,NombreTienda,Estado&mcomp=2` | Verifica las tiendas del Excel |
+| `GET` | `/metodoGenerico?coleccion=Tienda&Id={ids}&campos=Id,Ecosistema&mcomp=2` (lotes de 150 Id) | Ecosistema de las tiendas de la pauta (solo lectura) |
 | `GET` | S3 bucket `logigho-plantillas`, key `Pauta.xlsx` (vía `GetObjectService`) | Plantilla de importación |
 
 ---
@@ -73,6 +82,7 @@ Descarga `Pauta.xlsx` del bucket `logigho-plantillas` (contenido en base64).
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-10-14 | Yadilton Torres | Repositorio inicial: `consultarPagina`, `actualizar`, `insertar`, `consultarTiendas`, `obtenerPlantilla`. Antes la vista y el modal llamaban directo a `ConsumoGenericoService`. |
+| 2026-12-07 | Santiago Vargas | `consultarEcosistemas()`: lee `Id,Ecosistema` de `Tienda` por lotes para el filtro y la columna de ecosistema. |
 
 ---
 

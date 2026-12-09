@@ -1,7 +1,7 @@
 ---
 autor: Adalberto González
 fecha_creacion: 2026-04-24
-ultima_actualizacion: 2026-10-14
+ultima_actualizacion: 2026-12-07
 estado: Desarrollo
 nivel: 2
 ---
@@ -20,7 +20,9 @@ nivel: 2
 
 Vista de gestión de inversión publicitaria por tienda. Permite listar, buscar, filtrar por fechas, editar inline y descargar los registros de pauta (Meta, TikTok, Google y Otros) filtrados por las tiendas asignadas al usuario. También permite importar nuevos registros desde un archivo Excel con previsualización editable (ver [Importacion Pauta](../../../components/importacion-pauta.md)) y descargar la plantilla de importación desde S3.
 
-Carga **todos** los registros de las tiendas del usuario (el backend los entrega por páginas), así el contador, los totales, el filtro y la descarga trabajan siempre sobre el conjunto completo. Los montos solo aceptan números enteros, y los valores viejos mal guardados (ej. `1.500.000`) se ven en rojo sin romper los totales.
+Carga **todos** los registros de las tiendas del usuario (el backend los entrega por páginas), así el contador, los totales, el filtro, el orden y la descarga trabajan siempre sobre el conjunto completo.
+
+Desde 2026-12-07 también filtra por **ecosistema** de la tienda y por **plataforma**, muestra la columna **Ecosistema** y **ordena al tocar cualquier encabezado** (ver [Filtros y orden](services/filtros-pauta.md)). El ecosistema se lee de la colección `Tienda` y solo vive en pantalla: no se guarda en `Pauta`. Los montos solo aceptan números enteros, y los valores viejos mal guardados (ej. `1.500.000`) se ven en rojo sin romper los totales.
 
 ---
 
@@ -43,7 +45,7 @@ pauta/
 ├── pauta.component.ts                    → Tabla, filtros, edición, totales, descarga y tour guiado
 ├── pauta.component.html
 ├── pauta.component.scss                  → Estilos de la vista; incluye los dos mixins de estilos/
-├── pauta.component.spec.ts               → 9 pruebas (carga por páginas, reintento, estadoMonto, totales)
+├── pauta.component.spec.ts               → 16 pruebas (carga por páginas, reintento, ecosistema, filtros, orden, edición, totales)
 ├── models/
 │   └── pauta.models.ts                   → Interfaces y columnas del módulo (ver Modelos)
 ├── repository/
@@ -51,7 +53,11 @@ pauta/
 ├── services/
 │   ├── lectura-excel-pauta.service.ts    → Lee el Excel y revisa encabezados (lo usa el modal)
 │   ├── validacion-filas-pauta.service.ts → Valida cada fila y verifica tiendas (lo usa el modal)
+│   ├── filtros-pauta.ts                  → Reglas puras de filtros, orden y ecosistema (ver Filtros y orden)
+│   ├── filtros-pauta.spec.ts             → 22 pruebas de esas reglas
 │   └── aviso-toast.service.ts            → Aviso pequeño arriba a la derecha
+├── components/
+│   └── selector-ecosistemas/             → Desplegable con casillas para marcar varios ecosistemas (4 pruebas)
 ├── directives/
 │   └── campo-solo-numeros.directive.ts   → `appCampoSoloNumeros`: input que solo acepta dígitos
 └── estilos/
@@ -71,10 +77,10 @@ pauta/
 | 2 | **Modal de importación** | `app-importacion-pauta` — se abre con el botón Importar |
 | 3 | **Aviso de carga** | Barra "Cargando registros… X de N" mientras llegan las páginas. Si alguna no llega: aviso rojo "Se cargaron X de Y registros" con botón `Reintentar` |
 | 4 | **Tarjetas de resumen** | 4 stat-cards: Total Meta, Total TikTok, Total Google y Otros (suman el conjunto filtrado activo; se atenúan mientras carga) |
-| 5 | **Barra de herramientas** | Buscador con debounce de 220 ms, filtro de fechas `Desde` / `Hasta` con calendario propio y `Limpiar`, y contador de registros filtrados |
-| 6 | **Tabla de pautas** | Listado paginado con edición inline por fila: Fecha, ID Tienda, Tienda, Meta, TikTok, Google, Otros y Acción |
-| 7 | **Pie de tabla / Paginación** | Selector de registros por página (5, 10, 25, 50) y controles de paginación con elipsis. En celular: "‹ Página X de N ›" |
-| 8 | **Tour guiado** | `app-tour-guiado` con 10 pasos sobre la vista |
+| 5 | **Barra de herramientas** | Buscador con debounce de 220 ms, filtro de fechas `Desde` / `Hasta` con calendario propio, **Ecosistema** con casillas para marcar varios ([`app-selector-ecosistemas`](components/selector-ecosistemas.md), con «Sin ecosistema» si alguna tienda no lo tiene), **Plataforma** (`app-lista-opciones`), `Limpiar` (quita todos los filtros, el orden se queda) y contador de registros filtrados |
+| 6 | **Tabla de pautas** | Listado paginado con edición inline por fila: Fecha, ID Tienda, Tienda, **Ecosistema**, Meta, TikTok, Google, Otros y Acción. Los encabezados (menos Ecosistema y Acción) **ordenan** al tocarlos: ▼/▲ y la columna activa en naranja |
+| 7 | **Pie de tabla / Paginación** | Selector de registros por página (5, 10, 25, 50, 100, 250) y controles de paginación con elipsis. En celular: "‹ Página X de N ›" |
+| 8 | **Tour guiado** | `app-tour-guiado` con 11 pasos sobre la vista (incluye Ecosistema y plataforma) |
 
 ---
 
@@ -86,7 +92,7 @@ pauta/
 |---|---|---|---|
 | `pauta` | `any[]` | `[]` | Lista activa (puede estar filtrada). La tabla y las stat-cards operan sobre esta lista. |
 | `pautaOriginal` | `any[]` | `[]` | Todos los registros cargados desde BD. Fuente de verdad para el filtro. |
-| `modoEdicion` | `Record<string, boolean>` | `{}` | Indexado por `_id`. `true` si la fila está en modo edición. |
+| `modoEdicion` | `Record<string, boolean>` | `{}` | Indexado por `_id`. `true` si la fila está en modo edición. Solo una fila a la vez. |
 | `registroBackup` | `any` | `{}` | Copia del registro antes de editar, indexada por `_id`, para poder cancelar. |
 
 ### Carga de registros
@@ -107,6 +113,12 @@ pauta/
 | `fechaInicio` / `fechaFin` | `string` | `''` | Rango de fechas en formato `YYYY-MM-DD`. |
 | `activeCalendar` | `'inicio' \| 'fin' \| null` | `null` | Calendario abierto. Un clic fuera (`document:click`) lo cierra. |
 | `filterTimeout` | `number \| null` | `null` | ID del `setTimeout` de debounce. Se cancela en cada keystroke antes de crear uno nuevo. |
+| `ecosistemasFiltro` | `string[]` | `[]` | Ecosistemas marcados (normalizados en mayúsculas; puede incluir `SIN_ECOSISTEMA`). Vacío = todos; varios = cualquiera de ellos. |
+| `plataformaFiltro` | `'Meta' \| 'TikTok' \| 'Google' \| 'Otros' \| ''` | `''` | Solo registros con inversión válida mayor a 0 en esa plataforma. |
+| `orden` | `OrdenPauta` | `{ Fecha, desc }` | Columna y sentido del orden actual. |
+| `estadoEcosistemas` | `'cargando' \| 'listo' \| 'error'` | `'cargando'` | Estado de la consulta a `Tienda`. Con `error` el filtro de ecosistema queda apagado y la columna muestra `—`. |
+| `hayEdicion` (getter) | `boolean` | — | Hay una fila en edición: se bloquean filtros, orden, paginación, descarga e importación. |
+| `CLAVE_VISTA` | `string` | `logigho.pauta.vista` | Clave de `sessionStorage` donde se recuerdan filtros y orden de la pestaña. |
 
 ### Caché de totales
 
@@ -121,7 +133,7 @@ pauta/
 |---|---|---|---|
 | `currentPage` | `number` | `1` | Página actual. |
 | `pageSize` | `number` | `10` | Registros por página. |
-| `pageSizeOptions` | `number[]` | `[5,10,25,50]` | Opciones del selector de tamaño de página. |
+| `pageSizeOptions` | `number[]` | `[5,10,25,50,100,250]` | Opciones del selector de tamaño de página. |
 | `totalPaginas` | `number` | `0` | Total de páginas calculado. |
 | `paginasVisibles` | `number[]` | `[]` | Array de números de página a renderizar. `-1` representa `...`. |
 
@@ -131,7 +143,7 @@ pauta/
 |---|---|---|---|
 | `isImpPautaModalOpen` | `boolean` | `false` | Controla la visibilidad del modal de importación. |
 | `tourAbierto` | `boolean` | `false` | Controla el tour guiado. |
-| `tourSteps` | `TourStep[]` | 10 pasos | Totales, buscador, fechas, tabla, editar, paginación, los tres botones de la cabecera y el botón del tour. |
+| `tourSteps` | `TourStep[]` | 11 pasos | Totales, buscador, fechas, ecosistema y plataforma, tabla, editar, paginación, los tres botones de la cabecera y el botón del tour. |
 
 ---
 
@@ -157,6 +169,7 @@ interface RegistroPauta {
 
 ```
 ngOnInit()
+  → restaurarVista() (filtros y orden guardados en sessionStorage; lo inválido vuelve al valor por defecto)
   → fetchTableData()
       → Lee tiendas_asignadas de sessionStorage
       → PautaRepository.consultarPagina(1, tiendas)
@@ -165,7 +178,12 @@ ngOnInit()
           → actualiza progresoCarga en cada página
           → las que fallen se reintentan una vez
       → Junta las páginas en orden → pautaOriginal
-      → applyFilter() (conserva búsqueda y fechas del usuario)
+      → applyFilter() (la tabla se ve ya; el filtro de ecosistema espera a que llegue el ecosistema)
+      → cargarEcosistemas() → PautaRepository.consultarEcosistemas(Id distintos)
+          → mapaEcosistemas() pega el ecosistema a cada registro en memoria
+          → si falla: estadoEcosistemas = 'error', la tabla sigue igual
+          → los ecosistemas recordados que ya no existen se quitan
+      → applyFilter(true)
       → Si faltó alguna página → cargaIncompleta
 ```
 
@@ -193,13 +211,25 @@ Aplica un debounce de 220 ms antes de llamar a `applyFilter()`. Cancela el timeo
 
 ---
 
-### `applyFilter()` *(privado)*
-Filtra `pautaOriginal` por el texto de `filtro` (contra todos los campos, mediante `Object.values`) y por el rango `fechaInicio` – `fechaFin`. Resetea la página a 1, invalida el caché y recalcula la paginación.
+### `applyFilter(mantenerPagina = false)` *(privado)*
+Arma `pauta` = `ordenarPauta(filtrarPauta(pautaOriginal, filtros), orden)`: primero filtra (todos los filtros se suman), después ordena. Vuelve a la página 1 (o se queda en la misma si `mantenerPagina`, ajustándola si quedó vacía), invalida el caché de totales, recalcula la paginación y guarda filtros y orden en `sessionStorage`.
+
+---
+
+### Filtros y orden
+| Método | Descripción |
+|---|---|
+| `cambiarEcosistemas(valores)` / `cambiarPlataforma(valor)` | Cambian el filtro y vuelven a aplicar. No hacen nada si hay una fila en edición. |
+| `limpiarFiltros()` | Quita texto, fechas, ecosistema y plataforma. El orden se queda. `limpiarFechas()` queda como alias. |
+| `ordenarPor(columna)` | Clic en un encabezado: primer sentido → contrario → vuelve a fecha más reciente. Bloqueado con fila en edición o mientras carga. |
+| `ariaOrden(columna)` | `aria-sort` del encabezado para lectores de pantalla. |
+| `cargarEcosistemas(carga)` *(privado)* | Ver flujo de inicialización. |
+| `restaurarVista()` / `guardarVista()` *(privados)* | Leen y guardan `{ filtros, orden }` en `sessionStorage` (`logigho.pauta.vista`). |
 
 ---
 
 ### `editarFila(id)`
-Habilita el modo edición para la fila con ese `_id`.
+Habilita el modo edición para la fila con ese `_id`. Si ya hay otra fila en edición, no hace nada (una a la vez).
 
 **Proceso:**
 1. Crea una copia del registro en `registroBackup[id]`.
@@ -215,14 +245,15 @@ Persiste los cambios de la fila en edición en la BD.
 2. Revisa cada monto con `estadoMonto()` **antes** de convertir y sin tocar el registro: vacío → `0`, válido → `number`, inválido → error.
 3. Si hay montos o `Idtienda` inválidos, avisa con `Swal.fire` qué campos tienen que ir solo con números y no guarda.
 4. Llama a `PautaRepository.actualizar(id, registro)`.
-5. Solo si el guardado fue exitoso actualiza la fila en pantalla, pone `modoEdicion[id]` en `false` e invalida el caché de totales.
+5. Antes de enviar le quita `Ecosistema` (solo vive en pantalla; nunca se escribe en `Pauta`).
+6. Solo si el guardado fue exitoso actualiza la fila en pantalla, pone `modoEdicion[id]` en `false` y vuelve a filtrar y ordenar quedándose en la misma página (la fila puede cambiar de lugar o salir del filtro).
 
 **Manejo de error:** `Swal.fire` de error si la llamada falla; la fila queda como estaba.
 
 ---
 
 ### `cancelarEdicion(id)`
-Descarta los cambios de la fila restaurando el registro desde `registroBackup[id]` y deshabilita el modo edición.
+Descarta los cambios de la fila restaurando el registro desde `registroBackup[id]` (lo busca en `pautaOriginal`, así funciona aunque la fila ya no se vea) y deshabilita el modo edición.
 
 ---
 
@@ -255,7 +286,7 @@ Descarga el archivo `Pauta.xlsx` desde el bucket S3 `logigho-plantillas` vía `P
 ---
 
 ### `descargarPauta()`
-Exporta los registros visibles (`this.pauta`) a un archivo `Registro_Pautas.xlsx` usando `XLSX`. Agrega una fila de totales al final del listado.
+Exporta lo filtrado y en el orden que se ve (`this.pauta`) a `Registro_Pautas.xlsx`, con las columnas Fecha, Idtienda, Tienda, Ecosistema, Meta, TikTok, Google y Otros (sin `_id`), más una fila de totales al final. Bloqueado con una fila en edición.
 
 ---
 
@@ -283,8 +314,8 @@ Función `trackBy` para `*ngFor`. Retorna `item._id` si existe, o `index` como f
 | `openCalendar(which)` | Abre el calendario de `Desde` o `Hasta` en el mes de la fecha elegida (o el actual). Si ya estaba abierto, lo cierra. |
 | `closeCalendar()` | `@HostListener('document:click')`: cierra el calendario al hacer clic fuera. |
 | `prevMonth()` / `nextMonth()` | Navegan entre meses. |
-| `selectDay(day)` | Guarda la fecha en `YYYY-MM-DD`, cierra el calendario y aplica el filtro. |
-| `limpiarFechas()` | Quita el rango de fechas. |
+| `selectDay(day)` | Guarda la fecha en `YYYY-MM-DD`, cierra el calendario y aplica el filtro. Si `Desde` queda después de `Hasta`, borra `Hasta`. |
+| `limpiarFechas()` | Alias de `limpiarFiltros()`. |
 
 ---
 
@@ -298,6 +329,8 @@ Controlan `isImpPautaModalOpen` para abrir y cerrar el modal `app-importacion-pa
 | Componente | Selector | Cuándo se monta | Evento de retorno |
 |---|---|---|---|
 | `ImportacionPautaComponent` | `app-importacion-pauta` | Siempre (controlado por `[isOpen]`) | `(closeEvent)` → `closeImpInveModal()` / `(refreshDataEvent)` → `fetchTableData()` |
+| `SelectorEcosistemasComponent` | `app-selector-ecosistemas` | Siempre (filtro Ecosistema, varios a la vez) | `(valoresChange)` → `cambiarEcosistemas()` |
+| `ListaOpcionesComponent` | `app-lista-opciones` | Siempre (filtro Plataforma) | `(valorChange)` → `cambiarPlataforma()` |
 | `TourGuiadoComponent` | `app-tour-guiado` | Siempre (controlado por `[isOpen]="tourAbierto"`) | `(closed)` → `tourAbierto = false` |
 
 **Directiva:** los inputs de montos en edición usan [`appCampoSoloNumeros`](directives/campo-solo-numeros-directive.md).
@@ -308,7 +341,7 @@ Controlan `isImpPautaModalOpen` para abrir y cerrar el modal `app-importacion-pa
 
 | Servicio | Métodos usados | Propósito |
 |---|---|---|
-| [`PautaRepository`](repository/pauta-repository.md) | `consultarPagina()`, `actualizar()`, `obtenerPlantilla()` | Carga por páginas, actualización de registros y descarga de la plantilla |
+| [`PautaRepository`](repository/pauta-repository.md) | `consultarPagina()`, `consultarEcosistemas()`, `actualizar()`, `obtenerPlantilla()` | Carga por páginas, ecosistema de las tiendas, actualización de registros y descarga de la plantilla |
 | `Router` | — | Inyectado pero sin uso activo |
 | `ActivatedRoute` | — | Inyectado pero sin uso activo |
 
@@ -321,7 +354,8 @@ Todos pasan por [`PautaRepository`](repository/pauta-repository.md).
 | Método | Ruta | Cuándo |
 |---|---|---|
 | `GET` | `metodoGenerico?coleccion=Pauta&Tienda={tiendas}&mcomp=2&campos=Fecha,Idtienda,Tienda,Meta,TikTok,Google,Otros` (página N) | Al inicializar, tras importar y al reintentar |
-| `PUT/PATCH` | `metodoGenerico?coleccion=Pauta` (vía `actualizarGenerico`) | Al guardar una fila editada |
+| `GET` | `metodoGenerico?coleccion=Tienda&Id={ids}&campos=Id,Ecosistema&mcomp=2` (lotes de 150 Id) | Después de cargar la pauta (solo lectura) |
+| `PUT/PATCH` | `metodoGenerico?coleccion=Pauta` (vía `actualizarGenerico`) | Al guardar una fila editada (sin `Ecosistema`) |
 | `GET` | S3 bucket `logigho-plantillas`, key `Pauta.xlsx` | Al descargar la plantilla |
 
 ---
@@ -333,8 +367,10 @@ Todos pasan por [`PautaRepository`](repository/pauta-repository.md).
 | Cargando | `fetchTableData()` en curso | Barra "Cargando registros… X de N", totales atenuados y "Cargando registros…" en la tabla vacía |
 | Carga incompleta | Alguna página no llegó tras el reintento | Aviso rojo "Se cargaron X de Y registros. Los totales no están completos." con `Reintentar` |
 | Con datos | Registros cargados | Tabla con paginación y stat-cards |
-| Filtrado activo | Texto en el buscador o rango de fechas | Tabla reducida; stat-cards reflejan solo los filtrados |
-| Fila en edición | `modoEdicion[id] = true` | Inputs inline reemplazan los spans; botones Guardar/Cancelar. En celular la tarjeta queda con borde azul |
+| Filtrado activo | Texto, fechas, ecosistema o plataforma | Tabla reducida; stat-cards, contador y Excel reflejan solo los filtrados |
+| Ordenado | Clic en un encabezado | Columna activa en naranja con ▼ (mayor a menor / A-Z según la columna) o ▲ |
+| Ecosistema no disponible | Falla la consulta a `Tienda` | Aviso rojo con `Reintentar`; filtro de ecosistema apagado y `—` en la columna |
+| Fila en edición | `modoEdicion[id] = true` | Inputs inline reemplazan los spans; botones Guardar/Cancelar. Aviso "Guarda o cancela…"; barra, encabezados, paginación, descarga, importación y los demás `Editar` bloqueados. En celular la tarjeta queda con borde azul |
 | Monto inválido | Dato viejo mal guardado (ej. `1.500.000`) | El valor en rojo; no suma en los totales |
 | Sin resultados | Filtro no coincide | Fila `"No se encontraron registros de pauta."` |
 | Error de carga | Falla la primera página | `Swal.fire` de error |
@@ -367,6 +403,7 @@ En pantallas de menos de 768 px (`estilos/_diseno-celular.scss`):
 | 2026-10-14 | Yadilton Torres | Al guardar se valida antes de convertir (sin dejar `NaN` en la fila) y la fila solo cambia si el guardado fue exitoso |
 | 2026-10-14 | Yadilton Torres | Llamadas al backend movidas a `PautaRepository`; estilos nuevos en `estilos/` |
 | 2026-10-14 | Yadilton Torres | Diseño en celular (tarjetas, calendario como hoja, paginación compacta) y tour guiado |
+| 2026-12-07 | Santiago Vargas | HU fix-pautas: filtro por ecosistema (varios a la vez) y plataforma, columna Ecosistema, orden al tocar encabezados, filtros y orden recordados en la pestaña, 100/250 por página, una sola fila en edición y Excel con lo filtrado y ordenado |
 
 ---
 
@@ -376,5 +413,7 @@ En pantallas de menos de 768 px (`estilos/_diseno-celular.scss`):
 - **`productosFiltrados`, `isLoading`, `isImage`, `isPdf`, `fileToUpload`, `isHovered`, `fileBlob`, `fileUrl`, `extensionArchivo`, `fileName`:** Propiedades declaradas pero sin uso activo en la vista. Son residuo de un template anterior y pueden eliminarse para reducir ruido.
 - **Sin confirmación antes de guardar:** `guardarFila()` persiste directamente sin `Swal.fire` de confirmación previo, a diferencia del flujo de eliminación en `PortafolioComponent`.
 - **Filtro de tiendas solo en frontend:** la consulta se filtra por el **nombre** de las tiendas de `sessionStorage.tiendas_asignadas`. La seguridad real (que un usuario no vea pauta de otra tienda) debe validarse en el backend.
+- **El ecosistema se lee de `Tienda` en cada carga:** si en `Tienda` cambian el ecosistema de una tienda, se ve al recargar. Si una tienda tiene documentos con ecosistemas distintos (integraciones), gana el que más se repite y, si empatan, el primero A-Z.
+- **Escala:** todo (filtro y orden) se hace en el navegador porque la vista ya trae todos los registros. Si la pauta sigue creciendo, conviene mover filtro, orden y paginación al backend.
 - **Sin control por rol:** cualquier usuario con el módulo en su menú puede importar, editar y descargar.
 - **Los estilos nuevos van en mixins** (`@mixin estilos`) que `pauta.component.scss` incluye con `@include` en el mismo lugar donde estaban. Con `@use` arriba del archivo cambiaría el orden de la cascada y el diseño de celular perdería contra el de computador.

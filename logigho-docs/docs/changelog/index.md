@@ -24,6 +24,29 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-07] — Pauta: filtro por ecosistema y plataforma, y orden por columnas (HU fix-pautas; front en `feature/2026-12-07-fix-pautas`; pendiente de probar en PreProd y de PR)
+
+### Nuevas funcionalidades
+- Pauta: filtro por **ecosistema** con casillas para marcar **varios a la vez** (leído de `Tienda`, con «Sin ecosistema»; selector propio de Pauta, sin tocar `app-lista-opciones`) y por **plataforma**, también con casillas para marcar varias (registros con inversión en cualquiera de las marcadas: Meta, TikTok, Google u Otros); todos los filtros se suman. La columna Ecosistema no se ordena, solo se filtra.
+- Pauta: botón **Eliminar** por fila, solo para **CEO y Desarrollador**, con aviso de confirmación; borra por `_id` con el endpoint genérico y solo quita la fila de pantalla si el servidor confirma. La restricción de rol es de pantalla: el backend debe validarla también. Bloqueado con una fila en edición.
+- Pauta: los montos se escriben con formato **$400,000** y se guardan como `400000` (directiva `appMontoFormateado`).
+- Pauta: columna **Ecosistema** y **orden al tocar cualquier encabezado** (▼/▲; tercer clic vuelve a fecha).
+- Pauta: filtros y orden se recuerdan en la pestaña; 100 y 250 registros por página.
+
+### Cambios
+- Con una fila en edición se bloquean filtros, orden, paginación, descarga, importación y la edición de otras filas.
+- El Excel de registros sale filtrado, en el orden visto y con la columna Ecosistema (sin `_id`).
+- «Limpiar» quita todos los filtros (antes solo las fechas).
+
+### Correcciones
+- «Cancelar» restaura la fila aunque el filtro ya no la muestre.
+- Un rango `Desde` posterior a `Hasta` ya no deja la tabla vacía: se borra `Hasta`.
+
+### Documentación
+- Nuevo: `frontend/views/tienda/pauta/services/filtros-pauta.md` y `frontend/views/tienda/pauta/components/selector-ecosistemas.md`. Actualizados: `pauta.md` y `pauta-repository.md`.
+
+---
+
 ## [2026-12-07] — Ventanas de Tiendas, Roles y Usuarios; `username` editable y fecha de actualización (front en `feature/ventanas-tiendas-roles-usuarios`, Lambda en `feature/usuarios-username-fecha`; probado en PreProd; pendiente de PR)
 
 ### Nuevas funcionalidades

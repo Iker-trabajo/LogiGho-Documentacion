@@ -52,17 +52,17 @@ tienda/perfil/
 | `components/detalle-tienda/` | "Detalle y documentos" de una tienda: pestañas Datos, Documentos tienda, una por autorizado y "+ Autorizado" |
 | `styles/perfil.scss` / `perfil.mobile.scss` | Estilos de escritorio y celular (≤768 px) |
 
-### Pruebas (61)
+### Pruebas (91)
 
 | Archivo | Qué prueba |
 | --- | --- |
-| `perfil.component.spec.ts` | Que la pantalla carga, Cambiar contraseña y foto/banner predeterminados |
+| `perfil.component.spec.ts` | Que la pantalla carga, Cambiar contraseña, foto/banner predeterminados, 6 cuentas por página y la ventana de detalle de una cuenta |
 | `perfil.validaciones.spec.ts` | Modales con revisión en vivo y cuentas inactivas |
 | `helpers/perfil.rules.spec.ts` | Documento por tipo, remitente, detalle de tienda, filtros, estado y resumen de documentos |
 | `repository/perfil.repository.spec.ts` | Crear tienda (forma, orden e Id), nombre repetido, editar tienda, documentos y cuentas (sin Id no deja) |
 | `components/detalle-tienda/detalle-tienda.component.spec.ts` | Tarjetas y avance, autorizados, subida y sus errores |
 
-Componentes compartidos que usa: [Lista de opciones](../../../components/lista-opciones.md), `app-confirmar-cambios`, `app-paginador`, `app-direccion-estandarizada` (Armar dirección del 1 a 1), `app-cambio-contrasena` y la directiva `appModalTeclado`. Para crear la tienda usa la [Forma de la tienda](../../../core/forma-tienda.md).
+Componentes compartidos que usa: [Lista de opciones](../../../components/lista-opciones.md), [Confirmar cambios](../../../components/confirmar-cambios.md), `app-paginador`, `app-direccion-estandarizada` (Armar dirección del 1 a 1), `app-cambio-contrasena` y la directiva `appModalTeclado`. Para crear la tienda usa la [Forma de la tienda](../../../core/forma-tienda.md); para las cuentas, [Cuentas bancarias](../../../core/cuentas-bancarias.md) y [Logos y tarjeta de cada banco](../../../core/logos-bancos.md).
 
 ---
 
@@ -72,7 +72,8 @@ Componentes compartidos que usa: [Lista de opciones](../../../components/lista-o
 
 - **Rueda de porcentaje:** cuenta los 5 pasos (mis datos, crear tienda, foto y banner, documentos y cuenta bancaria). Va en naranja mientras falta algo y pasa a verde al 100 %. El mismo avance se publica en el encabezado (`AvancePerfilService`).
 - **Siguiente paso:** tarjeta azul con el paso que falta y su botón.
-- **Pasos:** el actual en azul con pulso, los completos en verde y los pendientes en gris.
+- **Pasos:** el actual en azul con pulso, los completos en verde y los pendientes en gris. Los completos van **a la izquierda** (`ordenarPasos`).
+- **Paso Cuenta bancaria:** completo con **una** cuenta activa (o vieja, sin estado) con datos completos, tenga o no tiendas. Ya no se elige tienda en la tarjeta de avance.
 
 !!! note "Colores"
     Desde el 24 de noviembre de 2026 Mi perfil usa los colores del [rediseño «La Red»](../../../tema-la-red.md) (variables `--lg-*`), así se ve bien de noche y de día. No quedan colores fijos (`#fff`, `--logigho-*`): fondos con `--lg-superficie*`, "en revisión" con `--lg-alerta-*`, validado con `--lg-exito-*`, faltante con `--lg-error-*` y enlaces o etiquetas con `--lg-info-*`.
@@ -104,14 +105,36 @@ Componentes compartidos que usa: [Lista de opciones](../../../components/lista-o
 
 ### Cuentas bancarias
 
-- Mismo formato del formulario de siempre (`creacioncuentabancaria`).
-- **Tienda sin Id:** bloqueada.
-- **Repetida:** no se registra la misma cuenta en el mismo banco y la misma tienda. Un mismo celular sí puede estar en Nequi y en Daviplata.
+Desde el 10 de diciembre de 2026 **una cuenta puede estar en varias tiendas** y tiene un solo estado. Ver el formato en [Cuentas bancarias](../../../core/cuentas-bancarias.md).
+
+**Tarjetas mini (2 × 2, 6 por página).** Cada una muestra:
+
+- Logo y nombre del banco **completo**; el estado va como **ícono** (con su texto para lectores de pantalla).
+- Número y titular.
+- Las **2 primeras tiendas** y «+N» si hay más.
+- Botón **«+»** para agregar tiendas (no abre la ventana).
+
+**Ventana de detalle.** Al tocar una cuenta (o su botón de ampliar) sale una ventana **centrada con el fondo borroso**, como el detalle de un producto:
+
+- Una **tarjeta bancaria con el estilo de su banco** (fondo, color y dibujo de `tarjetaBanco`), con chip, número, titular y tipo. El logo va en placa blanca.
+- Banco, tipo, estado, número, titular y documento.
+- **Todas** sus tiendas y el botón «Agregar tiendas».
+- Se cierra con la X, tocando fuera o con **Esc**.
+- En celular la tarjeta, los datos y las tiendas van uno debajo del otro.
+
+**Agregar o editar:**
+
+- Mismo formulario de siempre (`creacioncuentabancaria`), con los grupos «Quién recibe el dinero» y «Dónde se consigna».
+- **Tiendas:** se eligen con tarjetas, buscador y «Marcar todas». Pueden ser ninguna: la cuenta solo recibe desembolsos en las tiendas que tenga.
+- El cliente solo puede **agregar** tiendas a una cuenta. Quitar tiendas o corregir datos lo hace Comercial desde el [Panel comercial](../../comercial/panel-comercial/panel-comercial.md#cuentas-bancarias).
+- La cuenta **queda activa al guardarla**.
+- **Tienda sin ID LOGI:** no se puede elegir (*«Aún sin número en LOGI»*).
+- **Repetida:** banco + tipo + número no se registra dos veces. Si ya existe en otras tiendas, ofrece *«Sí, agregar las tiendas a esa cuenta»*. Un mismo celular sí puede estar en Nequi y en Daviplata.
 - **Nequi y Daviplata** pasan solos a "Billetera Virtual" (el número es el celular).
 - **Titular** en MAYÚSCULAS.
 - **Cuentas viejas incompletas:** muestran "Datos incompletos".
 - **Cuentas inactivas:** **no se muestran**. Si la persona intenta registrar otra vez una cuenta inactiva, sale *"Esta cuenta ya existe en esa tienda pero está inactiva. Comunícate con un asesor para activarla."* Ver [Estado de las cuentas bancarias](cuentas-estado.md).
-- 2 cuentas por página.
+- 6 cuentas por página.
 
 ---
 
@@ -160,7 +183,8 @@ Todas las listas de los modales usan `[siempreAbajo]="true"`: abren hacia abajo 
 | Foto y banner | Sube a `archivos-muro-compartido` y `actualizarGenerico` (o `insertarGenerico`) en `PerfilesUsuario` |
 | Volver a la predeterminada | `actualizarGenerico` en `PerfilesUsuario` con `avatarUrl: ''` y/o `bannerUrl: ''` |
 | Documento | Sube a S3 y `insertarGenerico` en `TiendaDocuments` |
-| Cuenta bancaria | `insertarGenerico` en `CuentasBancarias` (un registro con su `CuentasBancoTienda`) |
+| Cuenta bancaria nueva | `insertarGenerico` en `CuentasBancarias` con la forma nueva (`armarCuentaNueva`) |
+| Agregar tiendas a una cuenta | Relee `CuentasBancarias` y envía el plan de `planearCambioCuenta` (`actualizarGenerico`, e `insertarGenerico` si hace falta) |
 
 `GUARDADO_ACTIVO` en el repositorio apaga la escritura (lanza `GuardadoBloqueadoError`).
 
@@ -178,6 +202,9 @@ Todas las listas de los modales usan `[siempreAbajo]="true"`: abren hacia abajo 
 | 2026-11-24 | Yadilton Torres | Se trae de `main` el rediseño «La Red» y «Cambiar contraseña»; colores fijos pasan a `--lg-*` (modo noche) |
 | 2026-11-24 | Yadilton Torres | «Usar la predeterminada» para foto y banner |
 | 2026-11-24 | Yadilton Torres | Organización en `helpers/`, `models/` y `styles/`; pruebas de reglas, repositorio y detalle de tienda (61 en total) |
+| 2026-12-09 | Yadilton Torres | Una cuenta en varias tiendas con el formato nuevo; crear sin tiendas y agregar tiendas a una cuenta |
+| 2026-12-10 | Yadilton Torres | Tarjetas mini 2 × 2 (6 por página), ventana de detalle con tarjeta por banco, avance sin elegir tienda y pasos completos a la izquierda (91 pruebas) |
+| 2026-12-10 | Yadilton Torres | Celular: la página no se desliza de lado y el correo va en una línea con «…»; estado de la cuenta como ícono y logo en placa blanca |
 
 ---
 

@@ -349,6 +349,8 @@ nav:
             - Servicio de Notificaciones: frontend/core/notificaciones-service.md
             - Acceso a modulos (seguridad de rutas): frontend/core/acceso-modulos.md
             - "Forma de la tienda (campos, orden e Id)": frontend/core/forma-tienda.md
+            - "Cuentas bancarias (formato, estado y escritura)": frontend/core/cuentas-bancarias.md
+            - Logos y tarjeta de cada banco: frontend/core/logos-bancos.md
           - components:
                 #- Landing Page: frontend/components/landing-page.md
               - Estandarizacion de direcciones: frontend/components/estandar-direcciones.md
@@ -362,6 +364,7 @@ nav:
                   - Servicios: frontend/components/logi/services.md
               - Lista de opciones: frontend/components/lista-opciones.md
               - Filtro de fechas: frontend/components/filtro-fechas.md
+              - Confirmar cambios: frontend/components/confirmar-cambios.md
               - Paso Cliente (Modal Pedidos): frontend/components/paso-cliente.md
               - Paso Cotizacion (Modal Pedidos): frontend/components/paso-cotizacion.md
               - Importacion Pauta: frontend/components/importacion-pauta.md
@@ -587,6 +590,7 @@ nav:
       - Logi, asistente y seguridad por rol (nov 2026): changelog/logi-2026-11.md
       - Costos transporte tienda (nov 2026): changelog/costos-transporte-tienda-2026-11.md
       - Mi perfil y cuentas bancarias (nov 2026): changelog/perfil-2026-11.md
+      - Mi perfil y cuentas bancarias (dic 2026): changelog/perfil-2026-12.md
       - API publica y Logi Connect (dic 2026): changelog/api-publica-2026-12.md
       - Cambio de idioma es/pt/en (dic 2026): changelog/idioma-2026-12.md
       - Crear pedido 1 a 1 y Pedidos (dic 2026): changelog/pedidos-2026-12.md

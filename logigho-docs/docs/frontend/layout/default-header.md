@@ -84,9 +84,11 @@ default-header/
 |---|---|
 | Escritorio (≥ 1200 px) | Todo visible, "Consultar guía" con texto |
 | Portátil pequeño / tablet (< 1200 px) | "Consultar guía" queda como círculo de 38 px con el icono y un tooltip |
-| Celular (< 768 px) | ☰ y logo a la izquierda; Consultar guía (solo icono), avisos y avatar a la derecha, con menos espacio entre ellos. El texto de bienvenida se oculta y queda solo el avatar redondo |
+| Celular (< 768 px) | ☰ y logo a la izquierda; Consultar guía (solo icono), campana y avatar a la derecha, con menos espacio entre ellos. **Lista y Mensajes se ocultan** (no llevan a ninguna parte y no cabían). El texto de bienvenida se oculta y queda solo el avatar redondo |
 
 > En celular se anula una regla vieja del layout (`estilos/_pagina.scss`) que corría los `c-header-nav` un 3 % a la izquierda, para que todo quede alineado.
+
+> **La página no se desliza de lado en celular.** Antes la fila de acciones medía 314 px con unos 225 px libres y empujaba toda la página (446 px en una pantalla de 375). Ahora `.acciones-header` se encoge (`min-width: 0`, `gap: 2px`) y, como protección, `.wrapper` lleva `overflow-x: clip` hasta 768 px (`clip` y no `hidden`, para que la barra pegada arriba siga funcionando). Las tablas anchas siguen con su propio scroll dentro de su caja.
 
 ---
 
@@ -109,6 +111,7 @@ Clic en el avatar        → menú de cuenta → Cerrar sesión → logOut()
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-10 | Yadilton Torres | Celular: se ocultan Lista y Mensajes, la fila de acciones cabe y la página ya no se desliza de lado (`overflow-x: clip` en `.wrapper`) |
 | 2026-11-11 | Yadilton Torres | Opción "Accesos en LOGI" en el menú de cuenta (ver [Accesos en LOGI](../components/accesos-logi.md)) |
 | 2026-10-09 | Yadilton Torres | Botón "Consultar guía" con su modal (ver [Consultar Guía](../components/consulta-guia-modal.md)). |
 | 2026-10-09 | Yadilton Torres | Rediseño: barra blanca de 56 px, botones redondos lila, píldora de usuario con avatar y versión de celular (☰ y logo a la izquierda, acciones a la derecha). Las acciones ahora también se ven en celular. |
@@ -117,5 +120,5 @@ Clic en el avatar        → menú de cuenta → Cerrar sesión → logOut()
 
 ## Observaciones
 
-- Los botones de lista y mensajes no tienen acción todavía; la campana muestra el punto rojo fijo.
+- Los botones de lista y mensajes no tienen acción todavía (en celular no se muestran); la campana muestra el punto rojo fijo.
 - El texto "Bienvenido + correo" se corta con puntos suspensivos si el correo es muy largo.

@@ -24,7 +24,7 @@ Para cambiar de cuenta: Comercial inactiva la vieja y la persona agrega la nueva
 
 ## Campos
 
-Van en **cada cuenta** de la lista `CuentasBancoTienda`, al lado de `IdTienda`:
+Desde el 9 de diciembre de 2026 hay dos formas de registro (ver [Cuentas bancarias](../../../core/cuentas-bancarias.md)). En la **nueva**, `Estado`, `FechaEstado` y `UsuarioEstado` van **una sola vez** en el registro y valen para todas sus tiendas. En la **vieja** van en **cada cuenta** de la lista `CuentasBancoTienda`, al lado de `IdTienda`:
 
 ```json
 {
@@ -43,18 +43,22 @@ Van en **cada cuenta** de la lista `CuentasBancoTienda`, al lado de `IdTienda`:
 | `FechaEstado` | ISO en UTC | Cuándo se cambió por última vez |
 | `UsuarioEstado` | correo en minúsculas | Quién la cambió (`sessionStorage.emailaddress`) |
 
-Se compara sin mayúsculas: `Estado.trim().toLowerCase() === 'inactiva'`.
+Se lee con `estadoCuenta()`, sin mayúsculas. Un `Pendiente` que haya quedado de pruebas se lee como inactiva. Las cuentas nuevas **nacen activas**.
+
+Si una cuenta vieja está en varias tiendas con estados distintos, manda el más restrictivo: si alguna es inactiva, inactiva (`estadoMasRestrictivo`).
 
 ---
 
 ## Cómo se guarda
 
-`PanelComercialRepository.cambiarEstadoCuenta(cuenta, activa)`:
+`PanelComercialRepository.cambiarEstadoCuenta(cuenta, activa, correoCliente)`:
 
 1. Vuelve a leer `CuentasBancarias` justo antes de escribir, para no pisar una cuenta que se haya agregado mientras el panel estaba abierto.
-2. Busca la cuenta por su posición; si se movió, la busca por número, banco y tienda. Si no la encuentra, **no escribe nada** y avisa *"No se encontró la cuenta: recarga el panel e inténtalo de nuevo."*
-3. Cambia solo `Estado`, `FechaEstado` y `UsuarioEstado` de esa cuenta y conserva las demás.
-4. `actualizarGenerico({ CuentasBancoTienda }, _id, 'metodoGenerico?coleccion=CuentasBancarias')`.
+2. Arma el cambio con `planearCambioCuenta(..., { pasarAFormaNueva: false })`: cambia el estado **en todas las tiendas de la cuenta**, donde ya está, sin mover nada. Si no la encuentra, **no escribe nada** y avisa *"No se encontró la cuenta: recarga el panel e inténtalo de nuevo."*
+3. Cambia solo `Estado`, `FechaEstado` y `UsuarioEstado` y conserva lo demás.
+4. `actualizarGenerico` en `metodoGenerico?coleccion=CuentasBancarias`: con los campos de estado (forma nueva) o con `{ CuentasBancoTienda }` (forma vieja).
+
+Las cuentas viejas **sin número** se cambian como antes: solo esa entrada, porque no se sabe cuáles entradas son la misma cuenta.
 
 ---
 
@@ -63,9 +67,9 @@ Se compara sin mayúsculas: `Estado.trim().toLowerCase() === 'inactiva'`.
 | Pantalla | Comportamiento |
 | --- | --- |
 | Mi perfil | No muestra las inactivas. No deja registrar de nuevo una cuenta inactiva (mismo número, banco y tienda): pide hablar con un asesor |
-| Panel comercial | Muestra todas, activas primero, con etiqueta y botón Activar / Inactivar |
-| Desembolso, Desembolso apalancamiento, Desembolso inversionista | **Todavía no filtra** |
-| Novedades | **Todavía no filtra** |
+| Panel comercial | Muestra todas, activas primero, con etiqueta y botón Activar / Inactivar. No deja cambiar las tiendas de una inactiva |
+| Desembolso, Desembolso apalancamiento, Desembolso inversionista | Solo ofrecen cuentas activas (`cuentaUtilizable`). Leen todas las páginas y los dos formatos |
+| Novedades | Muestra todas (activas e inactivas), con los dos formatos: los roles altos necesitan ver a qué cuenta se pagó |
 
 ---
 
@@ -74,11 +78,12 @@ Se compara sin mayúsculas: `Estado.trim().toLowerCase() === 'inactiva'`.
 | Fecha | Autor | Cambio |
 | --- | --- | --- |
 | 2026-11-19 | Yadilton Torres | Creación del campo `Estado` y su uso en Mi perfil y Panel comercial. Probado en PreProd (inactivar y reactivar) |
+| 2026-12-09 | Yadilton Torres | Estado una sola vez en la forma nueva; activar o inactivar cambia todas las tiendas de la cuenta |
+| 2026-12-10 | Yadilton Torres | Cuentas nuevas activas (sin «Pendiente»); los 3 desembolsos solo ofrecen cuentas activas |
 
 ---
 
 ## Observaciones
 
-- **Pendiente:** que los 3 desembolsos y Novedades no ofrezcan cuentas inactivas, para no pagarle a una cuenta dada de baja.
-- **Backend:** confirmar que `actualizarGenerico` actualiza solo `CuentasBancoTienda` y no reemplaza el registro completo.
+- **Backend:** confirmar que `actualizarGenerico` actualiza solo los campos enviados y no reemplaza el registro completo.
 - Una cuenta que se reactiva conserva los campos con `Estado: "Activa"`.

@@ -56,16 +56,16 @@ comercial/panel-comercial/
 | `styles/panel-comercial.scss` / `.mobile.scss` | Estilos de la pantalla |
 | `../roles-comercial.ts` | `ROLES_DE_COMERCIAL`: los roles que Comercial puede poner o quitar (compartido con Seguimiento) |
 
-### Pruebas (46)
+### Pruebas (68 sin contar el guard)
 
 | Archivo | Qué prueba |
 | --- | --- |
-| `panel-comercial.component.spec.ts` | Sección de cuentas, listas (canal «Otro», paquetes, tiendas), tipos de negocio y «Su negocio» por tienda (cada tienda guarda solo lo suyo) |
-| `repository/panel-comercial.repository.spec.ts` | Cuentas bancarias, datos que ya existen y valores anteriores de estrategia y paquetes |
+| `panel-comercial.component.spec.ts` | Sección de cuentas (estado, Editar datos y Editar tiendas), listas (canal «Otro», paquetes, tiendas), tipos de negocio y «Su negocio» por tienda (cada tienda guarda solo lo suyo) |
+| `repository/panel-comercial.repository.spec.ts` | Cuentas bancarias en los dos formatos (estado, datos y tiendas), datos que ya existen y valores anteriores de estrategia y paquetes |
 | `helpers/panel-comercial.rules.spec.ts` | Etapas, textos, sucursal, WhatsApp, completitud y día en Colombia |
 | `panel-comercial.guard.spec.ts` | Quién puede entrar |
 
-Componentes compartidos que usa: [Lista de opciones](../../../components/lista-opciones.md), [Filtro de fechas](../../../components/filtro-fechas.md), `app-paginador`, `app-confirmar-cambios` y la directiva `appPanelRedimensionable` (panel lateral que se agranda arrastrando el borde).
+Componentes compartidos que usa: [Lista de opciones](../../../components/lista-opciones.md), [Filtro de fechas](../../../components/filtro-fechas.md), `app-paginador`, [Confirmar cambios](../../../components/confirmar-cambios.md) y la directiva `appPanelRedimensionable` (panel lateral que se agranda arrastrando el borde).
 
 ---
 
@@ -93,7 +93,7 @@ Users.email            ─► Tienda.Correo          (respaldo)
 
 ### Encabezado y pestañas
 
-- Pestañas **Todos**, **Con formulario** y **Sin formulario**, con su cantidad.
+- Pestañas **Todos**, **Con formulario** y **Sin formulario**, con su cantidad. En celular se reparten el ancho (el número va debajo) y no se deslizan de lado.
 - **Ocultar pruebas** al lado de las pestañas.
 - Buscador: nombre, correo, cédula, teléfono, tienda, ID LOGI, sucursal, dirección, asesora y nota (sin tildes ni mayúsculas).
 - Botón verde **Exportar Excel**: descarga lo que dejan los filtros. El archivo lleva el día de Colombia en el nombre. Incluye la columna **País**.
@@ -132,10 +132,20 @@ Panel lateral, en este orden:
 
 Todas las cuentas de las tiendas de la persona, **activas e inactivas** (las activas primero). Se unen con cada tienda por `IdTienda` o, si no, por nombre sin mayúsculas ni tildes.
 
-- **Buscador:** banco, tipo, número, titular, tienda o "activa / inactiva". Al buscar vuelve a la página 1.
-- **3 por página** con ‹ 1 de N ›. En celular las flechas y el botón miden 40 px.
-- Cada tarjeta: banco, número oculto (•••• 1234), tipo, titular, tienda, etiqueta **Activa** (verde) o **Inactiva** (gris) y botón **Inactivar / Activar**.
-- Antes de guardar pide confirmación: *"¿Inactivar esta cuenta? … Activa → Inactiva (ya no la verá en Mi perfil)"*.
+Desde el 9 de diciembre de 2026 una cuenta puede estar en **varias tiendas** con un solo estado; el panel lee los dos formatos (ver [Cuentas bancarias](../../../core/cuentas-bancarias.md)).
+
+- **Buscador:** banco, tipo, número, titular, tienda o "activa / inactiva".
+- Se ven **2 cuentas** y **«Ver más (N)»** para el resto; al buscar se ven todas las que coinciden.
+- Cada tarjeta: logo del banco, número oculto (•••• 1234), tipo, titular, sus tiendas («+N más» si son muchas, o *«Sin tiendas asignadas»*), etiqueta **Activa** (verde) o **Inactiva** (gris) y los botones:
+
+| Botón | Qué hace |
+| --- | --- |
+| **Inactivar / Activar** | Cambia el estado **en todas sus tiendas**. Confirma: *"Activa → Inactiva (ya no la verá en Mi perfil)"* |
+| **Editar datos** | Titular, tipo y número de documento, banco, tipo y número de cuenta, dentro de la tarjeta. Mismas reglas que Mi perfil; el cliente no puede tener dos cuentas iguales (banco + tipo + número). El estado y las tiendas no cambian |
+| **Editar tiendas** | Marca o desmarca las tiendas **del mismo cliente** que usan la cuenta, con contador *«N de M seleccionadas»*. Puede quedar sin tiendas. Las tiendas sin ID LOGI no se pueden elegir (*«Sin ID LOGI: no puede recibir desembolsos»*). La confirmación muestra las tiendas como etiquetas nuevas / quedan / salen |
+
+- **No se puede** editar tiendas de una cuenta **inactiva** (primero hay que activarla), ni editar datos o tiendas de una cuenta vieja **sin número** (no se sabe cuáles entradas son la misma).
+- Al editar, la cuenta queda en un registro con la forma nueva; nada se borra. Antes de escribir se relee la colección.
 - Sin cuentas: *"Esta persona no tiene cuentas registradas."*
 
 Cómo se guarda y qué pantallas lo respetan: [Estado de las cuentas bancarias](../../tienda/perfil/cuentas-estado.md).
@@ -225,7 +235,8 @@ Si la persona tiene `sinRegistro = true`, al guardar se le **crea su `RegisterCo
 | Releer una tienda al elegirla | `GET metodoGenerico?coleccion=Tienda` con `NombreTienda` (se confirma por `_id`) |
 | Guardar datos de una tienda | `actualizarGenerico` en `metodoGenerico?coleccion=Tienda` con su `_id` y solo `TipoTienda`, `Fulfillment`, `Direccion` y/o `FechaContrato` |
 | Sucursal en tiendas sin sucursal | `actualizarGenerico` en `metodoGenerico?coleccion=Tienda` con `{ Sucursal }` |
-| Activar / inactivar cuenta | Relee `CuentasBancarias` y `actualizarGenerico` en `metodoGenerico?coleccion=CuentasBancarias` con `{ CuentasBancoTienda }` |
+| Activar / inactivar cuenta | Relee `CuentasBancarias` y `actualizarGenerico` en `metodoGenerico?coleccion=CuentasBancarias` con el estado (forma nueva) o `{ CuentasBancoTienda }` (forma vieja) |
+| Editar datos o tiendas de una cuenta | Relee `CuentasBancarias` y envía el plan de `planearCambioCuenta`: `insertarGenerico` si hace falta un registro nuevo y `actualizarGenerico` en cada registro que cambia |
 
 `GUARDADO_ACTIVO` en el repositorio apaga la escritura sin tocar la pantalla (lanza `GuardadoBloqueadoError`).
 
@@ -254,6 +265,8 @@ En la base se guardan en UTC. En pantalla, en los filtros y en el Excel se muest
 | 2026-11-20 | Yadilton Torres | Campos vacíos con lo de la cuenta y la tienda; sucursal también en las tiendas; canal «Otro»; Estrategia LOGI A–D; paquetes hasta «Más de 150»; elegir tienda; varios tipos de negocio |
 | 2026-11-23 | Yadilton Torres | Fecha de contrato por tienda; «Su negocio» por tienda (cada una guarda solo lo suyo); selector siempre visible; listas por encima y sin mover el scroll; tarjeta «Más de 150» |
 | 2026-11-24 | Yadilton Torres | Colores del tema «La Red»; reglas a `helpers/`; pruebas separadas en pantalla, repositorio, reglas y guard (46) |
+| 2026-12-09 | Yadilton Torres | Cuentas en los dos formatos; Editar tiendas de una cuenta bancaria |
+| 2026-12-10 | Yadilton Torres | Tarjeta de cuenta con logo, Editar datos y Editar tiendas con contador; 2 a la vista y «Ver más»; en celular las 3 pestañas se reparten el ancho y la página no se desliza de lado |
 
 ---
 

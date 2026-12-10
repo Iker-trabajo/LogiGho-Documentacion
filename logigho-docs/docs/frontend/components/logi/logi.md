@@ -115,6 +115,7 @@ Fuera de `logi-assistant` también participan:
 | Hélices lentas y una «z» | Dormido (1 min sin actividad) |
 
 - En **modo básico** de La Red o con **movimiento reducido** todo queda quieto.
+- **Tamaño:** en celular (< 768 px) el dron mide **60 × 70 px**, para tapar menos la pantalla. El componente lee su ancho real (`offsetWidth`), así que la burbuja y el menú se acomodan solos.
 
 ---
 
@@ -226,6 +227,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/component
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-10 | Yadilton Torres | Dron más pequeño en celular (60 × 70 px); guía de Logi para las cuentas bancarias en varias tiendas |
 | 2026-12-06 | Yadilton Torres | Logi queda en pantalla pero callado (`SOLO_HABLA_SI_FALLA_GUIA`): solo habla cuando falla la creación de una guía (`LogiService.falloGuia`). Pruebas del modo callado. |
 | 2026-11-24 | Yadilton Torres | Carpeta `logi-pet` → `logi-assistant`, `LogiMascotComponent` → `LogiAssistantComponent` y `LogiEntornosService` → `LogiExperienciasService` |
 | 2026-11-24 | Yadilton Torres | Seguridad por rol; carpetas `services/`, `conocimiento/`, `helpers/` y `styles/`; pruebas unitarias |

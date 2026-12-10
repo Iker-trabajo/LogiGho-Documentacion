@@ -24,6 +24,26 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-10] — Cuentas bancarias en varias tiendas, tarjetas de cuentas en Mi perfil y celular sin deslizar de lado (front en `feature/rediseno-mi-perfil`; subida a Azure; pendiente de PR y de PreProd)
+
+### Nuevas funcionalidades
+- Una cuenta bancaria puede estar en **varias tiendas** con **un solo estado** (formato nuevo de `CuentasBancarias`; las viejas se siguen leyendo y pasan al nuevo cuando se editan). Se puede crear sin tiendas y nada se borra.
+- Mi perfil: tarjetas mini 2 × 2 (6 por página) y **ventana de detalle** con fondo borroso y una tarjeta con el estilo de cada banco.
+- Panel comercial: **Editar datos** y **Editar tiendas** de una cuenta bancaria, con contador.
+
+### Cambios
+- Las cuentas nuevas nacen activas (sin «Pendiente»). El avance de Mi perfil ya no pide elegir tienda y ordena los pasos completos a la izquierda.
+- Confirmar cambios con el estilo de las demás ventanas y las tiendas como etiquetas.
+- Celular: Mi perfil y Panel comercial no se deslizan de lado; barra superior compacta, Logi más pequeño y pestañas del Panel repartidas.
+
+### Correcciones
+- Los 3 desembolsos, Novedades y el listado leen todas las páginas de `CuentasBancarias` y los dos formatos; los desembolsos solo ofrecen cuentas activas.
+
+### Documentación
+- Detalle en [Mi perfil y cuentas bancarias — diciembre 2026](perfil-2026-12.md). Nuevos: `frontend/core/cuentas-bancarias.md`, `frontend/core/logos-bancos.md` y `frontend/components/confirmar-cambios.md`. Actualizados: `perfil.md`, `cuentas-estado.md`, `panel-comercial.md`, `default-header.md` y `logi.md`.
+
+---
+
 ## [2026-12-07] — Pauta: filtro por ecosistema y plataforma, y orden por columnas (HU fix-pautas; front en `feature/2026-12-07-fix-pautas`; pendiente de probar en PreProd y de PR)
 
 ### Nuevas funcionalidades

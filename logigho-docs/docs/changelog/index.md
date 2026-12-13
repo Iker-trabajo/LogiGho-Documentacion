@@ -24,6 +24,25 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-13] — Experiencia desarrolladora para clientes: conversación con Logi por texto y voz, créditos visibles, retiro y guía guiados con contraseña segura (front en `feature/2026-12-10-modo-desarrollador`; sincronizada con `preprod`; pendiente de PR; falta el back)
+
+### Nuevas funcionalidades
+- Nueva experiencia **«Experiencia desarrolladora»** (id `nova`, estado `borrador`, ruta `/app/desarrollador`) para clientes que conectan su tienda o su IA: centro con accesos según sus permisos, laboratorio de la API de Logi Connect, consulta de pendientes y conversación con Logi por texto o voz.
+- Logi responde primero con reglas locales (sin costo). La voz es la básica del navegador o **Sofía** (ElevenLabs): la persona elige la primera vez sabiendo cuál cobra aparte. Los créditos se ven en el chat.
+- Conversaciones guiadas de **guía suelta** y de **retiro**: piden los datos, resumen y confirman. La contraseña solo se escribe en una casilla segura. Hoy no envían nada: los puertos hacia el servidor (`GUIAS_NOVA`, `RETIROS_NOVA`, `REAUTENTICACION_NOVA`) vienen sin adaptador y responden «sin servicio».
+
+### Cambios
+- `/app/nova` redirige a `/app/desarrollador` conservando parámetros y fragmento. La ruta nueva es libre para quien tiene sesión (no es un módulo) y lleva la guarda `soloConExperiencia('nova')`: solo abre si `nova` es la experiencia activa.
+- Convive con `aurora` y `ambar` en el registro y en `_experiencias.scss` (conflictos resueltos al sincronizar con `preprod`).
+- `core/domain/pedidos/pendientes.ts`: la regla de qué es «pendiente» queda en un solo sitio y la usan «Mis guías», «Generar guías» y Logi (mismo comportamiento que antes).
+- Fuera de la experiencia desarrolladora ninguna pantalla cambia: lo nuevo en Logi Connect, carga masiva y consulta de guía solo aparece dentro de ella.
+- IA, voz Sofía, créditos y Premium existen solo en desarrollo (`isDevMode()`): PreProd y producción no llaman a `localhost`.
+
+### Documentación
+- [Experiencia desarrolladora](../frontend/experiencias/experiencia-desarrolladora.md).
+
+---
+
 ## [2026-12-10] — Cuentas bancarias en varias tiendas, tarjetas de cuentas en Mi perfil y celular sin deslizar de lado (front en `feature/rediseno-mi-perfil`; subida a Azure; pendiente de PR y de PreProd)
 
 ### Nuevas funcionalidades

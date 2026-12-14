@@ -114,7 +114,7 @@ Si no hay match, se devuelve `ConsultaGuiaResultado.SinDevolucion(guia)` — **n
 | Soporta lote | Estados sí (15), rastreo no | No |
 | Concurrencia por defecto | 5 (antes 10) | 5 |
 | Pacing entre tandas | 300ms (`PAUSA_ENTRE_PETICIONES_INTER_MS`) | No tiene — nunca mostró el problema de 429 |
-| Reintentos HTTP (429/5xx) | Sí, 4 intentos con backoff | Sí, 3 intentos ante 5xx, 408, 429 o red caída; los timeouts no se reintentan |
+| Reintentos HTTP (429/5xx) | Sí, 4 intentos con backoff | No tiene todavía |
 | Origen de la guía original | Regex sobre `DiceContener` | Regex sobre `anotaciones` |
 | Autenticación | Token temporal cacheado 20s (vence real a los 30s) | Ninguna (URL pública con la guía) |
 

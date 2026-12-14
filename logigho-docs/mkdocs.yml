@@ -114,6 +114,7 @@ nav:
               - Actualizacion Conciliaciones:
                   - Lambda: backend/lambdas-dotnet/lambdas/actualizacion-conciliaciones/actualizacion-conciliaciones.md
                   - Arquitectura: backend/lambdas-dotnet/lambdas/actualizacion-conciliaciones/actualizacion-conciliaciones-ADR.md
+              - ApiLambdaProcesoAutomaticoEnvia: backend/lambdas-dotnet/lambdas/proceso-envia/proceso-envia.md
               - ApiLambdaSincronizacionUnion:
                   - Lambda: backend/lambdas-dotnet/lambdas/ApiLambdaSincronizacionUnion/ApiLambdaSincronizacionUnion.md
               - ApiLambdaCargarGuias:

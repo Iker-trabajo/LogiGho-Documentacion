@@ -351,6 +351,7 @@ nav:
             - Servicio de Notificaciones: frontend/core/notificaciones-service.md
             - Acceso a modulos (seguridad de rutas): frontend/core/acceso-modulos.md
             - "Forma de la tienda (campos, orden e Id)": frontend/core/forma-tienda.md
+            - "Categoria de costos de una tienda": frontend/core/categoria-tienda.md
             - "Cuentas bancarias (formato, estado y escritura)": frontend/core/cuentas-bancarias.md
             - Logos y tarjeta de cada banco: frontend/core/logos-bancos.md
           - components:
@@ -415,8 +416,15 @@ nav:
                   - Costos Transporte Tienda:
                       - Componente: frontend/views/director-de-operaciones/costostransportetienda/costostransportetienda.md
                       - Cobertura por tienda: frontend/views/director-de-operaciones/costostransportetienda/components/cobertura-costos.md
+                      - Categorias: frontend/views/director-de-operaciones/costostransportetienda/components/categorias-costos.md
+                      - Formulario de categoria: frontend/views/director-de-operaciones/costostransportetienda/components/formulario-categoria.md
+                      - Aplicar categoria (asignar y aprobar): frontend/views/director-de-operaciones/costostransportetienda/components/aplicar-categoria.md
+                      - Servicio de categorias: frontend/views/director-de-operaciones/costostransportetienda/services/categorias-costos-service.md
+                      - Reglas de las categorias: frontend/views/director-de-operaciones/costostransportetienda/helpers/categorias-helper.md
                       - Reglas del modal de crear: frontend/views/director-de-operaciones/costostransportetienda/helpers/crear-costo-rules.md
                       - Calculo de cobertura: frontend/views/director-de-operaciones/costostransportetienda/helpers/cobertura-helper.md
+                      - Excel de Cobertura: frontend/views/director-de-operaciones/costostransportetienda/helpers/exportar-cobertura-helper.md
+                      - Directiva aviso de cabecera: frontend/views/director-de-operaciones/costostransportetienda/directives/aviso-cabecera-directive.md
                       - Formatos: frontend/views/director-de-operaciones/costostransportetienda/helpers/formato-helper.md
                       - Modelos: frontend/views/director-de-operaciones/costostransportetienda/modelos/costos-transporte-models.md
               - Controller:
@@ -592,6 +600,7 @@ nav:
       - Comercial, Panel y Accesos en LOGI (nov 2026): changelog/comercial-2026-11.md
       - Logi, asistente y seguridad por rol (nov 2026): changelog/logi-2026-11.md
       - Costos transporte tienda (nov 2026): changelog/costos-transporte-tienda-2026-11.md
+      - Costos transporte tienda (dic 2026): changelog/costos-transporte-tienda-2026-12.md
       - Mi perfil y cuentas bancarias (nov 2026): changelog/perfil-2026-11.md
       - Mi perfil y cuentas bancarias (dic 2026): changelog/perfil-2026-12.md
       - API publica y Logi Connect (dic 2026): changelog/api-publica-2026-12.md

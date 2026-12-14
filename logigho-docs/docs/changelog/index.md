@@ -24,6 +24,28 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-14] — Costos transporte tienda: categorías de costos, aprobación desde Comercial y Excel de Cobertura (front en `feature/costos-transporte-tienda`; subida a Azure; pendiente de PR y de PreProd)
+
+### Nuevas funcionalidades
+- Costos transporte tienda: pestaña **Categorías**, con plantillas de fletes y porcentajes que se copian a las tiendas con vista previa y confirmación (colección nueva `CategoriasCostosTransporte`).
+- Panel comercial: poner la **categoría de costos** de una tienda (queda **por aprobar** y no cambia los fletes) y **activar o inactivar** cada tienda.
+- Cobertura por tienda: columna y filtro de categoría con el color de su estado, y avisos de tiendas por aprobar o con valores distintos.
+- Cobertura por tienda: **Exportar Excel** con lo filtrado y búsqueda de varios Id pegados desde Excel (2026-12-11, ya en PreProd).
+- Logi: guías de las categorías y de activar o inactivar una tienda.
+
+### Cambios
+- Cobertura: transportadora y su estado en un solo filtro, con la cantidad de tiendas en las opciones; los buscadores no tienen en cuenta las tildes.
+- Colores de Aurora y Ámbar en el módulo.
+
+### Correcciones
+- Con pocas filas, los avisos de las cabeceras de Cobertura ya no estiran ni mueven la página.
+- Cobertura lee todas las páginas de tiendas, costos y transportadoras.
+
+### Documentación
+- Detalle en [Costos transporte tienda — diciembre 2026](costos-transporte-tienda-2026-12.md). Nuevos: Categorías, Formulario de categoría, Aplicar categoría, servicio, reglas, Excel de Cobertura, `appAvisoCabecera` y `frontend/core/categoria-tienda.md`. Actualizados: vista y Cobertura, `panel-comercial.md`, `forma-tienda.md`, `guided-tour.md`, `logi.md` y `conocimiento.md`.
+
+---
+
 ## [2026-12-10] — Cuentas bancarias en varias tiendas, tarjetas de cuentas en Mi perfil y celular sin deslizar de lado (front en `feature/rediseno-mi-perfil`; subida a Azure; pendiente de PR y de PreProd)
 
 ### Nuevas funcionalidades

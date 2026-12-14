@@ -73,7 +73,7 @@ FASE A.2 — Match directo en PedidosInter
 FASE B — Estrategias por formato
   FactoryEstrategiaDevolucion.AgruparLote(porResolver)
     reparte cada guia a la estrategia que "PuedeResolver" su formato
-    (Inter: 13 digitos empieza en "30"; Envia: 12 digitos)
+    (Inter: 13 digitos empieza en "30"; Envia: 11 o 12 digitos)
   por cada grupo: EstrategiaConsultaExterna.ResolverLoteAsync
     -> ver infraestructura/clientes-transportadora.md
   las que "MereceReintentoConOtraTransportadora" (SinGuiaOriginalEnRespuesta)

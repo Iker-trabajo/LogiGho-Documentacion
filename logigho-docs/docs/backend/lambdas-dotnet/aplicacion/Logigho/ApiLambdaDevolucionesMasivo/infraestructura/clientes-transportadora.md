@@ -114,7 +114,7 @@ Si no hay match, se devuelve `ConsultaGuiaResultado.SinDevolucion(guia)` — **n
 | Soporta lote | Estados sí (15), rastreo no | No |
 | Concurrencia por defecto | 5 (antes 10) | 5 |
 | Pacing entre tandas | 300ms (`PAUSA_ENTRE_PETICIONES_INTER_MS`) | No tiene — nunca mostró el problema de 429 |
-| Reintentos HTTP (429/5xx) | Sí, 4 intentos con backoff | No tiene todavía |
+| Reintentos HTTP (429/5xx) | Sí, 4 intentos con backoff | Sí, 3 intentos ante 5xx, 408, 429 o red caída; los timeouts no se reintentan |
 | Origen de la guía original | Regex sobre `DiceContener` | Regex sobre `anotaciones` |
 | Autenticación | Token temporal cacheado 20s (vence real a los 30s) | Ninguna (URL pública con la guía) |
 
@@ -130,7 +130,7 @@ ErrorConsultaExterna         -- la transportadora rechazo la peticion (ej. 400 "
 GuiaNoExisteEnSistema        -- ninguna transportadora reconocio el FORMATO de la guia
 ```
 
-El tercer caso es el que resuelve `EstrategiaSinResolucion`: antes, una guía que no calzaba con el formato de ninguna transportadora (13+"30" para Inter, 12 dígitos para Envía) se rechazaba sin llamar a ninguna API. Ahora, como `EstrategiaSinResolucion` también marca este motivo como reintentable, esa guía entra al mismo mecanismo de `ReintentarAsync` y se prueba contra **todas** las transportadoras registradas (empezando por Inter, por ser la de mayor volumen) antes de darla por perdida — cubre guías reales cuyo formato no coincide con la heurística de dígitos que asumimos (ej. una guía Inter de 12 dígitos, en vez de los 13 usuales).
+El tercer caso es el que resuelve `EstrategiaSinResolucion`: antes, una guía que no calzaba con el formato de ninguna transportadora (13+"30" para Inter, 11 o 12 dígitos para Envía) se rechazaba sin llamar a ninguna API. Ahora, como `EstrategiaSinResolucion` también marca este motivo como reintentable, esa guía entra al mismo mecanismo de `ReintentarAsync` y se prueba contra **todas** las transportadoras registradas (empezando por Inter, por ser la de mayor volumen) antes de darla por perdida — cubre guías reales cuyo formato no coincide con la heurística de dígitos que asumimos (ej. una guía Inter de 12 dígitos, en vez de los 13 usuales).
 
 `ReintentarAsync` prueba cada alternativa **una sola vez**, sin backoff ni reintento múltiple — eso es aparte, ya lo cubre `MaxIntentos` dentro de cada cliente.
 

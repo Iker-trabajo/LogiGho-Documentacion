@@ -153,6 +153,6 @@ Variables de entorno requeridas en producción:
 | Parámetro | Valor |
 | --- | --- |
 | Memoria | 8 192 MB |
-| Timeout | 600 s |
+| Timeout | 900 s |
 
 La lambda carga completas las colecciones de conciliación; `ConciliacionPagos` tenía 563 844 documentos el 2026-12-14. Con 4 096 MB la memoria estaba al límite y, tras la carga de pagos del 2026-12-12, las ejecuciones empezaron a vencer por tiempo (terminaban en unos 80 s antes).

@@ -92,6 +92,7 @@ Resumen en palabras:
 
 - [Autenticación](autenticacion.md): credenciales y token.
 - [Pedidos](pedidos.md): cada endpoint con sus campos y ejemplos.
+- [Webhooks](webhooks.md): recibe un aviso automático cada vez que cambia un pedido.
 - [Estados](estados.md): qué significa cada estado y cuándo se puede anular.
 - [Idempotencia y reintentos](idempotencia-y-reintentos.md): cómo reintentar sin duplicar guías.
 - [Errores](errores.md): formato y códigos.

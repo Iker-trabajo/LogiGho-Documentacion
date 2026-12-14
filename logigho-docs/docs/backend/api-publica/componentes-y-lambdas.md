@@ -9,6 +9,8 @@
 | `ApiLambdaGuiasReconciliador` | mismo paquete que el worker | `...Function::Reconciliar`, EventBridge cada 5 min | Repara solicitudes, recalcula saldo, repara el libro de cupo |
 | `MigrarIndicesApiPublica` | mismo paquete que el worker | `...Function::MigrarIndices`, invocación manual o del CD | Crea índices que faltan |
 | `ApiLambdaGuiasCalculadora` | `src/ApiLambdaGuiasCalculadora` | Invocación directa desde la API | Calcula la reserva de cupo (estimada o exacta) |
+| `ApiLambdaGuiasDetectorEstados` | mismo paquete que el worker | `...Function::DetectarEstados`, EventBridge cada hora (regla **apagada**) | Detecta cambios de estado de las tiendas con webhook. Ver [Webhooks](webhooks.md) |
+| `ApiLambdaGuiasWebhooks` | mismo paquete que el worker | `...Function::DespacharWebhooks`, cola SQS `ApiWebhooks-Eventos-<entorno>` | Despacha los avisos firmados. Ver [Webhooks](webhooks.md) |
 | `ApiLambdaGuiasMcp` | `src/ApiLambdaGuiasMcp` | HTTP, solo con `desplegarMcp` | Servidor MCP de lectura (`listar_tiendas`, `listar_transportadoras`) |
 | `ApiLambdaPortal` | `src/ApiLambdaPortal` | API Gateway (`/portal/v1/*`) | Backend de Logi Connect |
 

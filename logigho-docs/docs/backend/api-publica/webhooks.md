@@ -3,7 +3,7 @@
 Historia 050. Spec en `specs/050_webhooks/spec.md` del repo raíz. Esta página es para el equipo. El contrato para integradores está en [Webhooks (integradores)](../../api/publica/webhooks.md).
 
 !!! info "Estado real (2026-12-14)"
-    - **PreProd:** el backend está desplegado y probado.
+    - **PreProd:** backend desplegado (CD de `107b101`, Terraform aplicado, índices creados). Falta la prueba real con un Slack y un Telegram de verdad. El front (Logi Connect) va en el PR 941 a `preprod`.
     - **Producción:** pendiente. Faltan Terraform, variable group, índices, CD de prod y `create-deployment` del REST (ver [Despliegue y operación](#despliegue-y-operacion)).
     - **Detector:** APAGADO en PreProd y en producción (`webhooks_detector_habilitado = false`). Encenderlo lo decide Iker.
 
@@ -127,7 +127,7 @@ La clave son los bytes del base64 del secreto `whsec_<base64 de 32 bytes>`. Dura
 
 | Variable | Dónde | Detalle |
 |---|---|---|
-| `COLA_WEBHOOKS_URL` | API, portal, worker, reconciliador, detector, despachador | URL de la cola de eventos. Terraform la pone en las Lambdas que gestiona; **en el portal la pone el CD** (variable group) |
+| `COLA_WEBHOOKS_URL` | API, portal, worker, reconciliador, detector, despachador | URL de la cola de eventos. Terraform la pone al **crear** el detector y el despachador; en las funciones que ya existían (API, worker, reconciliador, portal) **la agrega el CD** desde el variable group (`OPC_WEBHOOKS` en `plantillas/claves.yml`) |
 | `WEBHOOKS_ACTIVOS` | Las mismas | `false` apaga detector y despachador sin desplegar |
 | `DETECTOR_VENTANA_DIAS` | Detector | 45 |
 | `DETECTOR_PRESUPUESTO_SEGUNDOS` | Detector | Por defecto, timeout menos 60 s. Usa el menor entre este valor y lo que le queda a la Lambda menos 60 s |
@@ -156,10 +156,10 @@ Errores y throttles del detector y del despachador los cubre la sección 1 de la
 Backend primero, siempre con el interruptor y el detector apagados. Cada paso lo hace Iker. **(Iker, 2026-12-11; ver [CI/CD y despliegue](ci-cd-y-despliegue.md))**
 
 1. **Terraform** (`init`, `plan -out`, `apply`): crea la cola, la DLQ, las dos Lambdas, la regla (deshabilitada), las alarmas, el scope y las rutas `/v1/webhooks`. Leer la salida `cola_webhooks_url`.
-2. **Variable group:** poner `COLA_WEBHOOKS_URL` con esa URL. El CD la usa para `ApiLambdaPortal`.
-3. **Índices:** crearlos en DocumentDB con `MigrarIndices` (o a mano, Iker). Sin ellos el detector y el despachador leen sin índice.
-4. **CD de prod** del pipeline `plataforma-publica`: despliega el paquete del worker a las dos Lambdas nuevas y actualiza API y portal.
-5. **`create-deployment` del REST de prod** (`rl7zt6zak5`). El REST de producción está fuera de Terraform, así que las rutas nuevas no salen hasta publicar un deployment.
+2. **Variable group** `ApiPublica-Prod-Secretos`: agregar `COLA_WEBHOOKS_URL` con esa URL, sin cifrar (no es secreto). Sin ella la API, el worker, el reconciliador y el portal no encolan avisos.
+3. **Índices:** en producción no se crean solos. Iker los crea en mongosh, uno a la vez, con los nombres y opciones exactos de la tabla de arriba. El migrador del CD corre en modo lista y el despliegue falla si falta alguno.
+4. **CD de prod** (`ApiPublica-CD-Prod`): el merge a `main` solo dispara un **ensayo**. Para desplegar, correrlo a mano con `soloEnsayo = false` y `desplegarPortal = true`, y aprobar el environment `produccion`. Despliega el paquete del worker a las dos Lambdas nuevas y actualiza API, worker, reconciliador y portal.
+5. **`create-deployment` del REST de prod** (`rl7zt6zak5`, stage `produccion`). El REST de producción está fuera de Terraform, así que las rutas nuevas no salen hasta publicar un deployment.
 
 PreProd usa el REST propio y Atlas, sin VPC. Producción usa DocumentDB en VPC con salida por NAT. Que esa salida tenga IP fija es **hipótesis** (M-555): no se le promete al cliente.
 

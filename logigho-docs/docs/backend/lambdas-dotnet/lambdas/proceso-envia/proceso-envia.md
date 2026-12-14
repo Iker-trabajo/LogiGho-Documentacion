@@ -21,12 +21,13 @@ La duración depende casi por completo de la respuesta de Envía: de noche ronda
 El sync no vuelve a consultar los pedidos en `Devolucion`. Por eso, al final de cada corrida hay una segunda pasada con el tiempo que sobra:
 
 1. Toma hasta 2 000 pedidos ENVIA en `Devolucion`, sin `Fecha Entrega`, no revisados en las últimas 20 horas.
-2. Envía devuelve el paquete con una guía nueva y la informa en `otra_guia`. La pasada la guarda en `GuiaDevolucion`.
+2. Envía devuelve el paquete con una guía nueva y la informa en `otra_guia`. La pasada solo la toma si la guía original dice `DEVUELTA` o `DEVOLUCION`, y la guarda en `GuiaDevolucion`. Si Envía reporta otra cosa (por ejemplo, entregada), el pedido no cambia.
 3. Si esa guía de devolución figura `ENTREGADA` con fecha, el pedido pasa a `Devolucion Completada` con:
     - `Fecha Dev Completada`: fecha de entrega en bodega, en UTC.
     - `Cierre Devolucion`: `Envia`. El pistoleo no pone esta marca.
+    - `Aviso Inventario Devolucion`: `Pendiente` hasta que el inventario recibe el aviso; luego `OK`.
 4. Si la guía de devolución sigue en camino, el estado no cambia. Solo se anota `Revision Devolucion Envia`.
-5. Avisa al inventario (`/actualizaInventarioLotes` con `Guias`) para registrar el movimiento de devolución.
+5. Avisa al inventario (`/actualizaInventarioLotes` con `Guias`, lotes de 200) para registrar el movimiento de devolución. Si un aviso falla o se acaba el tiempo, el pedido sigue `Pendiente` y se vuelve a avisar en la siguiente corrida.
 
 La guía original no sirve para decidir el cierre: dice `DEVUELTA` desde que el paquete sale de regreso, no cuando llega.
 

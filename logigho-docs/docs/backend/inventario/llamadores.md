@@ -13,6 +13,7 @@ Se encontraron **11 llamadores reales**: 4 de backend y 7 puntos del front. No h
 | **ApiLambdaCargarGuias** | `actualizaInventarioLotes` | Al terminar de crear las guías de una carga | `{ "Idcarga": "<id>" }` | No (fire-and-forget) |
 | **ApiLambdaLiquidacionesLogighoAOT** | `actualizaInventarioLotes` | Cada 3 h tras liquidar (en producción se midió ~1 vez al día, ~12:00, con 1.700–1.900 filas) | `{ "Guias": [...], "IgnorarMarcaProcesado": true }` con `Token` | Sí; un fallo solo se registra en el log |
 | **ApiLambdaDevolucionesMasivo** | `actualizaInventarioLotes` | Al terminar de marcar un lote de devoluciones escaneadas en bodega | `{ "Guias": [≤500] }` con cabecera `headersecurity`, **sin** `Token` | Sí; un fallo no tumba el job |
+| **ApiLambdaProcesoAutomaticoEnvia** (PR 947, pendiente de despliegue) | `actualizaInventarioLotes` | Al final de cada corrida de la Step, con los pedidos que pasó a «Devolucion Completada» porque Envía entregó la guía de devolución | `{ "Guias": [≤200] }` con `Token` | Sí; un fallo solo se registra en el log |
 | **ApiLambdaConsumoSigueTuEnvio** | `actualizarInventario` | Cuando Inter indica devolución y el pedido ya quedó en «Devolución completada» | `{ "Guia": "<guía original>", "Operacion": 1 }` con `Token` | Sí; reintenta hasta 4 veces |
 
 ## Llamadores del front
@@ -52,6 +53,7 @@ Basado en el E2E de PreProd (2026-10-19/20). Aplica a Liquidaciones, Devolucione
 | DevolucionesMasivo | 500 (ya) | Sin `Token`, con `headersecurity` |
 | CargarGuias | `Idcarga` | Lee por dentro de 500 en 500 |
 | SigueTuEnvio | 1 guía | Con `Token` |
+| ProcesoAutomaticoEnvia | 200 | Con `Token`; solo cierres de devolución (PR 947) |
 | anular-guias | 1400 en serie | Hoy un solo POST con todo el Excel |
 | importacion-inventarios | 50 por lote, **no** paralelo | Ingresos no idempotentes |
 

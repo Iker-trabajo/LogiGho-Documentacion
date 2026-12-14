@@ -2,11 +2,11 @@
 
 ## Autor: Santiago
 
-Fecha creacion: 2026-12-13
-Estado: implementado en la rama `feature/2026-12-10-modo-desarrollador` del front (pendiente de PR a `preprod`)
+Fecha creacion: 2026-12-13 (actualizada 2026-12-14)
+Estado: implementado en el front (PR 944 hacia `preprod`; falta validar en PreProd y la orden de Iker para producción)
 Tipo: guía de implementación
 
-# Experiencia desarrolladora
+# Experiencia Desarrollador
 
 Esta página describe **lo que quedó construido** en el front (`Angular_SitioLogiGho`) para la experiencia pensada para
 los clientes que conectan su tienda o su IA a LogiGho y quieren automatizar. Corre sobre el
@@ -17,7 +17,7 @@ dicho en «Diferencias con Aurora».
 
 | Dato | Valor |
 |---|---|
-| Nombre visible | **Experiencia desarrolladora** (es lo único que ve la persona; ya no aparece «Nova», «Logi» ni «Modo desarrollador») |
+| Nombre visible | **Desarrollador** (antes «Nova» y «Desarrolladora»; ese es el nombre vigente) |
 | Id interno | `nova` (no cambia: es el id que guarda y devuelve el servidor) |
 | Ruta de inicio | `/app/desarrollador`. La ruta anterior `/app/nova` redirige a la nueva conservando parámetros y fragmento |
 | Estado | `borrador` |
@@ -73,6 +73,22 @@ Fuera de desarrollo (`isDevMode()` falso: PreProd y producción) **la IA, la voz
 Premium están apagados**: Logi responde solo con reglas y habla con la voz básica del navegador. No hay ninguna
 llamada a `localhost` en un build de PreProd o de producción.
 
+## Datos de la cuenta (solo lectura)
+
+Logi contesta con **cifras** de los módulos que la persona tiene en su menú; nunca con filas.
+
+| Regla | Cómo se cumple |
+|---|---|
+| Solo lectura | Consultas de agregación (`$match`, `$group`) por `metodoGenerico`; no escribe nada |
+| Sin datos personales | El conteo se hace en el servidor; al navegador y a la IA llegan solo totales y conteos por estado |
+| Solo la cuenta de la persona | Se filtra por las tiendas asignadas a esa cuenta (los módulos de administración no filtran por tienda, pero solo se leen si el módulo está en el menú) |
+| Permiso por módulo | Si la ruta del módulo no está en el menú, Logi no lee nada y contesta que no entendió |
+| IA externa | Solo recibe esos resúmenes (**pendiente confirmar con Iker**) |
+
+Hoy lee: guías por estado, saldo, tiendas, novedades, inventario, admisión, devoluciones de inventario, pedidos rechazados, cargas masivas, movimientos de Wallet, marketing, costos, apalancamiento y liquidaciones; usuarios y roles solo en administración. La tabla `módulo → colección` está en `centro/logi/datos-cuenta.ts` (`LECTURAS_CONTEO`): para sumar un módulo basta una entrada nueva. También **explica qué hace cualquier módulo del menú** de la cuenta (`centro/logi/modulos-conocimiento.ts`), sin leer datos.
+
+**Pendiente:** dashboards, analítica, inversionista, tarjetas y controller (usan otros servicios o campos aún sin confirmar). Con el REST de Logi encendido (PreProd) los datos todavía no viajan a la IA: hoy funciona en localhost.
+
 ## Puertos hacia el servidor
 
 Las conversaciones guiadas piden lo que necesitan al servidor por contratos (`centro/logi/puertos-flujos.ts`). Mientras
@@ -99,10 +115,8 @@ Reglas que cumplen los tres:
 
 ## Voz y créditos (solo desarrollo, hoy)
 
-- **Voz básica**: la del navegador; sin costo.
-- **Voz Sofía** (ElevenLabs): servicio local `scripts/logi-voz.mjs`. La primera vez la persona elige entre Básica y Sofía,
-  con aviso de cuál cobra aparte; la elección se recuerda y solo se cambia desde Premium. Si Sofía falla, habla la
-  básica y la pantalla lo avisa.
+- **Una sola voz: Lia** (ElevenLabs, antes «Sofía»): servicio local `scripts/logi-voz.mjs`. Ya no hay selector de voz ni «Cambiar voz»; Lia es siempre la predeterminada. Si Lia falla, habla la básica del navegador y la pantalla lo avisa.
+- **Tono**: español neutro, amable y breve; sin apodos ni jerga.
 - **IA**: servicio local `scripts/logi-ia.mjs` (Gemini).
 - **Créditos y Premium**: contra el servidor de pruebas local; las recargas son **simuladas**. El chat muestra los
   créditos que quedan, con aviso si son pocos o cero.
@@ -111,7 +125,7 @@ Las llaves viven solo en variables de entorno del servicio local, nunca en el fr
 `GEMINI_API_KEY` (y `GEMINI_URL`, `GEMINI_MODELO`, `LOGI_IA_PUERTO`) y `ELEVENLABS_API_KEY` (y `ELEVENLABS_VOICE_ID`,
 `ELEVENLABS_MODELO`, `ELEVENLABS_URL`, `LOGI_VOZ_PUERTO`).
 
-Se guarda en el navegador solo lo imprescindible de la voz: si la persona ya confirmó su voz y cuál eligió.
+Del navegador no se guarda ninguna elección de voz.
 
 ## Cómo probar en local
 
@@ -122,7 +136,7 @@ npm run logi:voz    servicio local de voz (puerto 8788)
 ```
 
 La configuración `nova` (`environment.nova.ts`) es PreProd con `preferenciasLocales: true`, para que la experiencia salga
-en el selector sin tocar la base de datos. **No se sube a ningún despliegue.**
+en el selector sin tocar la base de datos. **No se sube a ningún despliegue.** Para probar lo de Logi con datos reales, el archivo se puede apuntar a una copia local de la configuración de producción (solo para **leer**; no se commitea).
 
 Pruebas:
 
@@ -135,7 +149,7 @@ npm run test:i18n
 
 ## Diferencias con Aurora
 
-| Aurora | Experiencia desarrolladora |
+| Aurora | Experiencia Desarrollador |
 |---|---|
 | «Una experiencia solo pinta» | Tiene lógica propia de conversación (reglas, voz, flujos guiados). Todo lo que sale a la red pasa por un puerto con valor por defecto «sin servicio», o por un servicio local que existe solo en `isDevMode()` |
 | Shell y vistas sin `localStorage` ni `sessionStorage` | Lee del `sessionStorage` solo `tiendas_asignadas` (las tiendas de la persona; la misma clave que ya usan «Mis guías» y «Generar guías») para consultar pendientes y saldo con los mismos topes; guarda en `localStorage` solo la preferencia de voz |
@@ -165,4 +179,5 @@ Fuera de alcance, a propósito: liquidaciones, wallet real y producción.
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-14 | Santiago | Renombrada a «Desarrollador»; Logi contesta con datos de la cuenta (solo lectura) y explica los módulos; una sola voz (Lia); tono neutro |
 | 2026-12-13 | Santiago | Creación: experiencia implementada en `feature/2026-12-10-modo-desarrollador` y sincronizada con `preprod` (conviven `aurora`, `ambar` y `nova`) |

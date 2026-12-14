@@ -275,6 +275,15 @@ Los días sin movimientos vienen en 0. La respuesta es acotada (un dato por día
 !!! note "Pendiente de decisión (D1)"
     Hoy la pantalla «Despachos por día» lee la API genérica y la ve quien ve el Resumen. Este endpoint exige los roles de la trazabilidad: un usuario con otro rol que hoy ve esa pantalla recibiría `403` hasta decidir si se abre más (`ROLES_DESPACHOS`).
 
+## Vista «Inventario» de la tienda (lectura de movimientos)
+
+`IngresoInventario`, `SalidaInventario`, `DevolucionesInventario`, `AnulacionesInventario` y `EntregasInventario` no tienen campo `Tienda`: filtrarlas por `Tienda=` devuelve cero.
+
+- Usuario sin «Todas»: el front filtra por `id producto` de los productos de sus tiendas, con el parámetro `pipeline` de `metodoGenerico` (200 productos por consulta).
+- No usar el GET con filtro por producto sobre estas colecciones: ordena por `_id` y puede superar los 15 s.
+- Cada tabla muestra como máximo 8.000 filas, las más recientes, y lo avisa.
+- `AjustesInventario` y `ResumenInventario` sí se filtran por `Tienda`.
+
 ## Invocaciones directas (sin API Gateway)
 
 Para operación; las dispara EventBridge o una persona con permiso `lambda:InvokeFunction`.

@@ -99,14 +99,14 @@ En esa regla se usan tokens, no hex nuevos. Texto blanco sobre un fondo de color
 
 ---
 
-## Login, recuperar y registro en claro (sin tocar la escena 3D)
+## Login, recuperar y registro en claro
 
 - **Dónde:** `src/app/views/pages/registro/styles/_registro-claro.scss` (365 líneas), importado con una sola línea al final de `registro.scss`. Todo cuelga de `:root[data-lg-modo='dia']`, así que la noche queda idéntica por construcción. Más dos reglas de día en `login.component.scss` (el panel de la puerta de bodega pasa a blanco y el rechazo tiñe el mapa con `sepia(0.4) hue-rotate(-50deg) saturate(2.6)`; la vía del camión sigue blanca porque va sobre el botón principal).
-- **Escena:** 0 líneas de TypeScript cambiadas (**observado**: `git diff` de `views/pages/registro/la-red/**` vacío). El lienzo WebGL se aclara con mezcla y filtros CSS (`mix-blend-mode: difference; filter: hue-rotate(180deg) saturate(1.5)`), el póster con `invert(1) hue-rotate(180deg)`, y el fondo vivo 2D se oculta.
+- **Escena:** el mapa 3D tiene su propia paleta de día, «Papel cartográfico»: país en blanco cálido sobre un mar gris azulado, costa navy, rutas naranja finas y vehículos con contorno de tinta. Cambia en vivo con el interruptor (`aplicarPaletaMapa` y el uniform `uDia`) y la noche no cambia. Detalle y colores en [Mapa "La Red"](views/pages/registro/la-red-mapa.md#modo-claro-papel-cartografico). El lienzo no lleva filtros; el póster se invierte con `invert(1) hue-rotate(180deg)` y el fondo vivo 2D se oculta.
 - **Tarjeta y controles:** panel blanco al 90 %, campos con borde `#7d838c`, botón principal con el degradado oscurecido de la plataforma, logo oficial sin filtro, enlaces `#b4470b` (5,46:1).
 - **Recuperar contraseña:** el título «Recupera tu contraseña» tuvo que dejar `--cui-heading-color` en `initial` fuera del shell (el tema lo remapea).
 - **Equipos limitados:** `_registro-basico.scss` apaga las dos auroras del fondo; la escena sigue con su propio regulador de calidad ([Modo básico](modo-basico-y-movil-la-red.md)).
-- **Pendientes:** medir el login claro con GPU real en móvil y, si cuesta, hacer la paleta clara **nativa** de la escena en TypeScript (M-381, decisión abierta); en claro, `/app/registercontact` pasa de azul marino a blanca (M-379); la landing pública no cambia entre modos (M-371). El diseño advertía que el giro de tono del rechazo podía verse verdoso sobre papel (**hipótesis**); el código lo resuelve con el filtro propio de claro descrito arriba (**observado**). `ENTREGA.md` dice que el login, recuperar y registro en claro se revisaron a ojo, pero no registra ese caso por separado.
+- **Pendientes:** medir el login claro con GPU real en móvil (M-381); en claro, `/app/registercontact` pasa de azul marino a blanca (M-379); la landing pública no cambia entre modos (M-371). El diseño advertía que el giro de tono del rechazo podía verse verdoso sobre papel (**hipótesis**); el código lo resuelve con el filtro propio de claro descrito arriba (**observado**). `ENTREGA.md` dice que el login, recuperar y registro en claro se revisaron a ojo, pero no registra ese caso por separado.
 
 ---
 
@@ -125,6 +125,7 @@ En esa regla se usan tokens, no hex nuevos. Texto blanco sobre un fondo de color
 |---|---|---|
 | 2026-11-22 | Iker Acevedo · redactado con Claude | Diseño y construcción del modo claro e interruptor (fase 2). |
 | 2026-11-23 | Iker Acevedo · redactado con Claude | Primera versión de esta página. Commit `0c88ca39`: logo del botón de «Pedidos» visible en claro. |
+| 2026-12-15 | Yadilton Torres | El mapa 3D del login, recuperar y registro usa su paleta de día propia («Papel cartográfico») en vez de la mezcla `difference` y los filtros sobre el lienzo. |
 
 ---
 

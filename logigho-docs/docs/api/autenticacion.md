@@ -187,7 +187,6 @@ Usa **los mismos nombres de campo del formulario público de contacto** (`/regis
   "phoneNumber": "3001234567",
   "source": "Instagram",
   "comienzo": "Ya vendo",
-  "city": "Bogotá",
   "NombreComercio": "Tienda Ana",
   "ventasPorMes": "10-50",
   "businessType": "Moda",
@@ -196,6 +195,7 @@ Usa **los mismos nombres de campo del formulario público de contacto** (`/regis
 }
 ```
 
+- **`city` es opcional y el registro de `/app/registro` no lo envía:** la ciudad de despacho es dato de la tienda y se pide al crearla (queda en `Tienda.CodigoDane`). Un cliente que lo mande sigue funcionando.
 - **Obligatorios para crear la cuenta:** el correo es lo único que usa Cognito (más la contraseña, que llega en la confirmación). `userName` se usa para saludar en el correo y `phoneNumber` se guarda en `Users`. El resto de campos solo sirve para crear el contacto de Comercial si el front no lo guardó antes con `/registerContact`; está en revisión reducirlos cuando el front confirme qué guarda por su lado. Hoy son obligatorios `userName`, `email` válido, `phoneNumber` y `autorizaDatos: true`. Los demás son opcionales. Textos de hasta 200 caracteres; cuerpo de hasta 16 KB; un campo con tipo equivocado es `DATOS_INVALIDOS`.
 - El correo se pasa a minúsculas.
 - **Responde 202 con el mismo cuerpo exista o no el correo** (para que nadie descubra qué correos están registrados). Si el correo ya tiene cuenta no se manda código: se manda un aviso de "este correo ya tiene una cuenta".
@@ -227,7 +227,6 @@ El mismo cuerpo acepta cuatro campos **opcionales** para registrarse como empres
   "userName": "Ana Pérez",
   "email": "ana@empresa.com",
   "phoneNumber": "3001234567",
-  "city": "Bogotá",
   "source": "facebook",
   "comienzo": "3 meses",
   "isColombian": true,

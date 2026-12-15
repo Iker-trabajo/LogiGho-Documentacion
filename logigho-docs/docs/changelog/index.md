@@ -24,6 +24,25 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-15] — La ciudad de despacho se pide al crear la tienda y mapa de «La Red» en modo claro (front en `feature/ciudad-tienda`; subida a Azure; pendiente de PR y de PreProd)
+
+### Nuevas funcionalidades
+- Mapa de «La Red» (registro, login y recuperar) con **paleta de día propia, «Papel cartográfico»**: Colombia en blanco cálido sobre un mar gris azulado, costa navy, rutas naranja finas con paquetes que se ven viajar, vehículos con contorno de tinta y estelas finas. Cambia en vivo con el interruptor de tema; la noche no cambia.
+
+### Cambios
+- El registro (`/app/registro`) **ya no pregunta la ciudad**: salen la pregunta «¿Desde qué ciudad despachas?», el cuadro «Tu ruta», la fila de ciudad del resumen y el «Desde…» de la caja. Persona natural queda en 6 preguntas y empresa en 9.
+- La ciudad se pide **al crear la tienda** (Accesos en LOGI, Mi perfil → Crear tienda y Administración → Tiendas) y se guarda como código DANE en `Tienda.CodigoDane`, sin nombre de ciudad. El dropshipper sigue sin ciudad.
+- `RegisterContact` y la solicitud de registro ya no reciben `city` desde el registro; los contactos viejos no cambian y no hay migración.
+
+### Correcciones
+- Accesos en LOGI ya no crea una tienda con una ciudad que no tiene código DANE: sale «No reconocemos esta ciudad. Búscala y elígela de la lista.» (es, en, pt) y no deja enviar.
+- En modo claro el naranja de las rutas ya no sale rosado ni los brillos como manchas: se quitó el `mix-blend-mode: difference` con `hue-rotate` sobre el lienzo.
+
+### Documentación
+- Actualizados: [Registro "La Red"](../frontend/views/pages/registro/registro.md), [Mapa "La Red"](../frontend/views/pages/registro/la-red-mapa.md#modo-claro-papel-cartografico), [Modo claro](../frontend/modo-claro-la-red.md), [Rediseño «La Red»](../frontend/tema-la-red.md), [Autenticación y registro](../frontend/autenticacion.md), [Accesos en LOGI](../frontend/components/accesos-logi.md#ciudad), [Campos de RegisterContact](../frontend/views/comercial/panel-comercial/registercontact-campos.md), [Mi perfil](../frontend/views/tienda/perfil/perfil.md), [Piezas comunes](../frontend/components/la-red-piezas-comunes.md) y [API de autenticación](../api/autenticacion.md).
+
+---
+
 ## [2026-12-10] — Cuentas bancarias en varias tiendas, tarjetas de cuentas en Mi perfil y celular sin deslizar de lado (front en `feature/rediseno-mi-perfil`; subida a Azure; pendiente de PR y de PreProd)
 
 ### Nuevas funcionalidades

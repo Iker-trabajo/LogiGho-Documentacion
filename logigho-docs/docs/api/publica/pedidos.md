@@ -306,8 +306,21 @@ Respuesta `200`:
 {
   "solicitudId": "3f2a9c1e7b6d4a0f8c5e2d1b9a7c4e60",
   "estado": "ANULADA",
+  "resultado": "anulado",
   "anuladaEnTransportadora": false,
   "mensaje": "El pedido quedó anulado en LogiGho."
+}
+```
+
+Con **D2E**, si D2E ya recibió el paquete en su bodega y todavía no lo movió, la guía no se anula: pasa a devolución en D2E y en LogiGho y se cobra la devolución. El cupo no se libera. Respuesta `200`:
+
+```json
+{
+  "solicitudId": "3f2a9c1e7b6d4a0f8c5e2d1b9a7c4e60",
+  "estado": "Devolución ratificada",
+  "resultado": "devolucion",
+  "anuladaEnTransportadora": true,
+  "mensaje": "D2E ya había recibido el paquete: la guía pasó a devolución y se cobra el flete de devolución."
 }
 ```
 

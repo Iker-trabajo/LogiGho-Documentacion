@@ -26,12 +26,12 @@ stateDiagram-v2
 | `CREANDO` | LogiGho le está pidiendo la guía a la transportadora. | Espera y consulta. |
 | `CREADA` | La guía existe. `numeroGuia` ya viene. | Descarga la etiqueta. |
 | `FALLIDA` | No se pudo crear. `motivo` dice por qué. El cupo reservado se libera. | Corrige y vuelve a enviar. |
-| `INCIERTA` | La transportadora no respondió a tiempo y no se sabe si creó la guía. LogiGho lo revisa. | **No lo reenvíes con otra clave.** Consulta más tarde. |
+| `INCIERTA` | La transportadora no confirmó la guía. `motivo` dice qué pasó (por ejemplo, no respondió a tiempo). Si en 24 horas no se confirma, pasa a `FALLIDA`. | **No lo reenvíes con otra clave mientras siga `INCIERTA`.** Consulta más tarde. |
 | `ANULADA` | El pedido fue anulado y el cupo se liberó. | Nada. |
 
 `RECIBIDA` agrupa los pasos internos de recepción y reserva de cupo: no verás un estado de reserva aparte.
 
-Un pedido `INCIERTA` lo resuelve LogiGho. Si pasa un tiempo prudente y sigue igual, escribe a soporte con el `solicitudId` y el `traceId`. Ver [Idempotencia y reintentos](idempotencia-y-reintentos.md).
+Un pedido `INCIERTA` lo resuelve LogiGho. Si en 24 horas la transportadora no lo confirma, pasa a `FALLIDA` con un `motivo` que empieza por «Cerrada por LogiGho:» y dice qué pasó; antes de reenviarlo con una clave nueva, revisa si esa venta ya tiene guía. Ver [Idempotencia y reintentos](idempotencia-y-reintentos.md).
 
 ## `Estado` en la lista de pedidos
 

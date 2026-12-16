@@ -53,6 +53,15 @@ Línea simple en CloudWatch con `solicitudId`. Prefijos `[INFO]`, `[WARN]`, `[ER
 
 Para Operaciones. Una `Incierta` es un pedido sin certeza de si la transportadora creó la guía. La reserva de cupo se conserva. **(observado: `runbook-inciertas.md`, 2026-11-27)**
 
+!!! warning "Cierre automático (spec 052, 2026-12-16)"
+    El reconciliador (cada 5 min) pasa a `Fallida` toda `Incierta` que lleve **24 horas** sin confirmarse (variable `HORAS_CIERRE_INCIERTA` del worker, por defecto 24). El `MotivoFallo` empieza por «Cerrada por LogiGho:» y dice la causa, que sale de la última traza: HTTP 5xx/408, «no respondió a tiempo (N s)» o conexión cortada. Antes, si la solicitud trae `Datos.Idventadatos` (opcional) y la misma venta (`ClienteId` + `IdTienda` + `Idventadatos`) tiene otra solicitud `Creada` posterior, la cierra en el siguiente ciclo con la guía buena en el motivo (índice `ix_ApiSolicitudesGuia_Cliente_Tienda_Venta`). Después el worker marca `CargaPedido` como Rechazado y libera el cupo.
+
+    Por eso esta revisión manual solo tiene sentido **dentro de esas 24 horas**. Decisión de Iker (2026-12-15/16): Interrapidísimo no crea la guía cuando la petición falla, y crea dos si la petición llega dos veces. Por eso, sin confirmación, se trata como no creada. Esto reemplaza la «regla de oro» de abajo para las inciertas sin confirmar.
+
+    El HTTP 500 de arranque de Interrapidísimo (cuerpo con `FabricaServicios` / «inicializador de tipo») ya no deja la solicitud `Incierta`: cuenta como `NoEnviada` y se reintenta hasta 5 veces.
+
+    Para reabrir una cerrada por error: buscar por el prefijo de `MotivoFallo` y seguir los runbooks `operacion/runbooks/cerrar-inciertas-*-2026-12-15.js` del hub (Iker los ejecuta).
+
 ### Primera revisión (2 minutos)
 
 1. Buscar `Estado = "Incierta"` en `ApiSolicitudesGuia`, **solo lectura** con el script de lectura de la base. Anotar `_id`, cliente, transportadora, `RecibidaEn`, tienda y la referencia de la traza.

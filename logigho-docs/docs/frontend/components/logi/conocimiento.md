@@ -2,6 +2,7 @@
 autor: Yadilton Torres
 fecha_creacion: 2026-11-24
 ultima_actualizacion: 2026-12-17
+ultima_actualizacion: 2026-12-14
 estado: desarrollo
 nivel: 2
 ---
@@ -22,6 +23,8 @@ Solo textos y datos: lo que Logi sabe de LogiGho. Todo es local, sin IA ni servi
 |---|---|---|
 | `logi-conocimiento.ts` | ~160 pantallas (`CONOCIMIENTO`), con para qué sirven (`que`), consejos y errores típicos de esa pantalla | `pantallaDe(ruta)`: busca la pantalla; las rutas con id usan su parte fija. `consejoDe(ruta)`: un consejo distinto cada vez |
 | `logi-guias.ts` | 58 guías de «Pregúntale a Logi» (`GUIAS`): pregunta, palabras con que la gente lo pregunta, resumen, pasos, `ruta` y tema | `responder(texto, maximo)`: las guías que mejor responden. `guiasDePantalla(ruta)`. `guiaPorId(id)` |
+| `logi-conocimiento.ts` | ~140 pantallas (`CONOCIMIENTO`), con para qué sirven (`que`), consejos y errores típicos de esa pantalla | `pantallaDe(ruta)`: busca la pantalla; las rutas con id usan su parte fija. `consejoDe(ruta)`: un consejo distinto cada vez |
+| `logi-guias.ts` | 59 guías de «Pregúntale a Logi» (`GUIAS`): pregunta, palabras con que la gente lo pregunta, resumen, pasos, `ruta` y tema | `responder(texto, maximo)`: las guías que mejor responden. `guiasDePantalla(ruta)`. `guiaPorId(id)` |
 | `logi-tips.ts` | Consejo al entrar a una pantalla | `tipPantalla(url, nombre)`: consejo de la pantalla, tip por ruta o frase del menú |
 | `logi-ayuda-menu.ts` | Frase de cada opción del menú, por ruta y por nombre | `ayudaMenu()`, `ayudaEnlaceMenu()`, `normalizarRuta()`, `normalizarNombre()` |
 | `logi-botones.ts` | Frase de los botones importantes (campana, día/noche, Exportar, Desembolso…) | `ayudaBoton(boton)` |
@@ -44,6 +47,6 @@ Solo textos y datos: lo que Logi sabe de LogiGho. Todo es local, sin IA ni servi
 
 ## Pruebas
 
-- `logi-guias.spec.ts`: ids únicos; rutas sin `/app`, en minúsculas y sin `/` final; cada guía con pregunta, resumen y pasos; Ingreso Devoluciones en `/logistica/devolucion`; búsqueda sin tildes; máximo de respuestas.
+- `logi-guias.spec.ts`: ids únicos; rutas sin `/app`, en minúsculas y sin `/` final; cada guía con pregunta, resumen y pasos; Ingreso Devoluciones en `/logistica/devolucion`; búsqueda sin tildes; máximo de respuestas; preguntas de categorías de costos y de activar tiendas.
 - `logi-conocimiento.spec.ts`: claves sin `/app` y en minúsculas; cada pantalla dice para qué sirve; rutas con id; rotación de consejos.
 - `logi-ayuda-menu.spec.ts`: normalización de rutas y nombres; frase por ruta y por grupo; `null` si no la conoce.

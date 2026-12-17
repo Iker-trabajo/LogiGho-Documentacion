@@ -88,7 +88,7 @@ Componentes compartidos que usa: [Lista de opciones](../../../components/lista-o
 
 ### Tiendas
 
-- **Crear tienda:** nombre, correo (fijo, el de la cuenta), tipo de negocio (varios y "Otro: cuál"), teléfono, ciudad y dirección. Ciudad y dirección son obligatorias.
+- **Crear tienda:** nombre, correo (fijo, el de la cuenta), tipo de negocio (varios y "Otro: cuál"), teléfono, ciudad y dirección. Ciudad y dirección son obligatorias (la ciudad se elige de la lista y se guarda su código DANE; es dato de la tienda y el registro no la pregunta).
 - La tienda **nace inactiva** y asignada al usuario. Comercial la activa.
 - **Id:** lo calcula el front como el más alto más 1, igual que Administración → Tiendas. Si una tienda vieja no tiene Id, Seguimiento se lo pone al guardarla.
 - **Forma y orden:** nace con los 17 campos y en el mismo orden que en Administración → Tiendas (`armarTiendaNueva`). Ver [Forma de la tienda](../../../core/forma-tienda.md).

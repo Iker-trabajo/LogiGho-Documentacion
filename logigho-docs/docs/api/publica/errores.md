@@ -99,6 +99,11 @@ Cada elemento de `errores[]` trae `campo` (ruta del campo, como `productos[1].ca
 | 409 | `SOLICITUD_EN_CURSO` | Ese pedido todavía se procesa. | Consúltalo; no lo reenvíes con otra clave. |
 | 409 | `PEDIDO_NO_ANULABLE` | No se puede anular. Trae `motivo`. | Ver [Estados](estados.md). |
 | 409 | `REFERENCIA_AMBIGUA` | El número de guía coincide con más de un pedido tuyo. | Usa el `solicitudId`. |
+| 400 | `NOVEDAD_REQUIERE_NUEVO_DESTINO` | La novedad o la redirección exigen nuevo destinatario, dirección, ciudad y teléfono. | Envía `nuevoDestino` completo. Ver [Novedades](novedades.md). |
+| 409 | `GUIA_SIN_NOVEDAD` | La transportadora no reporta una novedad vigente. | Nada que solucionar. |
+| 409 | `GESTION_NO_DISPONIBLE` | La transportadora aún no recibe soluciones por servicio. | Envía `tipo: "comentario"`. |
+| 409 | `GESTION_EN_CURSO` | Una gestión igual se está enviando. | Espera unos segundos y consulta la novedad. |
+| 422 | `GESTION_RECHAZADA` | La transportadora rechazó la gestión; trae `mensajeTransportadora`. | Corrige según el mensaje. |
 | 409 | `GUIA_NO_DISPONIBLE` | La guía no está `CREADA`, no tiene etiqueta. | Revisa el estado del pedido. |
 
 ### Disponibilidad y errores del servidor

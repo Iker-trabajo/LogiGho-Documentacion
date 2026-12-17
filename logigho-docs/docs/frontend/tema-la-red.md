@@ -135,7 +135,7 @@ Tomadas por quien construyó el rediseño y a la espera de su decisión (`ENTREG
 | Muro, columna lateral en escritorio | Ya no acompaña al scroll (era la causa del corte y del doble scroll de «Comunidades» y «Miembros») | Volver a fijarla con un solo scroll de columna |
 | Muro en teléfono | Las tarjetas laterales siguen ocultas, como en `main` | Mostrarlas (M-376) |
 | Línea de progreso al cambiar de módulo | Con cargas de 120–300 ms se vacía y se rellena muy rápido | Retrasar su aparición o quitarla en cargas cortas |
-| Login claro | Mapa con mezcla y filtros CSS sobre el lienzo, sin tocar la escena | Paleta clara nativa de la escena (TypeScript, M-381) |
+| Login claro | Paleta clara nativa de la escena («Papel cartográfico», [Mapa "La Red"](views/pages/registro/la-red-mapa.md#modo-claro-papel-cartografico)) | Mezcla y filtros CSS sobre el lienzo, sin tocar la escena |
 | `/app/registercontact` en claro | Su tarjeta pasa a blanca | Fijarla en azul marino (M-379) |
 | SweetAlert2 | Claro en los dos modos | Versión noche (79 llamadas llevan colores fijos) |
 | Landing pública | Sin tocar | Rediseñarla en otra historia (M-371) |

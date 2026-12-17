@@ -36,6 +36,87 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ### Documentación
 - Nuevos: [Mis clientes](../frontend/views/tienda/mis-clientes/mis-clientes.md), [Campos de Bloqueocliente](../frontend/views/tienda/mis-clientes/bloqueocliente-campos.md), [Clientes de la tienda](../frontend/core/clientes-tienda.md) y [Avisos al crear guías](../frontend/core/aviso-clientes.md). Actualizados: [Modal de creación de pedidos](../frontend/components/modal-creacion-pedidos.component.md), [Generar guías](../frontend/components/modal-generar-guias.component.md), [Genera guías](../frontend/views/tienda/pedidos-masivo/genera-guias/genera-guias.md) y [Logi](../frontend/components/logi/logi.md). Detalle en [Mis clientes (dic 2026)](clientes-2026-12.md).
+## [2026-12-15] — La ciudad de despacho se pide al crear la tienda y mapa de «La Red» en modo claro (front en `feature/ciudad-tienda`; subida a Azure; pendiente de PR y de PreProd)
+
+### Nuevas funcionalidades
+- Mapa de «La Red» (registro, login y recuperar) con **paleta de día propia, «Papel cartográfico»**: Colombia en blanco cálido sobre un mar gris azulado, costa navy, rutas naranja finas con paquetes que se ven viajar, vehículos con contorno de tinta y estelas finas. Cambia en vivo con el interruptor de tema; la noche no cambia.
+
+### Cambios
+- El registro (`/app/registro`) **ya no pregunta la ciudad**: salen la pregunta «¿Desde qué ciudad despachas?», el cuadro «Tu ruta», la fila de ciudad del resumen y el «Desde…» de la caja. Persona natural queda en 6 preguntas y empresa en 9.
+- La ciudad se pide **al crear la tienda** (Accesos en LOGI, Mi perfil → Crear tienda y Administración → Tiendas) y se guarda como código DANE en `Tienda.CodigoDane`, sin nombre de ciudad. El dropshipper sigue sin ciudad.
+- `RegisterContact` y la solicitud de registro ya no reciben `city` desde el registro; los contactos viejos no cambian y no hay migración.
+
+### Correcciones
+- Accesos en LOGI ya no crea una tienda con una ciudad que no tiene código DANE: sale «No reconocemos esta ciudad. Búscala y elígela de la lista.» (es, en, pt) y no deja enviar.
+- En modo claro el naranja de las rutas ya no sale rosado ni los brillos como manchas: se quitó el `mix-blend-mode: difference` con `hue-rotate` sobre el lienzo.
+
+### Documentación
+- Actualizados: [Registro "La Red"](../frontend/views/pages/registro/registro.md), [Mapa "La Red"](../frontend/views/pages/registro/la-red-mapa.md#modo-claro-papel-cartografico), [Modo claro](../frontend/modo-claro-la-red.md), [Rediseño «La Red»](../frontend/tema-la-red.md), [Autenticación y registro](../frontend/autenticacion.md), [Accesos en LOGI](../frontend/components/accesos-logi.md#ciudad), [Campos de RegisterContact](../frontend/views/comercial/panel-comercial/registercontact-campos.md), [Mi perfil](../frontend/views/tienda/perfil/perfil.md), [Piezas comunes](../frontend/components/la-red-piezas-comunes.md) y [API de autenticación](../api/autenticacion.md).
+## [2026-12-14] — Costos transporte tienda: categorías de costos, aprobación desde Comercial y Excel de Cobertura (front en `feature/costos-transporte-tienda`; subida a Azure; pendiente de PR y de PreProd)
+
+### Nuevas funcionalidades
+- Costos transporte tienda: pestaña **Categorías**, con plantillas de fletes y porcentajes que se copian a las tiendas con vista previa y confirmación (colección nueva `CategoriasCostosTransporte`).
+- Panel comercial: poner la **categoría de costos** de una tienda (queda **por aprobar** y no cambia los fletes) y **activar o inactivar** cada tienda.
+- Cobertura por tienda: columna y filtro de categoría con el color de su estado, y avisos de tiendas por aprobar o con valores distintos.
+- Cobertura por tienda: **Exportar Excel** con lo filtrado y búsqueda de varios Id pegados desde Excel (2026-12-11, ya en PreProd).
+- Logi: guías de las categorías y de activar o inactivar una tienda.
+
+### Cambios
+- Cobertura: transportadora y su estado en un solo filtro, con la cantidad de tiendas en las opciones; los buscadores no tienen en cuenta las tildes.
+- Colores de Aurora y Ámbar en el módulo.
+
+### Correcciones
+- Con pocas filas, los avisos de las cabeceras de Cobertura ya no estiran ni mueven la página.
+- Cobertura lee todas las páginas de tiendas, costos y transportadoras.
+
+### Documentación
+- Detalle en [Costos transporte tienda — diciembre 2026](costos-transporte-tienda-2026-12.md). Nuevos: Categorías, Formulario de categoría, Aplicar categoría, servicio, reglas, Excel de Cobertura, `appAvisoCabecera` y `frontend/core/categoria-tienda.md`. Actualizados: vista y Cobertura, `panel-comercial.md`, `forma-tienda.md`, `guided-tour.md`, `logi.md` y `conocimiento.md`.
+## [2026-12-16] — Logi funciona en PreProd con una Lambda en Python (`ApiLambdaLogiAsistente`); front y back en ramas, con PR pendientes
+
+### Nuevas funcionalidades
+- Conversación, voz y saldo de Logi contra el [API de Logi](../api/logi.md), con la sesión de la persona.
+- Logi y su voz en español, inglés y portugués, según el idioma elegido en la plataforma.
+
+### Cambios
+- El saldo pasa de DynamoDB (prototipo) a MongoDB ([ADR-LOGI-001](../arquitectura/adr/logi/ADR-LOGI-001-saldo-y-turnos-en-mongodb.md)).
+
+### Documentación
+- [Detalle del cambio](logi-2026-12.md).
+
+---
+
+## [2026-12-14] — Experiencia «Desarrollador»: Logi con datos de la cuenta (solo lectura), una sola voz y tono neutro (front en PR 944 hacia `preprod`; pendiente de validar en PreProd)
+
+### Nuevas funcionalidades
+- Logi contesta con **cifras de los módulos que la cuenta tiene en su menú** (guías por estado, novedades, inventario, admisión, devoluciones, rechazados, cargas, Wallet, marketing, costos, apalancamiento, liquidaciones). Conteo en el servidor, solo de las tiendas de la cuenta y sin datos personales.
+- Logi explica qué hace cualquier módulo del menú de la cuenta.
+
+### Cambios
+- Una sola voz (Lia); se quitó el selector de voz y las sugerencias fijas.
+- Tono neutro y amable.
+- Nombre vigente: «Desarrollador» (antes «Nova» y «Desarrolladora»).
+
+### Documentación
+- Página [Experiencia Desarrollador](../frontend/experiencias/experiencia-desarrollador.md) actualizada y renombrada.
+
+---
+
+## [2026-12-13] — Experiencia desarrolladora para clientes: conversación con Logi por texto y voz, créditos visibles, retiro y guía guiados con contraseña segura (front en `feature/2026-12-10-modo-desarrollador`; sincronizada con `preprod`; pendiente de PR; falta el back)
+
+### Nuevas funcionalidades
+- Nueva experiencia **«Desarrollador»** (id `nova`, estado `borrador`, ruta `/app/desarrollador`) para clientes que conectan su tienda o su IA: centro con accesos según sus permisos, laboratorio de la API de Logi Connect, consulta de pendientes y conversación con Logi por texto o voz.
+- Logi responde primero con reglas locales (sin costo). La voz es la básica del navegador o **Sofía** (ElevenLabs): la persona elige la primera vez sabiendo cuál cobra aparte. Los créditos se ven en el chat.
+- Conversaciones guiadas de **guía suelta** y de **retiro**: piden los datos, resumen y confirman. La contraseña solo se escribe en una casilla segura. Hoy no envían nada: los puertos hacia el servidor (`GUIAS_NOVA`, `RETIROS_NOVA`, `REAUTENTICACION_NOVA`) vienen sin adaptador y responden «sin servicio».
+
+### Cambios
+- `/app/nova` redirige a `/app/desarrollador` conservando parámetros y fragmento. La ruta nueva es libre para quien tiene sesión (no es un módulo) y lleva la guarda `soloConExperiencia('nova')`: solo abre si `nova` es la experiencia activa.
+- Convive con `aurora` y `ambar` en el registro y en `_experiencias.scss` (conflictos resueltos al sincronizar con `preprod`).
+- `core/domain/pedidos/pendientes.ts`: la regla de qué es «pendiente» queda en un solo sitio y la usan «Mis guías», «Generar guías» y Logi (mismo comportamiento que antes).
+- Fuera de la experiencia Desarrollador ninguna pantalla cambia: lo nuevo en Logi Connect, carga masiva y consulta de guía solo aparece dentro de ella.
+- IA, voz Sofía, créditos y Premium existen solo en desarrollo (`isDevMode()`): PreProd y producción no llaman a `localhost`.
+
+### Documentación
+- [Experiencia Desarrollador](../frontend/experiencias/experiencia-desarrollador.md).
 
 ---
 

@@ -34,6 +34,7 @@ Todas las llamadas llevan `Authorization: Bearer <token>` y `x-api-key`. Ver [Au
     "exigeNuevoDestino": false
   },
   "gestionDisponible": true,
+  "destinoPedido": { "nombre": "Ana Pérez", "direccion": "Calle 10 # 20-30", "ciudad": "05001000", "ciudadNombre": "MEDELLIN", "telefono": "3001234567" },
   "tiposPermitidos": ["comentario", "reintento", "redireccion", "devolucion"],
   "gestiones": []
 }
@@ -45,6 +46,7 @@ Todas las llamadas llevan `Authorization: Bearer <token>` y `x-api-key`. Ver [Au
 | `novedad` | La novedad vigente, o `null` si no hay. |
 | `exigeNuevoDestino` | `true` si para solucionarla debes enviar nuevo destinatario, dirección, ciudad y teléfono. |
 | `gestionDisponible` | `true` si la transportadora recibe soluciones por servicio. |
+| `destinoPedido` | Los datos de entrega actuales de tu pedido (nombre, dirección, ciudad DANE de 8 o `null` si no se pudo resolver, nombre de la ciudad y teléfono). Solo cuando `gestionDisponible` es `true`; si no, `null`. Úsalo para reintentar a la misma dirección cuando la novedad exige nuevo destino. |
 | `tiposPermitidos` | Lo que puedes enviar hoy para esta guía. |
 | `gestiones` | Las últimas 20 gestiones de la guía, la más reciente primero. No muestra el nuevo destino, solo `conNuevoDestino`. |
 
@@ -95,8 +97,8 @@ Un texto más largo se rechaza; LogiGho nunca lo recorta.
 
 ### Cuándo se exige el nuevo destino
 
-- Siempre en `redireccion`.
-- En Envía, en cualquier solución (`reintento`, `redireccion`, `devolucion`) si la novedad es una de estas:
+- Siempre en `redireccion` (entregar en otra dirección).
+- En Envía, en `reintento` si la novedad es una de estas. Para reintentar a la misma dirección, envía en `nuevoDestino` los datos actuales del pedido (puedes copiarlos de `destinoPedido`) o los corregidos:
 
 | Código | Novedad |
 |---|---|
@@ -107,6 +109,8 @@ Un texto más largo se rechaza; LogiGho nunca lo recorta.
 | 36 | Dirección de destino corresponde a otra ciudad |
 | 40 | Guía sin dirección destinatario |
 | 44 | Destinatario no conoce al remitente |
+
+La `devolucion` nunca pide dirección en LogiGho: el paquete vuelve al origen de la tienda. Si Envía la rechazara por la novedad, verás su mensaje en un 422 `GESTION_RECHAZADA`.
 
 ### Respuestas
 

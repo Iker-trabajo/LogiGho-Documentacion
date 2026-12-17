@@ -116,5 +116,5 @@ Limpiar(guia)          quita todo lo que no sea digito
 TryComoNumero(guia)    intenta parsear como long, para el filtro dual texto/numero de Mongo
 ConFormatoEnvia(guia)  rellena con ceros a la izquierda hasta 12 digitos (lo que espera la API de Envia)
 PareceInter(guia)      13 digitos, empieza en "30"
-PareceEnvia(guia)      12 digitos
+PareceEnvia(guia)      11 o 12 digitos (las de devolucion se escanean sin el cero inicial)
 ```

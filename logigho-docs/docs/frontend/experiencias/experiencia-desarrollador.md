@@ -2,8 +2,8 @@
 
 ## Autor: Santiago
 
-Fecha creacion: 2026-12-13 (actualizada 2026-12-14)
-Estado: implementado en el front (PR 944 hacia `preprod`; falta validar en PreProd y la orden de Iker para producción)
+Fecha creacion: 2026-12-13 (actualizada 2026-12-16)
+Estado: desarrollo (Logi funciona contra PreProd; falta el PR del front hacia `preprod` y la orden de Iker para producción)
 Tipo: guía de implementación
 
 # Experiencia Desarrollador
@@ -22,6 +22,7 @@ dicho en «Diferencias con Aurora».
 | Ruta de inicio | `/app/desarrollador`. La ruta anterior `/app/nova` redirige a la nueva conservando parámetros y fragmento |
 | Estado | `borrador` |
 | Modo base | `noche` |
+| Rama del front | `feature/2026-12-16-experiencia-desarrollador` (reemplaza al PR 944) |
 
 ### Quién la ve
 
@@ -55,23 +56,31 @@ agrega ningún módulo, acción ni dato que la vista clásica le oculte.
 
 ## Cómo responde Logi
 
-Cada turno se resuelve primero con **reglas locales**, sin costo y sin red. Solo en desarrollo, si las reglas no
-entienden, se consulta a un servicio local de IA.
+Cada turno se resuelve primero con **reglas locales**, sin costo y sin red. Solo si las reglas no entienden se consulta
+a la IA. A dónde se consulta depende de `environment.logiRest.activo`:
+
+| Ambiente | `logiRest.activo` | IA y voz Premium |
+|---|---|---|
+| PreProd | `true` | [API de Logi](../../api/logi.md), con la sesión de la persona |
+| Producción | `false` | Apagadas: solo reglas y voz básica del navegador |
+| Desarrollo sin REST | `false` | Servicios locales (`npm run logi:ia`, `npm run logi:voz`) |
 
 ```mermaid
 flowchart LR
     F["Frase (texto o voz)"] --> R["Reglas locales<br/>sin costo"]
     R -->|"entendió"| A["Respuesta o acción"]
-    R -->|"no entendió<br/>(solo desarrollo)"| IA["Servicio local de IA<br/>npm run logi:ia"]
-    IA --> A
+    R -->|"no entendió"| L["ApiLambdaLogiAsistente"]
+    L --> A
     A --> P["Puertos<br/>guías, retiros, verificación"]
     P -->|"sin adaptador"| S["«Sin servicio»<br/>no envía nada"]
     P -->|"con adaptador (backend)"| B["Servicio real"]
 ```
 
-Fuera de desarrollo (`isDevMode()` falso: PreProd y producción) **la IA, la voz Sofía, el servidor de créditos y
-Premium están apagados**: Logi responde solo con reglas y habla con la voz básica del navegador. No hay ninguna
-llamada a `localhost` en un build de PreProd o de producción.
+**Idioma:** Logi habla en el idioma elegido en la plataforma. El Inicio de la experiencia **no tiene selector de idioma**
+(la barra está oculta); hoy se cambia desde otra experiencia.
+
+**Wallet:** la tarjeta solo aparece si la cuenta tiene el módulo y **no** tiene el rol `Backoffice`, igual que la pantalla
+Wallet de siempre.
 
 ## Datos de la cuenta (solo lectura)
 
@@ -87,7 +96,9 @@ Logi contesta con **cifras** de los módulos que la persona tiene en su menú; n
 
 Hoy lee: guías por estado, saldo, tiendas, novedades, inventario, admisión, devoluciones de inventario, pedidos rechazados, cargas masivas, movimientos de Wallet, marketing, costos, apalancamiento y liquidaciones; usuarios y roles solo en administración. La tabla `módulo → colección` está en `centro/logi/datos-cuenta.ts` (`LECTURAS_CONTEO`): para sumar un módulo basta una entrada nueva. También **explica qué hace cualquier módulo del menú** de la cuenta (`centro/logi/modulos-conocimiento.ts`), sin leer datos.
 
-**Pendiente:** dashboards, analítica, inversionista, tarjetas y controller (usan otros servicios o campos aún sin confirmar). Con el REST de Logi encendido (PreProd) los datos todavía no viajan a la IA: hoy funciona en localhost.
+**Pendiente:** dashboards, analítica, inversionista, tarjetas y controller (usan otros servicios o campos aún sin
+confirmar). Con el REST de Logi encendido (PreProd) **los datos de la cuenta todavía no viajan a la IA**: a la Lambda
+solo va el texto de la persona y el idioma.
 
 ## Puertos hacia el servidor
 
@@ -113,19 +124,15 @@ Reglas que cumplen los tres:
 - Las decisiones de dinero (saldo, tope, descuento por pregunta, si una recarga procede) las toma el servidor. El front
   solo avisa.
 
-## Voz y créditos (solo desarrollo, hoy)
+## Voz y créditos
 
-- **Una sola voz: Lia** (ElevenLabs, antes «Sofía»): servicio local `scripts/logi-voz.mjs`. Ya no hay selector de voz ni «Cambiar voz»; Lia es siempre la predeterminada. Si Lia falla, habla la básica del navegador y la pantalla lo avisa.
-- **Tono**: español neutro, amable y breve; sin apodos ni jerga.
-- **IA**: servicio local `scripts/logi-ia.mjs` (Gemini).
-- **Créditos y Premium**: contra el servidor de pruebas local; las recargas son **simuladas**. El chat muestra los
-  créditos que quedan, con aviso si son pocos o cero.
+- **Una sola voz: Lia** (ElevenLabs), que cobra caracteres; no hay selector de voz. Se llama Lia en español, Madison en
+  inglés y Luana en portugués. Si falla, habla la voz básica del navegador y la pantalla lo avisa.
+- **Saldo en PreProd:** lo lleva la Lambda (tokens para conversar y caracteres para la voz). El front solo lo muestra.
+- **Recargas y pagos:** no existen en el servidor. En desarrollo son **simuladas**.
 
-Las llaves viven solo en variables de entorno del servicio local, nunca en el front ni en el repositorio:
-`GEMINI_API_KEY` (y `GEMINI_URL`, `GEMINI_MODELO`, `LOGI_IA_PUERTO`) y `ELEVENLABS_API_KEY` (y `ELEVENLABS_VOICE_ID`,
-`ELEVENLABS_MODELO`, `ELEVENLABS_URL`, `LOGI_VOZ_PUERTO`).
-
-Del navegador no se guarda ninguna elección de voz.
+Las llaves de Gemini y ElevenLabs viven en la Lambda (cifradas) o, en desarrollo, en variables de entorno del servicio
+local. Nunca en el front ni en el repositorio.
 
 ## Cómo probar en local
 
@@ -134,6 +141,8 @@ npm run nova        ng serve con la configuración «nova» (PreProd + falso loc
 npm run logi:ia     servicio local de IA (puerto 8787)
 npm run logi:voz    servicio local de voz (puerto 8788)
 ```
+
+Para probar contra las Lambdas de PreProd basta `ng serve` (configuración por defecto). **Ojo:** en PreProd una guía sale real en la transportadora.
 
 La configuración `nova` (`environment.nova.ts`) es PreProd con `preferenciasLocales: true`, para que la experiencia salga
 en el selector sin tocar la base de datos. **No se sube a ningún despliegue.** Para probar lo de Logi con datos reales, el archivo se puede apuntar a una copia local de la configuración de producción (solo para **leer**; no se commitea).
@@ -160,18 +169,16 @@ conversación a un módulo fuera de la experiencia) o se acepta esta excepción 
 
 ## Pendientes del back
 
-Nada de esto está construido ni desplegado; el front ya está listo para conectarse por los puertos de arriba.
-
-| # | Pieza | Nota |
+| # | Pieza | Estado |
 |---|---|---|
-| 1 | Servicio de IA | REST detrás de API Gateway. Guarda la llave, valida que la persona tenga créditos, llama al modelo y descuenta una sola vez por pregunta |
-| 2 | Voz natural | Endpoint que devuelve audio; puede vivir en el mismo servicio de IA |
-| 3 | Servicio de pagos (recargas) | Pasarela Wompi, **primero sandbox**. Monto y referencia los fija el back; firma de cada evento verificada; evento repetido no cambia nada |
-| 4 | Créditos | Saldo, tope y descuento idempotente en el servidor; el front solo los muestra |
-| 5 | Verificación de contraseña | Contra Cognito de PreProd, sin reemplazar los tokens de la sesión |
-| 6 | Solicitud de retiro | Reusa el flujo «Retiro Logigho» en estado `Pendiente` para Controller |
-| 7 | Creación de guía suelta | Devuelve número y PDF; reusa la generación de guías de hoy |
-| 8 | Registro de la experiencia | `POST /experiencias` con `nova` en `borrador` y asignación a personas de prueba |
+| 1 | Conversación con IA | **Hecho** en PreProd ([Lambda](../../backend/lambdas-python/logi/ApiLambdaLogiAsistente.md)) |
+| 2 | Voz natural | **Hecho** en PreProd |
+| 3 | Saldo y descuento idempotente | **Hecho** en PreProd |
+| 4 | Servicio de pagos (recargas) | Pendiente. Pasarela Wompi, **primero sandbox**; monto y referencia los fija el back |
+| 5 | Verificación de contraseña | Pendiente. Contra Cognito, sin reemplazar los tokens de la sesión |
+| 6 | Solicitud de retiro | Pendiente. Reusa «Retiro Logigho» en estado `Pendiente` para Controller |
+| 7 | Creación de guía suelta | Pendiente. Reusa la generación de guías de hoy |
+| 8 | Registro de la experiencia | Hecho en PreProd. **Antes de producción:** decidir el estado (`borrador`, `beta` o `general`) |
 
 Fuera de alcance, a propósito: liquidaciones, wallet real y producción.
 
@@ -179,5 +186,6 @@ Fuera de alcance, a propósito: liquidaciones, wallet real y producción.
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-16 | Santiago | Logi conectado a `ApiLambdaLogiAsistente` en PreProd (conversación, voz y saldo); voz en tres idiomas |
 | 2026-12-14 | Santiago | Renombrada a «Desarrollador»; Logi contesta con datos de la cuenta (solo lectura) y explica los módulos; una sola voz (Lia); tono neutro |
 | 2026-12-13 | Santiago | Creación: experiencia implementada en `feature/2026-12-10-modo-desarrollador` y sincronizada con `preprod` (conviven `aurora`, `ambar` y `nova`) |

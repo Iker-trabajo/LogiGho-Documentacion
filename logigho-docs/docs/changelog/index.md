@@ -24,6 +24,20 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-16] — Logi funciona en PreProd con una Lambda en Python (`ApiLambdaLogiAsistente`); front y back en ramas, con PR pendientes
+
+### Nuevas funcionalidades
+- Conversación, voz y saldo de Logi contra el [API de Logi](../api/logi.md), con la sesión de la persona.
+- Logi y su voz en español, inglés y portugués, según el idioma elegido en la plataforma.
+
+### Cambios
+- El saldo pasa de DynamoDB (prototipo) a MongoDB ([ADR-LOGI-001](../arquitectura/adr/logi/ADR-LOGI-001-saldo-y-turnos-en-mongodb.md)).
+
+### Documentación
+- [Detalle del cambio](logi-2026-12.md).
+
+---
+
 ## [2026-12-14] — Experiencia «Desarrollador»: Logi con datos de la cuenta (solo lectura), una sola voz y tono neutro (front en PR 944 hacia `preprod`; pendiente de validar en PreProd)
 
 ### Nuevas funcionalidades

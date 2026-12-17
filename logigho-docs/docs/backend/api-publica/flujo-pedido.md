@@ -76,7 +76,7 @@ La API **nunca reintenta a ciegas** la creación: podría duplicar una guía rea
 |---|---|---|
 | `Creada` | 2xx con guía válida | Sigue el flujo |
 | `Rechazada` | Rechazo de negocio | `Fallida`, libera cupo |
-| `Incierta` | Timeout, 5xx, 408, respuesta ilegible | Se conserva la reserva; la resuelve una persona |
+| `Incierta` | Timeout, 5xx, 408, respuesta ilegible | Se conserva la reserva; a las 24 h sin confirmar pasa a `Fallida` con la causa |
 | `NoEnviada` | 401/403/429 o sin conexión | Vuelve a `Reservada` |
 
 ## Worker
@@ -93,7 +93,7 @@ Corre cada 5 minutos (regla de EventBridge) y **nunca crea una guía**. **(obser
 | `Recibida` | > 10 min | `Fallida` y recupera/libera cupo |
 | `Reservada` | > 2 min | Reencola |
 | Pasos pendientes | > 5 min | Reencola |
-| `Incierta` | > 10 min | Intenta resolver; si no, alarma |
+| `Incierta` | > 10 min | Intenta resolver; si no, alarma. A las 24 h (`HORAS_CIERRE_INCIERTA`) la pasa a `Fallida` con la causa de su última traza |
 
 Máximo 200 solicitudes por ciclo y categoría. Después corren dos pasos más, cada uno con su presupuesto y sin poder tumbar al reconciliador: el [job de saldo](cupo-y-wallet.md#job-de-saldo) y la reparación del libro.
 
@@ -102,7 +102,7 @@ Máximo 200 solicitudes por ciclo y categoría. Después corren dos pasos más, 
 
 ## Inciertas
 
-Una `Incierta` es un pedido del que no se sabe si la transportadora creó la guía. Hoy **ninguna transportadora se resuelve sola**: toda `Incierta` pide una persona. El procedimiento está en [Operación y runbooks](operacion-y-runbooks.md#solicitudes-inciertas).
+Una `Incierta` es un pedido del que no se sabe si la transportadora creó la guía. Ninguna transportadora se puede consultar por referencia, así que el reconciliador no puede confirmarla. Desde la spec 052 (2026-12-16) la cierra sola: a las 24 h pasa a `Fallida` con «Cerrada por LogiGho: <causa>…». Una persona puede revisarla antes de que se cumplan esas 24 h. El procedimiento está en [Operación y runbooks](operacion-y-runbooks.md#solicitudes-inciertas).
 
 Servicio de resolución: `IResolverIncierta` con `ComoCreadaAsync` y `ComoNoCreadaAsync`. **No hay host que lo exponga** (ni endpoint ni comando); está registrado en `DependencyInjection` pero nadie lo llama **(observado: grep en `src/`)**. Bloquea el uso operativo en producción.
 

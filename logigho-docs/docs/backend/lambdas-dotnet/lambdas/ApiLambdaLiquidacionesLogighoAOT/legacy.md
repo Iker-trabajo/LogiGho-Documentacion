@@ -59,6 +59,23 @@ Un `foreach` recorre **todos** los pedidos en un solo ciclo, sin separarlos ante
 
 ---
 
+## Fila genérica por transportadora
+
+Si la tienda no tiene fila propia en `CostosTransporteTienda`, se usa la genérica. El nombre lo decide `Dominio/Reglas/TarifaGenerica.cs`:
+
+| Transportadora | Fila genérica |
+|---|---|
+| `INTERRAPIDISIMO` | `Generico Interrapidisimo Entrega` / `Devolucion` |
+| `ENVIA` | `Generico Envia Entrega` / `Devolucion` |
+| `SERVIENTREGA` | `Generico Servientrega Entrega` / `Devolucion` |
+| `D2` | `Generico D2 Entrega` / `Devolucion` |
+| `D2E` | `Generico D2E Entrega` / `Devolucion` |
+| Cualquier otra, o guía sin tipo | `Generico` |
+
+Desde el 2026-12-16 D2E usa sus filas propias (antes caía en `Generico`). La API pública reserva el cupo con las mismas filas. Las liquidaciones ya hechas no se recalculan.
+
+---
+
 ## Construcción de documentos: 4 conceptos, todo mezclado en un método
 
 Legacy crea los mismos 4 tipos de documento que Motor Dinámico, pero sin separar responsabilidades. Todo inline en `if` Entrega (líneas 208-394):
@@ -104,3 +121,4 @@ Justamente porque funciona y mueve plata real hoy. El riesgo de un refactor "mie
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-09-16 | Iker Acevedo | Documentación inicial — sin cambios de código, este archivo describe el comportamiento tal cual está en producción. |
+| 2026-12-16 | Iker Acevedo | D2E usa las filas `Generico D2E Entrega/Devolucion` cuando la tienda no tiene fila propia. |

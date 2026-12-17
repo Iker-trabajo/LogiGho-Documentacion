@@ -10,7 +10,7 @@ Funciones serverless escritas en Python que complementan el backend .NET.
 
 | Lambda | Trigger | Descripción | Estado |
 |---|---|---|---|
-| — | — | — | Pendiente |
+| [ApiLambdaLogiAsistente](logi/ApiLambdaLogiAsistente.md) | API Gateway | Asistente Logi: saldo, conversación y voz | Desarrollo (PreProd) |
 
 ## Estructura típica de una Lambda
 

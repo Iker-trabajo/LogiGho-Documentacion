@@ -1,6 +1,6 @@
 # Transportadoras
 
-La API integra **Interrapidísimo, Envía, TCC y Servientrega** **(Iker, 2026-11-26)**. D2E existe en el enum pero no se crea ni anula por la API. XCargo no está (decisión 2026-10-22).
+La API integra **Interrapidísimo, Envía, TCC y Servientrega** **(Iker, 2026-11-26)** y **D2E** (crear desde PR 920; anular en D2E desde 2026-12-14, M-548, ver abajo). XCargo no está (decisión 2026-10-22).
 
 ## Resumen por transportadora
 
@@ -16,6 +16,16 @@ La API integra **Interrapidísimo, Envía, TCC y Servientrega** **(Iker, 2026-11
 | Va por cola siempre | No | No | **Sí** (peor caso ~70 s) | No |
 
 Reglas comunes: textos largos se **rechazan**, nunca se truncan; el peso entero se redondea al más cercano (mínimo 1 kg); largo, ancho y alto mínimo 1 cm; `numeroDocumento` obligatorio. Los límites por transportadora son **datos** (`ApiReglasTransportadora`).
+
+D2E: anula por servicio (`POST Preenvio/PreenviosApi/AnularPreenvio` de `DOTNET_API_Generacion_Preenvio`, proc `PreEnvio.pa_AnularPreenvioCliente`). Se enciende por datos en `ApiReglasTransportadora` (`AnulacionExterna`, `EstadosAnulables: ["Creado","Admitida"]`, `EstadosDevolucionPorAnulacion: ["Admitida"]`) **solo después** de desplegar ese endpoint **(Iker, 2026-12-14)**:
+
+| Estado en D2E | D2E | LogiGho | Respuesta |
+|---|---|---|---|
+| Preenvío sin admitir | Preenvío Anulado; triggers impiden admitirlo, moverlo o planillarlo | `Anulada`, cupo liberado | 200 `resultado: anulado` |
+| Guía en 1 Admitida | Guía a 10 Devolución ratificada; D2E cobra la devolución | `Devolución ratificada` con `Fecha Devolucion`; cupo e inventario sin tocar | 200 `resultado: devolucion` |
+| Más allá de Admitida | Sin cambios | Sin cambios | 409 `PEDIDO_NO_ANULABLE` |
+
+D2E «Devolución Finalizada» **no** es `Devolucion Completada` en LogiGho: la guía sigue en `Devolución ratificada` hasta el escaneo de `ApiLambdaDevolucionesMasivo`.
 
 Interrapidísimo: con `aplicaRecaudo: true`, `totalRecaudo` debe ser **≥ 45 000** (mínimo de valor declarado de Inter).
 
@@ -59,6 +69,7 @@ Interrapidísimo rechaza en Mensajería lo que pesa más de 5 kg. **(observado: 
 - **Por encima de 5 kg:** el peso tarifario es `max(peso redondeado, ceil(alto · ancho · largo / 6000))`. Se intenta primero el servicio `17` (Rapicarga) y después el `6` (Carga Terrestre).
 - **Cuándo pasa al siguiente servicio:** solo si Inter responde que no hay servicio para el trayecto: «No hay servicios asociados», «Object reference not set to an instance of an object» o «No existe precio para el trayecto». No aplica a respuestas 2xx, 401, 403 ni 429.
 - **Nunca después de un timeout.** Si Inter no responde a tiempo o hay un error de red tras enviar, la guía queda `Incierta` (puede existir) y no se prueba otro servicio.
+- **HTTP 500 de arranque de Inter** (cuerpo con `FabricaServicios` o «inicializador de tipo»): su servicio no arrancó, así que no hubo admisión. Se clasifica como `NoEnviada` y se reintenta hasta 5 veces (spec 052, 2026-12-16; observado en una traza de prod del 2026-12-15). Cualquier otro 5xx sigue `Incierta`.
 - **Si todos fallan:** la guía queda `Rechazada` con el mensaje de que Inter no tiene servicio de carga para ese destino con ese peso, y el detalle que devolvió Inter.
 
 ## Riesgos abiertos por transportadora

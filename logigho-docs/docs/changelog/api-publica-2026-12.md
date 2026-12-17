@@ -1,5 +1,24 @@
 # API pública de pedidos y Logi Connect — diciembre 2026
 
+## [2026-12-14] — Anulación de D2E en D2E y paso a devolución (M-548)
+
+**Estado:** construido y probado, sin desplegar. Orden obligatorio: SQL en D2E (tabla `PreEnvio.AnulacionCliente`, proc `PreEnvio.pa_AnularPreenvioCliente`, 4 triggers de bloqueo) → endpoint `AnularPreenvio` en `DOTNET_API_Generacion_Preenvio` → `DOTNET_API_PUBLICA` → datos (`specs/038_plataforma_publica/activar-anulacion-d2e.js`). Si los datos se activan antes, toda anulación D2E responde 409.
+
+- Sin admitir: anulada en D2E y en LogiGho; D2E no la deja admitir ni mover.
+- En 1 Admitida: pasa a Devolución ratificada en las dos; D2E cobra; el cupo no se libera.
+- Más allá de Admitida: 409 sin cambios.
+- La respuesta `200` suma `resultado` (`anulado` | `devolucion`). Detalle en [Transportadoras](../backend/api-publica/transportadoras.md) y [Pedidos](../api/publica/pedidos.md).
+- Pendiente aparte: la sincronización de D2E no debe pasar «Devolución Finalizada» a `Devolucion Completada` (solo el escaneo de `ApiLambdaDevolucionesMasivo`).
+## [2026-12-16] — Gestionar y solucionar novedades (spec 055)
+
+**Estado:** en desarrollo, sin desplegar. Ramas `feature/2026-12-16-gestion-novedades` (API, front, Terraform).
+
+- `GET /v1/pedidos/{id}/novedad` y `POST /v1/pedidos/{id}/novedad/gestiones` (scope nuevo `novedades:gestionar`): comentario, reintento, redirección y devolución. Envía primero; las demás transportadoras solo aceptan comentario interno hasta que abran su servicio.
+- La plataforma usa el mismo caso de uso por `/portal/v1/novedades/{guia}` desde la vista Novedades.
+- Sin gestiones «en duda»: si la transportadora no responde, la gestión queda rechazada y se puede reenviar.
+
+Documentación: [Novedades (integradores)](../api/publica/novedades.md) · [Gestión de novedades (backend)](../backend/api-publica/novedades.md).
+
 ## [2026-12-02] — Cupo por tienda, wallet, aplicaciones editables y developers.logigho.com
 
 **Estado:** en producción desde 2026-12-02 (observado por Claude en la sesión de salida: `/v1/salud` responde 200, Lambdas y reconciliador desplegados, índices creados con el migrador, `LIMITE_CREACION_EN_LINEA` = 10). Backend PR 833; front PR 835/836, 837 (hotfix landing), 840/841 (idioma + developers) y 846/847. Merge y despliegues los ejecutó Iker.

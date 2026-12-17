@@ -82,6 +82,9 @@ nav:
           - ADR-AUT-002 Nombre, fecha, imagenes y boton de copiar: arquitectura/adr/autenticacion/ADR-AUT-002-nombre-fecha-imagenes-y-boton-copiar.md
           - ADR-AUT-003 Correo sin Collation en DocumentDB: arquitectura/adr/autenticacion/ADR-AUT-003-correo-sin-collation-en-documentdb.md
           - ADR-AUT-004 Registro como persona natural o empresa: arquitectura/adr/autenticacion/ADR-AUT-004-registro-persona-natural-o-empresa.md
+      - Decisiones de Logi (ADR):
+          - Indice: arquitectura/adr/logi/index.md
+          - ADR-LOGI-001 Saldo y turnos en MongoDB: arquitectura/adr/logi/ADR-LOGI-001-saldo-y-turnos-en-mongodb.md
       - Decisiones de Inventario (ADR):
           - Indice: arquitectura/adr/inventario/index.md
           - ADR-INV-001 Clave unica e indice sparse: arquitectura/adr/inventario/ADR-INV-001-clave-unica-e-indice-sparse.md
@@ -271,6 +274,9 @@ nav:
           - Contrato de la API (administración de experiencias): api/experiencias.md
           - Catálogo en BD y Native AOT (ADR-002): backend/core/preferencias-usuario/ADR-002-catalogo-en-base-de-datos-y-aot.md
           - Cambios de nov 2026: changelog/preferencias-2026-11.md
+      - Logi (asistente, Lambda Python):
+          - Ficha de la Lambda y despliegue: backend/lambdas-python/logi/ApiLambdaLogiAsistente.md
+          - Contrato de la API: api/logi.md
       - API publica de pedidos:
           - Vision general: backend/api-publica/index.md
           - Arquitectura limpia: backend/api-publica/arquitectura-clean.md
@@ -286,6 +292,7 @@ nav:
           - CI/CD y despliegue: backend/api-publica/ci-cd-y-despliegue.md
           - Operacion y runbooks: backend/api-publica/operacion-y-runbooks.md
           - Avisos automaticos (webhooks): backend/api-publica/webhooks.md
+          - Gestion de novedades: backend/api-publica/novedades.md
 
   - Frontend:
       - Overview: frontend/overview.md
@@ -316,6 +323,7 @@ nav:
       - Sistema de Experiencias (propuesta):
           - Que es: frontend/experiencias/index.md
           - Motor y experiencia Aurora (implementado): frontend/experiencias/experiencia-aurora.md
+          - Experiencia Desarrollador y Logi con IA (implementado): frontend/experiencias/experiencia-desarrollador.md
           - Arquitectura (ADR-001): frontend/experiencias/adr/ADR-001-sistema-experiencias.md
           - Estructura del proyecto: frontend/experiencias/estructura-proyecto.md
           - Crear una vista: frontend/experiencias/crear-vista.md
@@ -351,6 +359,7 @@ nav:
             - Servicio de Notificaciones: frontend/core/notificaciones-service.md
             - Acceso a modulos (seguridad de rutas): frontend/core/acceso-modulos.md
             - "Forma de la tienda (campos, orden e Id)": frontend/core/forma-tienda.md
+            - "Categoria de costos de una tienda": frontend/core/categoria-tienda.md
             - "Cuentas bancarias (formato, estado y escritura)": frontend/core/cuentas-bancarias.md
             - Logos y tarjeta de cada banco: frontend/core/logos-bancos.md
           - components:
@@ -415,8 +424,15 @@ nav:
                   - Costos Transporte Tienda:
                       - Componente: frontend/views/director-de-operaciones/costostransportetienda/costostransportetienda.md
                       - Cobertura por tienda: frontend/views/director-de-operaciones/costostransportetienda/components/cobertura-costos.md
+                      - Categorias: frontend/views/director-de-operaciones/costostransportetienda/components/categorias-costos.md
+                      - Formulario de categoria: frontend/views/director-de-operaciones/costostransportetienda/components/formulario-categoria.md
+                      - Aplicar categoria (asignar y aprobar): frontend/views/director-de-operaciones/costostransportetienda/components/aplicar-categoria.md
+                      - Servicio de categorias: frontend/views/director-de-operaciones/costostransportetienda/services/categorias-costos-service.md
+                      - Reglas de las categorias: frontend/views/director-de-operaciones/costostransportetienda/helpers/categorias-helper.md
                       - Reglas del modal de crear: frontend/views/director-de-operaciones/costostransportetienda/helpers/crear-costo-rules.md
                       - Calculo de cobertura: frontend/views/director-de-operaciones/costostransportetienda/helpers/cobertura-helper.md
+                      - Excel de Cobertura: frontend/views/director-de-operaciones/costostransportetienda/helpers/exportar-cobertura-helper.md
+                      - Directiva aviso de cabecera: frontend/views/director-de-operaciones/costostransportetienda/directives/aviso-cabecera-directive.md
                       - Formatos: frontend/views/director-de-operaciones/costostransportetienda/helpers/formato-helper.md
                       - Modelos: frontend/views/director-de-operaciones/costostransportetienda/modelos/costos-transporte-models.md
               - Controller:
@@ -550,11 +566,13 @@ nav:
       - Metricas (entrega por ciudad): api/metricas.md
       - Preferencias de usuario (experiencias): api/preferencias.md
       - Administración de experiencias (solo desarrollo): api/experiencias.md
+      - Logi (asistente): api/logi.md
       - API publica de pedidos (integradores):
           - Introduccion: api/publica/index.md
           - Autenticacion: api/publica/autenticacion.md
           - Pedidos: api/publica/pedidos.md
           - Webhooks (avisos automaticos): api/publica/webhooks.md
+          - Novedades (gestionar y solucionar): api/publica/novedades.md
           - Estados: api/publica/estados.md
           - Idempotencia y reintentos: api/publica/idempotencia-y-reintentos.md
           - Errores: api/publica/errores.md
@@ -591,7 +609,9 @@ nav:
       - Novedades Inter, distancia y reportes (nov 2026): changelog/novedades-2026-11.md
       - Comercial, Panel y Accesos en LOGI (nov 2026): changelog/comercial-2026-11.md
       - Logi, asistente y seguridad por rol (nov 2026): changelog/logi-2026-11.md
+      - Logi y experiencia Desarrollador (dic 2026): changelog/logi-2026-12.md
       - Costos transporte tienda (nov 2026): changelog/costos-transporte-tienda-2026-11.md
+      - Costos transporte tienda (dic 2026): changelog/costos-transporte-tienda-2026-12.md
       - Mi perfil y cuentas bancarias (nov 2026): changelog/perfil-2026-11.md
       - Mi perfil y cuentas bancarias (dic 2026): changelog/perfil-2026-12.md
       - API publica y Logi Connect (dic 2026): changelog/api-publica-2026-12.md

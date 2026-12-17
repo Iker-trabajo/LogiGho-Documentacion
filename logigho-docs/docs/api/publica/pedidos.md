@@ -13,6 +13,7 @@ Todas las llamadas llevan `Authorization: Bearer <token>` y `x-api-key`. Ver [Au
 | `GET /v1/pedidos/{id}` | Consultar un pedido | `guias:leer` |
 | `GET /v1/pedidos` | Listar pedidos | `guias:leer` |
 | `POST /v1/pedidos/{id}/anulacion` | Anular un pedido | `guias:anular` |
+| `GET /v1/pedidos/{id}/novedad`, `POST /v1/pedidos/{id}/novedad/gestiones` | Ver y solucionar la novedad (ver [Novedades](novedades.md)) | `guias:leer` / `novedades:gestionar` |
 | `GET /v1/guias/{numero}/etiqueta` | Obtener la etiqueta | `guias:leer` |
 | `GET /v1/tiendas`, `GET /v1/transportadoras` | Ver tus tiendas y transportadoras | `guias:leer` |
 | `GET /v1/cupo`, `GET /v1/cupo/movimientos` | Ver tu saldo | `cupo:leer` |
@@ -306,8 +307,21 @@ Respuesta `200`:
 {
   "solicitudId": "3f2a9c1e7b6d4a0f8c5e2d1b9a7c4e60",
   "estado": "ANULADA",
+  "resultado": "anulado",
   "anuladaEnTransportadora": false,
   "mensaje": "El pedido quedó anulado en LogiGho."
+}
+```
+
+Con **D2E**, si D2E ya recibió el paquete en su bodega y todavía no lo movió, la guía no se anula: pasa a devolución en D2E y en LogiGho y se cobra la devolución. El cupo no se libera. Respuesta `200`:
+
+```json
+{
+  "solicitudId": "3f2a9c1e7b6d4a0f8c5e2d1b9a7c4e60",
+  "estado": "Devolución ratificada",
+  "resultado": "devolucion",
+  "anuladaEnTransportadora": true,
+  "mensaje": "D2E ya había recibido el paquete: la guía pasó a devolución y se cobra el flete de devolución."
 }
 ```
 

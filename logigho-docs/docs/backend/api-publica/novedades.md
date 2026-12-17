@@ -44,7 +44,7 @@ Sin el flag, solo se acepta `comentario` y queda `Registrada` en LogiGho, sin ll
 
 - Consulta: `GET {URL_SERVICIO_CONSULTA_ENVIA}/ConsultaGuia/{12 dígitos}`. La novedad vigente es la última de `novedad[]` con `fecha_solucion` vacía.
 - Gestión: `POST {URL_SERVICIO_CONSULTA_ENVIA}/GestionaNovedadenGuias/`, Basic con `HEADER_AUTH_ENVIA`. Solo existe en **producción**.
-- Mapeo: `comentario` → `essolucion 0`; `reintento` / `devolucion` / `redireccion` → `essolucion 1` con `tipocategoria` `"0"` / `"1"` / `"2"`; `fecha_cita` `dd/MM/yyyy`; `nueva_ciudad` DANE de 5 si el de 8 termina en `000`.
+- Mapeo: `comentario` → `essolucion 0` con `tipocategoria "0"` (Envía lo exige aunque el ejemplo del PDF lo omite: sin él responde 400 «TipoCategoria debe ser 0…», visto en PreProd 2026-12-17); `reintento` / `devolucion` / `redireccion` → `essolucion 1` con `tipocategoria` `"0"` / `"1"` / `"2"`; solución sin comentario → texto por defecto del dominio (`ValidadorGestionNovedad.ComentarioPorDefecto*`); `fecha_cita` `dd/MM/yyyy`; `nueva_ciudad` DANE de 5 si el de 8 termina en `000`.
 - Respuesta: `AUTHORIZED` = aceptada; `FAILED` = rechazada con `status_message`; error de red, 5xx o timeout = rechazada por «no respondió». Sin reintento automático.
 
 ## Datos

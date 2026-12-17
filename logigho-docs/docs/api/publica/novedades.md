@@ -83,12 +83,12 @@ Cabeceras: `Content-Type: application/json` e `Idempotency-Key` **opcional**.
 | Campo | Obligatorio | Reglas |
 |---|---|---|
 | `tipo` | Sí | Uno de los cuatro de arriba. |
-| `comentario` | Sí | De 1 a 200 caracteres. |
+| `comentario` | Solo en `tipo: "comentario"` | De 1 a 200 caracteres. En `reintento`, `redireccion` y `devolucion` es opcional: si no lo envías, LogiGho manda un texto por defecto (por ejemplo «Reintentar la entrega al destinatario. Gestionado desde LogiGho.»). |
 | `contacto` | Sí | Nombre de quien hace la gestión, de 1 a 15 caracteres. |
 | `fechaCita` | No | `AAAA-MM-DD`, entre hoy y 30 días después (hora de Colombia). Solo en `reintento` y `redireccion`. |
 | `nuevoDestino.nombre` | Con `nuevoDestino` | De 1 a 50 caracteres. |
 | `nuevoDestino.direccion` | Con `nuevoDestino` | De 1 a 50 caracteres. |
-| `nuevoDestino.ciudad` | Con `nuevoDestino` | Código DANE de 8 dígitos (uno de 5 se completa con `000`). |
+| `nuevoDestino.ciudad` | Con `nuevoDestino` | Código DANE de 8 dígitos (uno de 5 se completa con `000`). Debe tener cobertura de la transportadora. |
 | `nuevoDestino.telefono` | Con `nuevoDestino` | De 7 a 10 dígitos. |
 
 Un texto más largo se rechaza; LogiGho nunca lo recorta.

@@ -348,6 +348,8 @@ nav:
             - Servicio de Cotizacion: frontend/core/cotizacion-service.md
             - Reglas Modalidad de Pago: frontend/core/reglas-modalidad-pago.md
             - Cliente anterior (autollenado 1 a 1): frontend/core/cliente-anterior.md
+            - "Clientes de la tienda (reglas, semaforo y bloqueo)": frontend/core/clientes-tienda.md
+            - Avisos al crear guias (clientes bloqueados y en rojo): frontend/core/aviso-clientes.md
             - Servicio de Notificaciones: frontend/core/notificaciones-service.md
             - Acceso a modulos (seguridad de rutas): frontend/core/acceso-modulos.md
             - "Forma de la tienda (campos, orden e Id)": frontend/core/forma-tienda.md
@@ -486,6 +488,9 @@ nav:
                       - Componente: frontend/views/tienda/pancake-paginas/pancake-paginas.md
                   - Pedidos:
                       - Cabecera, buscador y filtros: frontend/views/tienda/pedidos/pedidos.md
+                  - Mis clientes:
+                      - Componente: frontend/views/tienda/mis-clientes/mis-clientes.md
+                      - Campos de Bloqueocliente: frontend/views/tienda/mis-clientes/bloqueocliente-campos.md
                   - Pedidos Masivo:
                       - Arquitectura: frontend/views/tienda/pedidos-masivo/pedidos-masivo-ADR.md
                       - Carga-guias: frontend/views/tienda/pedidos-masivo/carga-guias/carga-guias.md
@@ -597,3 +602,4 @@ nav:
       - API publica y Logi Connect (dic 2026): changelog/api-publica-2026-12.md
       - Cambio de idioma es/pt/en (dic 2026): changelog/idioma-2026-12.md
       - Crear pedido 1 a 1 y Pedidos (dic 2026): changelog/pedidos-2026-12.md
+      - Mis clientes y bloqueo de clientes (dic 2026): changelog/clientes-2026-12.md

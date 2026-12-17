@@ -171,15 +171,21 @@ generateGuias()
         5. Si pendientes > 50 → Swal de advertencia de larga duración con estimación de tiempo
            (minutosEstimados = Math.ceil(pendientes / 60))
         6. Si pendientes ≤ 50 pero hay excluidas → Swal informativo de exclusiones
-        7. isLoading = true
-        8. Para cada idCarga: POST cargaPreenvios { IdCarga, TipoEtiqueta, CargarAlarmas }
+        7. AvisoClientesService.revisarCarga(destinatarios de rowsAProcesar con su fila)
+           → clientes bloqueados: Desbloquear y seguir / Seguir sin los bloqueados / Cancelar
+           → clientes en rojo: Seguir igual / Cancelar
+           → si cancela, aborta (ver Avisos al crear guías)
+        8. isLoading = true
+        9. Para cada idCarga: POST cargaPreenvios { IdCarga, TipoEtiqueta, CargarAlarmas }
            → Concurrencia máxima: 2
            → 504 → estado 'EN_PROCESO', agrega a idsEnProceso
            → Otro error → estado 'ERROR'
            → OK → estado 'OK'
-        9. mostrarResumen('Generación de Guías', resultados)
-       10. isLoading = false
+       10. mostrarResumen('Generación de Guías', resultados)
+       11. isLoading = false
 ```
+
+**Clientes bloqueados y en rojo:** antes de generar se revisan los destinatarios con [Avisos al crear guías](../../../../core/aviso-clientes.md). Con «Seguir sin los bloqueados», sus filas quedan en `Rechazado` con el motivo en `ERROR` y se generan las demás. Mientras revisa, la vista muestra el cargando.
 
 **Mecanismo anti-duplicados:** Los `IdCarga` que reciben un 504 se registran en `idsEnProceso` (Set privado). Si el usuario vuelve a pulsar Generar sin refrescar, el componente bloquea el reintento de esos IDs mostrando un Swal de advertencia. El Set se limpia con cada llamada a `consultarDatos()`.
 
@@ -328,6 +334,7 @@ Esta vista no realiza redirecciones. Es un componente autocontenido del módulo 
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-17 | Yadilton Torres | Antes de generar revisa los clientes bloqueados (desbloquear, seguir sin ellos o cancelar) y en rojo, con [Avisos al crear guías](../../../../core/aviso-clientes.md) |
 | 2026-11-30 | Yadilton Torres | Botón «Relación de despacho (N)» junto a Exportar CSV, con latido, mensaje automático y aviso «Nuevo». Lee `NumeroPreenvio` (antes solo `Numeropreenvio`, y el botón quedaba en 0) |
 | 2026-03-31 | Iker | Mejoras en rendimiento y módulo pedidos masivo |
 | Anterior | Iker | Modularización del código del módulo pedidos masivo |

@@ -97,6 +97,7 @@ decirle qué elementos destacar y qué explicar en cada uno.
 | Pancake Estadística | `views/tienda/pancake-estadistica/` |
 | Gestión Páginas | `views/tienda/gestion-paginas/` |
 | Gestión Cuentas | `views/tienda/gestion-cuentas/` |
+| Categorías de costos | `views/director-de-operaciones/costostransportetienda/components/formulario-categoria/` |
 
 ---
 

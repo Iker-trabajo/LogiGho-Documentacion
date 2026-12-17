@@ -13,7 +13,7 @@ Estado: preprod
 
 ## ¿Qué hace?
 
-Cómo se muestran los datos en la tabla de costos registrados y en el modal de crear.
+Cómo se muestran los datos en la tabla de costos registrados, en el modal de crear y en las categorías.
 
 | Función | Ejemplo |
 |---|---|
@@ -21,4 +21,4 @@ Cómo se muestran los datos en la tabla de costos registrados y en el modal de c
 | `dinero(v)` | `9520` → `$9.520` · vacío o no numérico → `—` |
 | `nombreGuia(v)` | `ENTREGA` → `Entrega` · `DEVOLUCION` → `Devolución` |
 | `textoTitulo(key, title)` | `EstadoGuia` se muestra como `Tipo` |
-| `normalizarBusqueda(x)` | `"  GAME   Center "` → `"game center"` (espacios de más no impiden encontrar la tienda) |
+| `normalizarBusqueda(x)` | `"  GAME   Center "` → `"game center"` · `"Café"` → `"cafe"` (espacios de más y tildes no impiden encontrar la tienda) |

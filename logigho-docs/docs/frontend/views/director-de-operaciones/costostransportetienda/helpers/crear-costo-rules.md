@@ -13,7 +13,7 @@ Estado: preprod
 
 ## ¿Qué hace?
 
-Reglas del modal **Crear costo transporte tienda**. Solo revisan antes de crear: si todo está bien, el componente llama a `onCreateOrModify()` como siempre. **No cambian lo que se envía.**
+Reglas del modal **Crear costo transporte tienda**. Solo revisan antes de crear: si todo está bien, el componente llama a `onCreateOrModify()` como siempre. **No cambian lo que se envía.** El [formulario de categoría](../components/formulario-categoria.md) usa las mismas reglas.
 
 Salen de cómo se guardan los costos hoy:
 

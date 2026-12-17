@@ -46,6 +46,8 @@ La de una tienda creada en Administración → Tiendas (por ejemplo GAME CENTER 
 | 16 | `Direccion` | `null` |
 | 17 | `CodigoDane` | `null` |
 
+`IdCategoriaCostos` y `ValidacionCategoria` no hacen parte de la forma: una tienda nace **sin categoría** y solo los recibe cuando Comercial u Operaciones le ponen una (ver [Categoría de una tienda](categoria-tienda.md)).
+
 `TiendaBase` conecta una tienda con otra "madre" (en Administración se elige en «Seleccionar Tienda Base»). Si no depende de ninguna, se guarda «Sin Tienda Base».
 
 ---

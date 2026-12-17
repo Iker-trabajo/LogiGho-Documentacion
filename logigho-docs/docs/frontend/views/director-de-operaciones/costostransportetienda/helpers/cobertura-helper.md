@@ -41,6 +41,7 @@ Calcula la [Cobertura por tienda](../components/cobertura-costos.md) a partir de
 | `listarTarifasGenericas(costos, transportadoras)` | Lista las genéricas tal como están y marca lo que les falta |
 | `calcularCobertura(tiendas, costos, transportadoras)` | Una fila por tienda con sus 8 casillas (sin genéricas). Ubica cada costo primero por `IdTransportadora` y, si no, por nombre |
 | `costosDeTienda(...)` | Costos de una tienda agrupados por transportadora y tipo de guía, con sus valores (para el detalle). Si hay varios en la misma casilla, devuelve todos |
+| `codigoDeCosto`, `estadoGuiaDe`, `numero` | Leen la transportadora, el tipo de guía y un valor tal como vengan guardados. También las usa [categorias.helper](categorias-helper.md) |
 | `resumirPorTransportadora(filas)` | Números de las tarjetas: completas, solo una, sin costos |
 
 ---

@@ -63,7 +63,6 @@ a la IA. A dónde se consulta depende de `environment.logiRest.activo`:
 |---|---|---|
 | PreProd | `true` | [API de Logi](../../api/logi.md), con la sesión de la persona |
 | Producción | `false` | Apagadas: solo reglas y voz básica del navegador |
-| Desarrollo sin REST | `false` | Servicios locales (`npm run logi:ia`, `npm run logi:voz`) |
 
 ```mermaid
 flowchart LR
@@ -136,16 +135,8 @@ local. Nunca en el front ni en el repositorio.
 
 ## Cómo probar en local
 
-```
-npm run nova        ng serve con la configuración «nova» (PreProd + falso local de preferencias; ningún despliegue la usa)
-npm run logi:ia     servicio local de IA (puerto 8787)
-npm run logi:voz    servicio local de voz (puerto 8788)
-```
-
-Para probar contra las Lambdas de PreProd basta `ng serve` (configuración por defecto). **Ojo:** en PreProd una guía sale real en la transportadora.
-
-La configuración `nova` (`environment.nova.ts`) es PreProd con `preferenciasLocales: true`, para que la experiencia salga
-en el selector sin tocar la base de datos. **No se sube a ningún despliegue.** Para probar lo de Logi con datos reales, el archivo se puede apuntar a una copia local de la configuración de producción (solo para **leer**; no se commitea).
+`ng serve` (configuración por defecto) apunta a PreProd y usa las Lambdas de Logi. **Ojo:** en PreProd una guía sale
+real en la transportadora. La experiencia solo aparece si el servidor la ofrece a la cuenta.
 
 Pruebas:
 
@@ -160,7 +151,7 @@ npm run test:i18n
 
 | Aurora | Experiencia Desarrollador |
 |---|---|
-| «Una experiencia solo pinta» | Tiene lógica propia de conversación (reglas, voz, flujos guiados). Todo lo que sale a la red pasa por un puerto con valor por defecto «sin servicio», o por un servicio local que existe solo en `isDevMode()` |
+| «Una experiencia solo pinta» | Tiene lógica propia de conversación (reglas, voz, flujos guiados). Todo lo que sale a la red pasa por un puerto con valor por defecto «sin servicio», o por las [rutas de Logi](../../api/logi.md) |
 | Shell y vistas sin `localStorage` ni `sessionStorage` | Lee del `sessionStorage` solo `tiendas_asignadas` (las tiendas de la persona; la misma clave que ya usan «Mis guías» y «Generar guías») para consultar pendientes y saldo con los mismos topes; guarda en `localStorage` solo la preferencia de voz |
 | Vistas con versión propia | No tiene versiones de vista propias: el centro es una pantalla nueva y las demás vistas se recolorean con los tokens |
 

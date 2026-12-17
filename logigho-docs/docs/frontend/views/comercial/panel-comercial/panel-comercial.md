@@ -25,8 +25,9 @@ Junta en una sola fila por persona lo que está en tres colecciones:
 | --- | --- |
 | `RegisterContact` | Registro inicial, respuestas del formulario [Accesos en LOGI](../../../components/accesos-logi.md) y el proceso comercial |
 | `Users` | Cuenta en LOGI: usuario, roles, tiendas, nombre, teléfono, cédula y autorización de datos |
-| `Tienda` | Tiendas de la cuenta: ID LOGI, sucursal, estado, wallet y apalancamiento |
+| `Tienda` | Tiendas de la cuenta: ID LOGI, sucursal, estado, wallet, apalancamiento y categoría de costos |
 | `CuentasBancarias` | Cuentas bancarias de sus tiendas, activas e inactivas |
+| `CategoriasCostosTransporte` | Nombres de las categorías de costos (nunca los fletes) |
 
 También muestra a quienes **tienen cuenta pero nunca llenaron el registro**: salen como **"No llenó el formulario"** y se pueden editar igual (ver [Crear el registro](#crear-el-registro-de-quien-no-lleno-el-formulario)).
 
@@ -56,11 +57,11 @@ comercial/panel-comercial/
 | `styles/panel-comercial.scss` / `.mobile.scss` | Estilos de la pantalla |
 | `../roles-comercial.ts` | `ROLES_DE_COMERCIAL`: los roles que Comercial puede poner o quitar (compartido con Seguimiento) |
 
-### Pruebas (68 sin contar el guard)
+### Pruebas (74 sin contar el guard)
 
 | Archivo | Qué prueba |
 | --- | --- |
-| `panel-comercial.component.spec.ts` | Sección de cuentas (estado, Editar datos y Editar tiendas), listas (canal «Otro», paquetes, tiendas), tipos de negocio y «Su negocio» por tienda (cada tienda guarda solo lo suyo) |
+| `panel-comercial.component.spec.ts` | Sección de cuentas (estado, Editar datos y Editar tiendas), listas (canal «Otro», paquetes, tiendas), tipos de negocio y «Su negocio» por tienda (cada tienda guarda solo lo suyo), estado y categoría de costos |
 | `repository/panel-comercial.repository.spec.ts` | Cuentas bancarias en los dos formatos (estado, datos y tiendas), datos que ya existen y valores anteriores de estrategia y paquetes |
 | `helpers/panel-comercial.rules.spec.ts` | Etapas, textos, sucursal, WhatsApp, completitud y día en Colombia |
 | `panel-comercial.guard.spec.ts` | Quién puede entrar |
@@ -124,7 +125,7 @@ Panel lateral, en este orden:
 2. **Proceso comercial:** estado de proceso, estado de contacto, canal, estrategia, asesora, sucursal Inter y fecha de accesos. La **nota** va en su propio recuadro naranja.
 3. **Su negocio:** tienda, tipo, despacha desde, fulfillment, paquetes al mes, **fecha de contrato** y dirección de recolección. El título dice la fecha del formulario o "No llenó el formulario". Con varias tiendas sale **«Elegir tienda»**: tipo, fulfillment, dirección y fecha son **los de la tienda elegida**; «Despacha desde» y «Paquetes al mes» son de la persona (nota *«de la persona»*). Ver [Su negocio por tienda](#su-negocio-por-tienda).
 4. **Datos de la persona:** nombre, cédula, teléfono y habeas data. Lo que viene de `Users` lleva la etiqueta "de la cuenta".
-5. **Cuenta y tiendas en LOGI:** usuario con el que entra, roles y una tarjeta por tienda (ID LOGI y sucursal para copiar, activa, wallet, apalancamiento).
+5. **Cuenta y tiendas en LOGI:** usuario con el que entra, roles y una tarjeta por tienda (ID LOGI y sucursal para copiar, activa, wallet, apalancamiento y categoría de costos, con la etiqueta **Por aprobar** o **Aprobada**).
 6. **Cuentas bancarias:** ver [abajo](#cuentas-bancarias).
 7. **Registro inicial** (plegado): fecha, cómo se enteró, cuándo comenzaría, ventas y país.
 
@@ -191,6 +192,20 @@ Con tiendas en LOGI, **tipo de negocio, fulfillment, dirección de recolección 
 
 Sin tiendas en LOGI, todo se edita en el registro de la persona, como antes.
 
+### Estado y categoría de costos de la tienda
+
+También son de la tienda elegida y se guardan igual: solo si cambiaron y solo en esa tienda.
+
+| Campo | Qué hace |
+| --- | --- |
+| **Estado de la tienda** | Interruptor Activa / Inactiva. Escribe `Tienda.Estado` (`ACTIVO` / `INACTIVO`), el mismo estado de «Tienda activa» en Clientes |
+| **Categoría de costos** | Propone la [categoría](../../../core/categoria-tienda.md) de la tienda. Queda **por aprobar**: los fletes no cambian hasta que Operaciones la apruebe en [Costos Transporte Tienda](../../director-de-operaciones/costostransportetienda/components/categorias-costos.md) |
+
+- Se pueden elegir las categorías **activas** y la que ya tenga la tienda.
+- «Sin categoría» solo sale si la categoría **no está aprobada**: quitar una aprobada es de Operaciones.
+- Cambiar una categoría ya aprobada por otra la deja otra vez por aprobar.
+- Comercial ve solo los nombres, nunca los precios. Se vuelven a leer al abrir cada persona; si no se pueden leer, el campo dice «Las categorías no están disponibles» y lo demás sigue igual.
+
 ### Validaciones
 
 Solo se revisa lo que cambió. El campo con error se pone en rojo y no deja guardar.
@@ -233,7 +248,8 @@ Si la persona tiene `sinRegistro = true`, al guardar se le **crea su `RegisterCo
 | Crear registro | `insertarGenericoST` en `registerContact` |
 | Guardar roles | `actualizarGenerico` en `metodoGenerico?coleccion=Users` con `{ roles }` |
 | Releer una tienda al elegirla | `GET metodoGenerico?coleccion=Tienda` con `NombreTienda` (se confirma por `_id`) |
-| Guardar datos de una tienda | `actualizarGenerico` en `metodoGenerico?coleccion=Tienda` con su `_id` y solo `TipoTienda`, `Fulfillment`, `Direccion` y/o `FechaContrato` |
+| Guardar datos de una tienda | `actualizarGenerico` en `metodoGenerico?coleccion=Tienda` con su `_id` y solo los campos que cambiaron: `TipoTienda`, `Fulfillment`, `Direccion`, `FechaContrato`, `Estado` y/o `IdCategoriaCostos` con `ValidacionCategoria: false` |
+| Nombres de las categorías de costos | `GET metodoGenerico?coleccion=CategoriasCostosTransporte` al abrir una persona con tiendas |
 | Sucursal en tiendas sin sucursal | `actualizarGenerico` en `metodoGenerico?coleccion=Tienda` con `{ Sucursal }` |
 | Activar / inactivar cuenta | Relee `CuentasBancarias` y `actualizarGenerico` en `metodoGenerico?coleccion=CuentasBancarias` con el estado (forma nueva) o `{ CuentasBancoTienda }` (forma vieja) |
 | Editar datos o tiendas de una cuenta | Relee `CuentasBancarias` y envía el plan de `planearCambioCuenta`: `insertarGenerico` si hace falta un registro nuevo y `actualizarGenerico` en cada registro que cambia |
@@ -267,6 +283,7 @@ En la base se guardan en UTC. En pantalla, en los filtros y en el Excel se muest
 | 2026-11-24 | Yadilton Torres | Colores del tema «La Red»; reglas a `helpers/`; pruebas separadas en pantalla, repositorio, reglas y guard (46) |
 | 2026-12-09 | Yadilton Torres | Cuentas en los dos formatos; Editar tiendas de una cuenta bancaria |
 | 2026-12-10 | Yadilton Torres | Tarjeta de cuenta con logo, Editar datos y Editar tiendas con contador; 2 a la vista y «Ver más»; en celular las 3 pestañas se reparten el ancho y la página no se desliza de lado |
+| 2026-12-14 | Yadilton Torres | Activar o inactivar cada tienda y ponerle su categoría de costos, que queda por aprobar |
 
 ---
 

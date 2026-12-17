@@ -13,6 +13,7 @@ Todas las llamadas llevan `Authorization: Bearer <token>` y `x-api-key`. Ver [Au
 | `GET /v1/pedidos/{id}` | Consultar un pedido | `guias:leer` |
 | `GET /v1/pedidos` | Listar pedidos | `guias:leer` |
 | `POST /v1/pedidos/{id}/anulacion` | Anular un pedido | `guias:anular` |
+| `GET /v1/pedidos/{id}/novedad`, `POST /v1/pedidos/{id}/novedad/gestiones` | Ver y solucionar la novedad (ver [Novedades](novedades.md)) | `guias:leer` / `novedades:gestionar` |
 | `GET /v1/guias/{numero}/etiqueta` | Obtener la etiqueta | `guias:leer` |
 | `GET /v1/tiendas`, `GET /v1/transportadoras` | Ver tus tiendas y transportadoras | `guias:leer` |
 | `GET /v1/cupo`, `GET /v1/cupo/movimientos` | Ver tu saldo | `cupo:leer` |

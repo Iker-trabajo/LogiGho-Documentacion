@@ -69,6 +69,7 @@ Interrapidísimo rechaza en Mensajería lo que pesa más de 5 kg. **(observado: 
 - **Por encima de 5 kg:** el peso tarifario es `max(peso redondeado, ceil(alto · ancho · largo / 6000))`. Se intenta primero el servicio `17` (Rapicarga) y después el `6` (Carga Terrestre).
 - **Cuándo pasa al siguiente servicio:** solo si Inter responde que no hay servicio para el trayecto: «No hay servicios asociados», «Object reference not set to an instance of an object» o «No existe precio para el trayecto». No aplica a respuestas 2xx, 401, 403 ni 429.
 - **Nunca después de un timeout.** Si Inter no responde a tiempo o hay un error de red tras enviar, la guía queda `Incierta` (puede existir) y no se prueba otro servicio.
+- **HTTP 500 de arranque de Inter** (cuerpo con `FabricaServicios` o «inicializador de tipo»): su servicio no arrancó, así que no hubo admisión. Se clasifica como `NoEnviada` y se reintenta hasta 5 veces (spec 052, 2026-12-16; observado en una traza de prod del 2026-12-15). Cualquier otro 5xx sigue `Incierta`.
 - **Si todos fallan:** la guía queda `Rechazada` con el mensaje de que Inter no tiene servicio de carga para ese destino con ese peso, y el detalle que devolvió Inter.
 
 ## Riesgos abiertos por transportadora

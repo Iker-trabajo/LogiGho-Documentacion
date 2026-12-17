@@ -1,7 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-11-24
-ultima_actualizacion: 2026-12-06
+ultima_actualizacion: 2026-12-14
 estado: desarrollo
 nivel: 2
 ---
@@ -23,7 +23,7 @@ nivel: 2
 Logi es el robot que acompaña al usuario en todas las pantallas internas. Reemplaza el botón de WhatsApp y hace cinco cosas:
 
 1. **Explica:** el menú lateral, los botones importantes y para qué sirve cada pantalla.
-2. **Responde:** «Pregúntale a Logi» (**Ctrl + K**) tiene 39 guías paso a paso.
+2. **Responde:** «Pregúntale a Logi» (**Ctrl + K**) tiene 59 guías paso a paso.
 3. **Avisa:** errores, formularios incompletos, campos mal escritos, falta de internet, versión nueva, sesión por vencer y notificaciones nuevas. **Hoy está callado:** solo habla cuando falla la creación de una guía (ver [Solo habla si falla la guía](#solo-habla-si-falla-la-guia)).
 4. **Reporta a soporte:** guarda los últimos 10 errores y los manda al equipo técnico con diagnóstico.
 5. **Cambia de entorno:** muestra la opción «Cambiar entorno» (experiencias) cuando el servidor la habilita.
@@ -72,7 +72,7 @@ logi-assistant/
 │   └── logi-experiencias.service.ts (+ .spec)      → Cambiar entorno: GET y PUT /preferencias/mia
 ├── conocimiento/                               → Solo textos y datos
 │   ├── logi-conocimiento.ts (+ .spec)          → ~140 pantallas: para qué sirven, consejos y errores típicos
-│   ├── logi-guias.ts (+ .spec)                 → 39 guías de «Pregúntale a Logi»
+│   ├── logi-guias.ts (+ .spec)                 → 59 guías de «Pregúntale a Logi»
 │   ├── logi-tips.ts                            → Consejo al entrar a una pantalla
 │   ├── logi-ayuda-menu.ts (+ .spec)            → Frase de cada opción del menú lateral
 │   └── logi-botones.ts                         → Frase de los botones importantes
@@ -227,6 +227,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/component
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-14 | Yadilton Torres | Guías y consejos de las categorías de costos (crear, asignar o aprobar, y ponerla desde Comercial) y de activar o inactivar una tienda |
 | 2026-12-10 | Yadilton Torres | Dron más pequeño en celular (60 × 70 px); guía de Logi para las cuentas bancarias en varias tiendas |
 | 2026-12-06 | Yadilton Torres | Logi queda en pantalla pero callado (`SOLO_HABLA_SI_FALLA_GUIA`): solo habla cuando falla la creación de una guía (`LogiService.falloGuia`). Pruebas del modo callado. |
 | 2026-11-24 | Yadilton Torres | Carpeta `logi-pet` → `logi-assistant`, `LogiMascotComponent` → `LogiAssistantComponent` y `LogiEntornosService` → `LogiExperienciasService` |

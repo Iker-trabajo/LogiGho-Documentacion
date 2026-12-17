@@ -9,6 +9,15 @@
 - Más allá de Admitida: 409 sin cambios.
 - La respuesta `200` suma `resultado` (`anulado` | `devolucion`). Detalle en [Transportadoras](../backend/api-publica/transportadoras.md) y [Pedidos](../api/publica/pedidos.md).
 - Pendiente aparte: la sincronización de D2E no debe pasar «Devolución Finalizada» a `Devolucion Completada` (solo el escaneo de `ApiLambdaDevolucionesMasivo`).
+## [2026-12-16] — Gestionar y solucionar novedades (spec 055)
+
+**Estado:** en desarrollo, sin desplegar. Ramas `feature/2026-12-16-gestion-novedades` (API, front, Terraform).
+
+- `GET /v1/pedidos/{id}/novedad` y `POST /v1/pedidos/{id}/novedad/gestiones` (scope nuevo `novedades:gestionar`): comentario, reintento, redirección y devolución. Envía primero; las demás transportadoras solo aceptan comentario interno hasta que abran su servicio.
+- La plataforma usa el mismo caso de uso por `/portal/v1/novedades/{guia}` desde la vista Novedades.
+- Sin gestiones «en duda»: si la transportadora no responde, la gestión queda rechazada y se puede reenviar.
+
+Documentación: [Novedades (integradores)](../api/publica/novedades.md) · [Gestión de novedades (backend)](../backend/api-publica/novedades.md).
 
 ## [2026-12-02] — Cupo por tienda, wallet, aplicaciones editables y developers.logigho.com
 

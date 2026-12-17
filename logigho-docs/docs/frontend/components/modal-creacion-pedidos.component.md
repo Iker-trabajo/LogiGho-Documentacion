@@ -75,6 +75,10 @@ Solo cambia la presentación. Lo que se envía a `creacionGuia` y las reglas de 
 - Luego, el resultado en **dos columnas**:
     - Izquierda, en el color de la transportadora: check dibujado con un confeti leve, número de guía con «Copiar», «Pedido creado y guía lista.» y el botón de la relación de despacho.
     - Derecha: el detalle del pedido (para quién, qué va, quién lo lleva y si es con o sin recaudo, valor declarado y flete), «Descargar PDF de la guía», «Crear otro pedido» y «Finalizar».
+- Antes de generar se revisa al destinatario en su tienda (`resumenDestinatario` + `avisoDestinatario`, máximo 8 s; si la consulta falla no frena la guía):
+    - **bloqueado:** aviso *«Este cliente está bloqueado»* con quién, cuándo y el motivo. Quien puede desbloquear en esa tienda ve **«Desbloquear y crear la guía»** (motivo opcional) o **«Cambiar destinatario»**; quien no, solo **«Entendido»** y la guía no se crea;
+    - **en rojo:** aviso *«Cliente con muchas devoluciones»* con el % y **«Crear la guía igual»** o cancelar.
+    - Ver [Avisos al crear guías](../core/aviso-clientes.md) y [Mis clientes](../views/tienda/mis-clientes/mis-clientes.md).
 - «Crear otro pedido» (`crearOtroPedido()`) recarga el listado y deja el modal listo para otro pedido con la misma tienda.
 - Logi celebra con `logi.celebrar('¡Guía lista!')`. Si la guía no se puede crear, `logi.falloGuia(guiaError)` hace que Logi diga el mismo error que se ve en la ventana. Ver [Logi](logi/logi.md#solo-habla-si-falla-la-guia).
 - El confeti, el check y las entradas respetan "reducir movimiento".
@@ -154,6 +158,8 @@ Si el usuario tiene `"Todas"`, no se hace ningún fetch a `ProductHubAutorizacio
 | Servicios de cotización | — | Interrapidísimo / Servientrega / Envía | Paso 3 |
 | `ClienteAnteriorRepository` | `buscar` → `consultarGenerico` | `metodoGenerico?coleccion=PedidosInter` (por `Telefono` y/o `Identificacion(Opcional)` y las tiendas del usuario, máx. 20 pedidos, espera máx. 8 s) | Paso 1: autollenado del cliente. **Solo lee** |
 | `ConsumoGenericoService` | `insertarGenerico` | `getMultiObject` (bucket de guías de la transportadora) | «Descargar PDF de la guía» |
+| `ClientesTiendaRepository` | `resumenDestinatario` → `consultarConPipeline` | `PedidosInter` y `Bloqueocliente` (espera máx. 8 s) | Al generar: cliente bloqueado o en rojo. **Solo lee** |
+| `AvisoClientesService` | `ofrecerDesbloqueo` → `insertarGenerico` | `metodoGenerico?coleccion=Bloqueocliente` | Al desbloquear desde el aviso |
 | `LogiService` | `celebrar` / `falloGuia` | — | Al terminar `generarGuia()` |
 
 ---
@@ -184,6 +190,7 @@ Validación de IDs pegados a mano (modo valor-declarado)
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-17 | Yadilton Torres | Aviso de cliente bloqueado con «Desbloquear y crear la guía» o «Cambiar destinatario», y de cliente en rojo con «Crear la guía igual» ([Avisos al crear guías](../core/aviso-clientes.md)). |
 | 2026-12-06 | Yadilton Torres | Rediseño del 1 a 1: pasos Cliente → Qué envías → Transportadora → Confirmar, paso Cliente con autollenado ([`PasoClienteComponent`](paso-cliente.md)), bloque «Transportadora y cobro», avisos fijos que se quitan al editar, ventana «Creando tu guía» y resultado en dos columnas con la relación de despacho en la columna de la guía. Campos alineados, ejemplos con «Ej:», aviso de cobro distinto al cotizado, aviso amable cuando el PDF no está listo, Logi avisa si falla la guía y versión Aurora en una sola página. |
 | 2026-11-30 | Yadilton Torres | Botón "Generar relación de despacho" en el pie del modal al terminar la guía (PDF + Histórico), con animaciones, aviso «Nuevo» y estado "Relación generada". |
 | 2026-11-06 | Yadilton Torres | La lista de ciudades muestra "VILLA DEL ROSARIO" cuando la base trae "LA PARADA" (`nombreCiudad()`); solo cambia el nombre visible, el código DANE sigue igual. |

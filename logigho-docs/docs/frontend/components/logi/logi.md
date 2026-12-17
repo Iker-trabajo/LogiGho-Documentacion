@@ -1,6 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-11-24
+ultima_actualizacion: 2026-12-17
 ultima_actualizacion: 2026-12-14
 estado: desarrollo
 nivel: 2
@@ -227,6 +228,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/component
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-17 | Yadilton Torres | Logi conoce [Mis clientes](../../views/tienda/mis-clientes/mis-clientes.md): frase del menú, consejo, recorrido «Muéstrame cómo» de 6 pasos y guías *mis-clientes*, *bloquear-cliente* y *guia-cliente-bloqueado* (con su traducción en / pt); consejo de los clientes bloqueados en el flujo masivo |
 | 2026-12-14 | Yadilton Torres | Guías y consejos de las categorías de costos (crear, asignar o aprobar, y ponerla desde Comercial) y de activar o inactivar una tienda |
 | 2026-12-10 | Yadilton Torres | Dron más pequeño en celular (60 × 70 px); guía de Logi para las cuentas bancarias en varias tiendas |
 | 2026-12-06 | Yadilton Torres | Logi queda en pantalla pero callado (`SOLO_HABLA_SI_FALLA_GUIA`): solo habla cuando falla la creación de una guía (`LogiService.falloGuia`). Pruebas del modo callado. |

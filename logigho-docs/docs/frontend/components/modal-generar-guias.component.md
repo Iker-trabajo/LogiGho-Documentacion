@@ -107,6 +107,9 @@ generateGuides()
        -> evalúa todosCargados solo sobre pedidos de selectedCarga
        -> si todosCargados → alerta info y return
        -> si !selectedSize  → alerta error y return
+       -> AvisoClientesService.revisarCarga(pedidos de la carga que no están en «Cargado», con su fila)
+            (bloqueados: Desbloquear y seguir / Seguir sin los bloqueados / Cancelar;
+             en rojo: Seguir igual / Cancelar) → si cancela, return
        -> insertarGenerico({ IdCarga, TipoEtiqueta, CargarAlarmas }, "cargaPreenvios")
        -> isGenerating = true (se libera en next/error)
        -> Swal info + close()
@@ -127,6 +130,7 @@ exportToCSV()
 
 | Fecha      | Autor              | Cambio                                                                           |
 | ---------- | ------------------ | -------------------------------------------------------------------------------- |
+| 2026-12-17 | Yadilton Torres    | `executeGuideGeneration()` revisa antes los clientes bloqueados y en rojo con [Avisos al crear guías](../core/aviso-clientes.md); se puede desbloquear ahí mismo o seguir sin los bloqueados. |
 | 2026-11-30 | Yadilton Torres    | Botón «Relación de despacho (N)» junto a Generar Guías y Ejecutar Validaciones (PDF + Histórico), también en Aurora. |
 | 2026-06-12 | Adaberto González  | Correcciones y mejoras en el proceso de generación de guías, optimizando la validación de pedidos cargados, el funcionamiento de los filtros, el manejo de operaciones asíncronas y la limpieza de código no utilizado para mejorar la estabilidad y mantenibilidad del módulo.           |
 

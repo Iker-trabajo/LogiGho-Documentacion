@@ -24,6 +24,18 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-17] — Mis clientes, bloqueo de clientes por tienda y aviso al crear guías (front en `feature/mis-clientes`; subida a Azure; pendiente de PR y de PreProd)
+
+### Nuevas funcionalidades
+- **Mis clientes** (Mi Tienda): los clientes de cada tienda salen de los pedidos (`PedidosInter`), reconocidos por su teléfono, con pedidos, entregados, devueltos, en camino y un **semáforo de confianza** sobre los pedidos terminados. Filtros por color, «Mostrar solo», fecha del último pedido, ecosistema y tienda; detalle con «Cómo le ha ido», historial de pedidos y registro de bloqueos.
+- **Bloqueo por tienda** en la colección `Bloqueocliente` (un registro por cada bloqueo o desbloqueo, con `Id` propio y motivo opcional).
+- **Aviso al crear guías** (1 a 1, flujo masivo, carga antigua y Generar guías de Pedidos y Hoko): cliente bloqueado, con desbloquear en el momento o seguir sin los bloqueados, y cliente en rojo.
+
+### Cambios
+- Versión de celular sin deslizar de lado (hoja de filtros y tarjetas), Logi con guías y recorrido de la pantalla, y traducciones es / en / pt.
+
+### Documentación
+- Nuevos: [Mis clientes](../frontend/views/tienda/mis-clientes/mis-clientes.md), [Campos de Bloqueocliente](../frontend/views/tienda/mis-clientes/bloqueocliente-campos.md), [Clientes de la tienda](../frontend/core/clientes-tienda.md) y [Avisos al crear guías](../frontend/core/aviso-clientes.md). Actualizados: [Modal de creación de pedidos](../frontend/components/modal-creacion-pedidos.component.md), [Generar guías](../frontend/components/modal-generar-guias.component.md), [Genera guías](../frontend/views/tienda/pedidos-masivo/genera-guias/genera-guias.md) y [Logi](../frontend/components/logi/logi.md). Detalle en [Mis clientes (dic 2026)](clientes-2026-12.md).
 ## [2026-12-15] — La ciudad de despacho se pide al crear la tienda y mapa de «La Red» en modo claro (front en `feature/ciudad-tienda`; subida a Azure; pendiente de PR y de PreProd)
 
 ### Nuevas funcionalidades

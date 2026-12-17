@@ -1,6 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-11-24
+ultima_actualizacion: 2026-12-17
 ultima_actualizacion: 2026-12-14
 estado: desarrollo
 nivel: 2
@@ -20,6 +21,8 @@ Solo textos y datos: lo que Logi sabe de LogiGho. Todo es local, sin IA ni servi
 
 | Archivo | Qué tiene | Funciones |
 |---|---|---|
+| `logi-conocimiento.ts` | ~160 pantallas (`CONOCIMIENTO`), con para qué sirven (`que`), consejos y errores típicos de esa pantalla | `pantallaDe(ruta)`: busca la pantalla; las rutas con id usan su parte fija. `consejoDe(ruta)`: un consejo distinto cada vez |
+| `logi-guias.ts` | 58 guías de «Pregúntale a Logi» (`GUIAS`): pregunta, palabras con que la gente lo pregunta, resumen, pasos, `ruta` y tema | `responder(texto, maximo)`: las guías que mejor responden. `guiasDePantalla(ruta)`. `guiaPorId(id)` |
 | `logi-conocimiento.ts` | ~140 pantallas (`CONOCIMIENTO`), con para qué sirven (`que`), consejos y errores típicos de esa pantalla | `pantallaDe(ruta)`: busca la pantalla; las rutas con id usan su parte fija. `consejoDe(ruta)`: un consejo distinto cada vez |
 | `logi-guias.ts` | 59 guías de «Pregúntale a Logi» (`GUIAS`): pregunta, palabras con que la gente lo pregunta, resumen, pasos, `ruta` y tema | `responder(texto, maximo)`: las guías que mejor responden. `guiasDePantalla(ruta)`. `guiaPorId(id)` |
 | `logi-tips.ts` | Consejo al entrar a una pantalla | `tipPantalla(url, nombre)`: consejo de la pantalla, tip por ruta o frase del menú |

@@ -3,7 +3,7 @@
 ## Autor: Santiago
 
 Fecha creacion: 2026-12-16
-Estado: desarrollo (desplegada a mano en PreProd; sin desplegar en producción)
+Estado: PreProd (creada a mano); producción lista en Terraform y pipelines, pendiente de aplicar y del primer despliegue
 
 # Lambda: ApiLambdaLogiAsistente
 
@@ -103,7 +103,11 @@ No hay variables de CORS ni de id del API Gateway: acordado con el líder técni
 |---|---|---|
 | Timeout | 30 s | 30 s |
 | Memoria | 256 MB | 256 MB |
-| VPC | No | **Sí** (la del clúster de DocumentDB), con salida a internet |
+| VPC | No | **Sí**: `subnet-0badcdb4420e95a4f` (sale a internet por NAT) y `sg-03c28184ccd5a836f` |
+| Concurrencia reservada | Sin tope | **10** (tope de gasto en Gemini/ElevenLabs y de conexiones a DocumentDB) |
+| Certificado DocumentDB | No aplica (Atlas) | `CA_CERT_PATH=/var/task/global-bundle.pem` (lo empaqueta el CD) |
+| Saldo de bienvenida | 30000 tokens a cualquier usuario | `0` hasta que Iker decida; con saldo > 0, Terraform exige `GRUPO_NOVA` |
+| Dueño de la infraestructura | Consola (Santiago) | Terraform `environments/prod/core`, módulo `core-logi-asistente` |
 
 ---
 
@@ -116,28 +120,38 @@ No hay variables de CORS ni de id del API Gateway: acordado con el líder técni
 
 ---
 
-## Despliegue manual
+## Despliegue
 
-No tiene pipeline propio confirmado. En PowerShell, desde la carpeta de la Lambda:
+Solo por pipeline (dominio core, repositorio `Lambdas_NET_LogiGho`, carpeta `pipelines/core-logi-asistente`):
 
-1. Crear una carpeta **nueva y vacía** para el paquete.
-2. Instalar las dependencias para Linux:
+| Pipeline | Cuándo corre | Qué hace |
+|---|---|---|
+| `Lambdas-Core-LogiAsistente-CI` | Validación de PR a `release/*` y `main` | Pruebas con MongoDB en contenedor y armado del zip. Sin AWS |
+| `Lambdas-Core-LogiAsistente-CD-PreProd` | Merge a `release/*` | Empaqueta, respalda, publica el código y corre las pruebas de humo |
+| `Lambdas-Core-LogiAsistente-CD-Prod` | Merge a `main`, con aprobación de Iker | Igual, en producción |
 
-```powershell
-python -m pip install -r requirements.txt -t <carpeta> --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --python-version 3.12 --only-binary=:all:
-```
+- El pipeline publica **solo código**. Función, rutas `/logi/*`, alarmas, concurrencia y variables de entorno son de Terraform.
+- El zip lleva las dependencias compiladas para Linux, `utils/llave.txt` (llave de la plataforma, tomada de `Recursos.resx`
+  al empaquetar; nunca se commitea) y `global-bundle.pem` para el TLS de DocumentDB.
+- Pruebas de humo, sin efectos: invocación directa de `GET /logi/saldo` con una cuenta que no existe (403 = llega a la base,
+  503 = no llega), `GET /logi/saldo` sin token por el gateway (401 del autorizador) y el preflight `OPTIONS` (permite `Token`).
+- Secretos (`MONGO_URI`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`): se cifran con `pipelines/core-logi-asistente/cifrar_valor.py`
+  y se pasan a Terraform por `TF_VAR_*`.
 
-3. Copiar `lambda_function.py`, `clients`, `services` y `utils` a la carpeta.
-4. Agregar la llave de cifrado de la plataforma (ver el `README.md` del proyecto, en el repositorio privado). **Nunca se commitea.**
-5. Comprimir desde dentro de la carpeta:
+### Alarmas (correo de alarmas de producción)
 
-```powershell
-tar.exe -a -c -f ..\ApiLambdaLogiAsistente.zip (Get-ChildItem -Name)
-```
+| Alarma | Se dispara con |
+|---|---|
+| `LogiAsistente-prod-sin-servicio` | Cualquier `503` (no llega a la base o falta configuración) |
+| `LogiAsistente-prod-proveedor-caido` | 5 o más `502` en 10 minutos (Gemini o ElevenLabs) |
+| `LogiAsistente-prod-errores-lambda` | Invocaciones fallidas o timeout |
+| `LogiAsistente-prod-throttles` | Se llegó a la concurrencia reservada |
+| `LogiAsistente-prod-duracion-p95` | p95 por encima de 15 s durante 10 minutos |
 
-6. En AWS Lambda, subir el ZIP y probar con el evento `{ "op": "salud" }` (responde `200`).
+### Apagar Logi en una emergencia
 
-No usar `Compress-Archive`: en PowerShell 5.1 guarda las rutas con `\` y la Lambda no encuentra los módulos.
+`aws lambda put-function-concurrency --function-name ApiLambdaLogiAsistente --reserved-concurrent-executions 0` detiene todo
+gasto sin borrar nada. Se vuelve al valor de Terraform aplicando de nuevo `environments/prod/core`.
 
 ---
 
@@ -174,6 +188,7 @@ La línea de CloudWatch trae `error` y, si no llegó a la base, `causa`.
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-12-16 | Santiago | Creación y despliegue manual en PreProd. CORS abierto y sin validar id de API ni stage |
+| 2026-12-17 | Iker | Producción en Terraform (módulo `core-logi-asistente`) y pipelines CI/CD del dominio core |
 
 ---
 

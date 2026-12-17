@@ -50,10 +50,14 @@ Qué hacer desde tu lado:
 
 - **No lo reenvíes con una clave nueva.** Si la guía sí existía, crearías un duplicado y se cobraría dos veces.
 - Repetir la misma clave y cuerpo es seguro: devuelve `200` con el pedido `INCIERTA`, sin crear otra guía.
-- Consulta `GET /v1/pedidos/{id}` cada cierto tiempo. LogiGho resuelve el pedido y pasa a `CREADA` o `FALLIDA`.
-- Si el estado no cambia en un tiempo prudente, escribe a soporte con el `solicitudId` y el `traceId`.
-- Mientras tanto no se libera el cupo reservado de ese pedido.
-<!-- discrepancia: no hay una duración definida para "tiempo prudente" ni un SLA de resolución de inciertas en el código; el runbook (specs/038_plataforma_publica/runbook-inciertas.md) es interno y no se leyó para este documento. Confirmar con Iker el tiempo que se publicará. La última afirmación (cupo no liberado mientras es incierta) es inferencia del diseño: Fallida libera, Incierta la resuelve el reconciliador. -->
+- Mientras está `INCIERTA`, `motivo` dice qué pasó (por ejemplo, «Interrapidísimo no respondió a tiempo (15 s)» o «respondió con una falla (HTTP 500)»).
+- Consulta `GET /v1/pedidos/{id}` cada cierto tiempo. LogiGho intenta confirmarlo y lo pasa a `CREADA` o `FALLIDA`.
+- **Si en 24 horas no se confirma**, el pedido pasa a `FALLIDA` con un `motivo` que empieza por «Cerrada por LogiGho:» y cuenta la causa. Antes de reenviarlo con una clave nueva, revisa si esa venta ya tiene guía (por ejemplo, si la reenviaste mientras estaba `INCIERTA`). Este paso no envía webhook: se ve al consultar el pedido.
+- Mientras está `INCIERTA` no se libera el cupo reservado; al pasar a `FALLIDA` se libera.
+- Si el pedido trae `idVentaDatos` (opcional, propio de las tiendas LogiGho) y esa misma venta ya tiene otro pedido `CREADA` posterior, LogiGho cierra el `INCIERTA` antes, con un `motivo` que indica la guía buena.
+
+!!! info "Falla de arranque de Interrapidísimo"
+    Si Interrapidísimo responde con su falla interna de arranque (HTTP 500 «inicializador de tipo … FabricaServicios»), el pedido **no** queda `INCIERTA`: LogiGho lo reintenta solo hasta 5 veces. Si sigue fallando, pasa a `FALLIDA` con `TransportadoraNoDisponible`.
 
 ## Anular es idempotente
 

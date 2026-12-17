@@ -16,6 +16,10 @@ Base `LogighoDB` (producción: DocumentDB; PreProd: Atlas). La API **no** crea �
 | `PortalCuentas` | Cuenta del portal, nace en el primer acceso |
 | `ApiSolicitudesPortal` | Solicitudes del cliente (más cupo, más aplicaciones...) |
 | `ApiAuditoriaPortal` | Auditoría del portal: solo ids, códigos y montos |
+| `ApiSuscripcionesWebhook` | Webhooks de la cuenta (historia 050). Ver [Webhooks](webhooks.md) |
+| `ApiEstadosPublicados` | Último estado avisado de cada pedido, para detectar cambios. Ver [Webhooks](webhooks.md) |
+| `ApiEventosWebhook` | Eventos de webhooks por enviar; TTL de 30 días. Ver [Webhooks](webhooks.md) |
+| `ApiEntregasWebhook` | Intentos de envío de cada aviso; TTL de 30 días. Ver [Webhooks](webhooks.md) |
 
 ## Colecciones de otros sistemas que la API usa
 

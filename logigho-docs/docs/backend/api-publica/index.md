@@ -84,6 +84,7 @@ flowchart LR
 | [Pruebas](pruebas.md) | Categorías y cómo correrlas, local con Docker |
 | [CI/CD y despliegue](ci-cd-y-despliegue.md) | Pipelines, PreProd, producción |
 | [Operación y runbooks](operacion-y-runbooks.md) | Monitoreo, alarmas, inciertas |
+| [Avisos automáticos (webhooks)](webhooks.md) | Detector, despachador, formatos, reintentos y despliegue (historia 050) |
 | [Logi Connect (front)](../../frontend/logi-connect/index.md) | Pantallas, rutas y roles del portal |
 | [Changelog dic 2026](../../changelog/api-publica-2026-12.md) | Qué se liberó |
 

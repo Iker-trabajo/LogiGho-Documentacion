@@ -130,13 +130,15 @@ Solo por pipeline (dominio core, repositorio `Lambdas_NET_LogiGho`, carpeta `pip
 | `Lambdas-Core-LogiAsistente-CD-PreProd` | Merge a `release/*` | Empaqueta, respalda, publica el código y corre las pruebas de humo |
 | `Lambdas-Core-LogiAsistente-CD-Prod` | Merge a `main`, con aprobación de Iker | Igual, en producción |
 
-- El pipeline publica **solo código**. Función, rutas `/logi/*`, alarmas, concurrencia y variables de entorno son de Terraform.
+- El pipeline publica el código y agrega, **si faltan**, los secretos cifrados desde el variable group de core en Library
+  (nunca pisa un valor existente). Función, rutas `/logi/*`, alarmas, concurrencia, memoria, timeout y variables no sensibles
+  son de Terraform, que solo pone las variables al crear la función (`ignore_changes`).
 - El zip lleva las dependencias compiladas para Linux, `utils/llave.txt` (llave de la plataforma, tomada de `Recursos.resx`
   al empaquetar; nunca se commitea) y `global-bundle.pem` para el TLS de DocumentDB.
 - Pruebas de humo, sin efectos: invocación directa de `GET /logi/saldo` con una cuenta que no existe (403 = llega a la base,
   503 = no llega), `GET /logi/saldo` sin token por el gateway (401 del autorizador) y el preflight `OPTIONS` (permite `Token`).
-- Secretos (`MONGO_URI`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`): se cifran con `pipelines/core-logi-asistente/cifrar_valor.py`
-  y se pasan a Terraform por `TF_VAR_*`.
+- Secretos (`MONGO_URI`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`): cifrados con AES (`pipelines/core-logi-asistente/cifrar_valor.py`)
+  y guardados como secretos (candado) en el variable group de core. Para cambiar uno: quitarlo de la Lambda y volver a correr el CD.
 
 ### Alarmas (correo de alarmas de producción)
 
@@ -190,6 +192,7 @@ La línea de CloudWatch trae `error` y, si no llegó a la base, `causa`.
 | 2026-12-16 | Santiago | Creación y despliegue manual en PreProd. CORS abierto y sin validar id de API ni stage |
 | 2026-12-17 | Iker | Producción en Terraform (módulo `core-logi-asistente`) y pipelines CI/CD del dominio core |
 | 2026-12-17 | Iker | Memoria 512 MB y timeout 180 s en PreProd y producción |
+| 2026-12-17 | Iker | Secretos por Library (variable group de core), no por Terraform |
 
 ---
 

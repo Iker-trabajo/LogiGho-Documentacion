@@ -75,8 +75,12 @@ flowchart LR
     P -->|"con adaptador (backend)"| B["Servicio real"]
 ```
 
-**Idioma:** Logi habla en el idioma elegido en la plataforma. El Inicio de la experiencia **no tiene selector de idioma**
-(la barra está oculta); hoy se cambia desde otra experiencia.
+**Idioma:** Logi contesta **siempre** en el idioma elegido (español, inglés o portugués), aunque la persona escriba en otro. El
+Inicio tiene un selector de idioma junto a «✦ Premium» (se oculta durante una llamada). Las respuestas de la IA salen en el
+idioma que pide la Lambda; las respuestas fijas (ayuda, pendientes, módulos, saludo) se traducen en el front con el diccionario
+de Logi de la plataforma más `nova.en.ts` y `nova.pt.ts`, y los textos de pendientes van por idioma en `textos-pendientes.ts`.
+Una prueba de cobertura (`frases-nova.spec.ts`) avisa si queda una frase sin traducir. Los **comandos** («cuelga», «ponme a Lia»,
+«las de despacho») solo los entienden las reglas en español; la respuesta sí sale en el idioma elegido.
 
 **Wallet:** la tarjeta solo aparece si la cuenta tiene el módulo y **no** tiene el rol `Backoffice`, igual que la pantalla
 Wallet de siempre.
@@ -125,9 +129,10 @@ Reglas que cumplen los tres:
 
 ## Voz y créditos
 
-- **Una sola voz: Lia** (ElevenLabs), que cobra caracteres; no hay selector de voz. Se llama Lia en español, Madison en
+- **Una sola voz: Lia** (ElevenLabs), que se paga con tokens (ver más abajo); no hay selector de voz. Se llama Lia en español, Madison en
   inglés y Luana en portugués. Si falla, habla la voz básica del navegador y la pantalla lo avisa.
-- **Saldo en PreProd:** lo lleva la Lambda (tokens para conversar y caracteres para la voz). El front solo lo muestra.
+- **Saldo en PreProd:** lo lleva la Lambda y es **uno solo: tokens**. Conversar con IA gasta tokens y cada respuesta que dice Lia también (cada letra cuesta `TOKENS_POR_CARACTER_VOZ`, 10 por defecto): la voz es lo que más gasta. El front solo muestra el saldo y lo vuelve a pedir después de cada audio.
+- **Con 0 tokens Logi no contesta nada** (ni IA, ni reglas, ni voz): dice, en el idioma elegido, que se quedó sin tokens. Mientras no exista la recarga, el saldo se sube a mano en `LogiCuentas`.
 - **Recargas y pagos:** no existen en el servidor. En desarrollo son **simuladas**.
 
 Las llaves de Gemini y ElevenLabs viven en la Lambda (cifradas) o, en desarrollo, en variables de entorno del servicio
@@ -177,6 +182,7 @@ Fuera de alcance, a propósito: liquidaciones, wallet real y producción.
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-17 | Santiago | Selector de idioma en el Inicio; Logi siempre contesta en el idioma elegido (también las respuestas fijas); la voz de Lia se paga con tokens y con 0 tokens Logi no contesta |
 | 2026-12-16 | Santiago | Logi conectado a `ApiLambdaLogiAsistente` en PreProd (conversación, voz y saldo); voz en tres idiomas |
 | 2026-12-14 | Santiago | Renombrada a «Desarrollador»; Logi contesta con datos de la cuenta (solo lectura) y explica los módulos; una sola voz (Lia); tono neutro |
 | 2026-12-13 | Santiago | Creación: experiencia implementada en `feature/2026-12-10-modo-desarrollador` y sincronizada con `preprod` (conviven `aurora`, `ambar` y `nova`) |

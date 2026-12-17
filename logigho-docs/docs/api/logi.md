@@ -25,6 +25,8 @@ Devuelve lo que le queda a la persona. Si es su primera vez y hay saldo de bienv
 { "tokens": 29667, "maximo": 1000000, "caracteres": 1844 }
 ```
 
+`caracteres` se conserva por compatibilidad, pero **ya no se descuenta**: la voz se paga con `tokens` (ver [Cómo cobra](../backend/lambdas-python/logi/ApiLambdaLogiAsistente.md#como-cobra)).
+
 ---
 
 ## POST /logi/conversar
@@ -73,7 +75,7 @@ Tres formas, siempre con `turno` e `idioma` opcional:
 |---|---|
 | `400` | Cuerpo que no es JSON válido, campo fuera de rango o cuerpo demasiado grande |
 | `401` | Sin sesión de Cognito |
-| `402` | Sin saldo de tokens o de caracteres |
+| `402` | Sin saldo de tokens (para conversar o para la voz) |
 | `403` | La cuenta no existe y no le corresponde saldo de bienvenida |
 | `404` | Ruta o método que no es de Logi |
 | `409` | Turno ya usado, todavía en curso o que falló |

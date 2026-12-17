@@ -62,7 +62,7 @@ El porqué está en [ADR-LOGI-001](../../../arquitectura/adr/logi/ADR-LOGI-001-s
 2. Si la IA responde, cobra lo usado y devuelve el resto. Si falla, devuelve todo.
 3. Un turno repetido con el mismo texto devuelve la respuesta guardada: no se cobra dos veces.
 4. Si la Lambda muere a mitad, lo apartado se libera en la siguiente llamada pasados 5 minutos.
-5. La voz descuenta **caracteres**, una sola vez por turno, y los devuelve si ElevenLabs falla.
+5. La voz descuenta **tokens**, una sola vez por turno: cada letra que dice Lia cuesta `TOKENS_POR_CARACTER_VOZ` tokens (10 por defecto). Si no alcanza el saldo, a esa última respuesta le alcanza lo que quede y el saldo termina en 0; con 0 no hay IA ni voz. Si ElevenLabs falla, se devuelven. El campo `caracteres` de la cuenta ya no se usa.
 
 El **saldo de bienvenida** se crea en la primera llamada de una cuenta, solo si `BIENVENIDA_TOKENS` es mayor que 0.
 
@@ -70,7 +70,7 @@ El **saldo de bienvenida** se crea en la primera llamada de una cuenta, solo si 
 
 ## Idioma
 
-El front envía `idioma` (`es`, `en` o `pt`), el que la persona tiene elegido en la plataforma. En inglés y portugués Logi
+El front envía `idioma` (`es`, `en` o `pt`), el que la persona tiene elegido en la plataforma. En los tres idiomas Logi
 responde **siempre** en ese idioma aunque le escriban en otro, para que el texto coincida con la voz (Lia, Madison o Luana).
 
 ---
@@ -87,7 +87,9 @@ Lambdas .NET. Las demás, en texto normal.
 | `GEMINI_API_KEY` | Sí | Clave de Gemini |
 | `ELEVENLABS_API_KEY` | Sí | Clave de ElevenLabs |
 | `ELEVENLABS_VOICE_ID`, `_EN`, `_PT` | No | Voz en español, inglés y portugués |
-| `BIENVENIDA_TOKENS`, `BIENVENIDA_CARACTERES` | No | Saldo inicial |
+| `BIENVENIDA_TOKENS` | No | Saldo inicial de tokens |
+| `TOKENS_POR_CARACTER_VOZ` | No (10) | Tokens que cuesta cada letra que dice Lia (entero de 1 a 1000). ElevenLabs cobra por letra, así que la voz es lo más caro |
+| `BIENVENIDA_CARACTERES` | No | Sin uso desde que la voz se paga con tokens |
 | `GRUPO_NOVA` | No | Si se define, solo ese grupo de Cognito recibe saldo inicial. Hoy no está definida |
 | `CA_CERT_PATH` | Con DocumentDB | Certificado dentro del paquete |
 

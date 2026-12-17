@@ -3,9 +3,9 @@
 Historia 050. Spec en `specs/050_webhooks/spec.md` del repo raíz. Esta página es para el equipo. El contrato para integradores está en [Webhooks (integradores)](../../api/publica/webhooks.md).
 
 !!! info "Estado real (2026-12-14)"
-    - **PreProd:** backend desplegado (CD de `107b101`, Terraform aplicado, índices creados). Falta la prueba real con un Slack y un Telegram de verdad. El front (Logi Connect) va en el PR 941 a `preprod`.
-    - **Producción:** pendiente. Faltan Terraform, variable group, índices, CD de prod y `create-deployment` del REST (ver [Despliegue y operación](#despliegue-y-operacion)).
-    - **Detector:** APAGADO en PreProd y en producción (`webhooks_detector_habilitado = false`). Encenderlo lo decide Iker.
+    - **PreProd:** desplegado (CD de `107b101`, Terraform aplicado, índices creados). Front en `preprod` (PR 941).
+    - **Producción:** desplegado el 2026-12-15: Terraform (PR 932), índices, CD de prod (PR 931 + PR 950), `create-deployment` de `rl7zt6zak5` y front por `hotfix/2026-12-14-webhooks` (PR 948). Prueba real a Slack OK.
+    - **Detector:** APAGADO en PreProd. En producción se enciende con `webhooks_detector_habilitado = true` (PR 953 de Terraform, lo aplica Iker).
 
 ## Qué es y por qué
 

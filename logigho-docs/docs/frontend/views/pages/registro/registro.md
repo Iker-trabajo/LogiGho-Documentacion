@@ -15,7 +15,7 @@ Tipo: vista
 ---
 
 !!! info "Rediseño «La Red» (2026-11-23, verificado en local, pendiente de PreProd)"
-    El registro tiene ahora **versión clara** (`data-lg-modo="dia"`, estilos en `styles/_registro-claro.scss`) con un [interruptor de tema](../../../modo-claro-la-red.md) abajo a la izquierda. La escena 3D (`la-red/**`) no tiene ni una línea cambiada. Esta identidad se llevó a toda la plataforma: ver [Rediseño «La Red»](../../../tema-la-red.md).
+    El registro tiene **versión clara** (`data-lg-modo="dia"`, estilos en `styles/_registro-claro.scss`) con un [interruptor de tema](../../../modo-claro-la-red.md) abajo a la izquierda. El mapa 3D se pinta con su propia paleta de día, «Papel cartográfico» (ver [Mapa "La Red"](la-red-mapa.md#modo-claro-papel-cartografico)). Esta identidad se llevó a toda la plataforma: ver [Rediseño «La Red»](../../../tema-la-red.md).
 
 ## ¿Qué hace?
 
@@ -83,7 +83,6 @@ Seis preguntas, una por paso (`StepController`), más la revisión final:
 | Paso | Pregunta | Campo enviado | Efecto en el mapa |
 |---|---|---|---|
 | `name` | ¿Cómo te llamas? | `userName` | Aparece el punto de la persona con su nombre |
-| `city` | ¿Desde qué ciudad despachas? | `city` | El punto viaja a la ciudad y se encienden las rutas; buscador con sugerencias de los 1.103 municipios |
 | `email` | Correo | `email` | Arco de verificación; sugiere el dominio si hay un error de escritura (`gmal.com` → `gmail.com`) |
 | `source` | ¿Cómo nos conociste? | `source` | Señal desde el punto |
 | `phone` | Teléfono | `phoneNumber` | Onda desde el punto |
@@ -92,9 +91,9 @@ Seis preguntas, una por paso (`StepController`), más la revisión final:
 
 `isColombian: true` se envía siempre. `NombreComercio`, `ventasPorMes` y `businessType` existen en el contrato pero el formulario no los pregunta.
 
-**Caja animada (`PackageView`):** se arma con cada respuesta (etiqueta, código de barras, sticker, teléfono, sello). Al enviar vuela en arco hasta el punto de la persona (40 fotogramas calculados, sin sombras mientras vuela), los camiones salen por las rutas y en su lugar cae el sello **"Paquete enviado · Revisa tu correo"**. Con "reducir movimiento" el sello aparece sin animación.
+**La ciudad no se pregunta aquí.** La ciudad desde donde se despacha es un dato de la **tienda**, no de la persona: se pide al crear la tienda ([Accesos en LOGI](../../../components/accesos-logi.md#ciudad), Mi perfil → Crear tienda o Administración → Tiendas) y se guarda como código DANE en `Tienda.CodigoDane`. Por eso el registro no envía `city` y el contacto llega a Comercial sin ciudad hasta que la persona completa Accesos.
 
-**Cuadro "Tu ruta" (`TuRutaView`):** distancias en línea recta desde la ciudad elegida a las principales ciudades. Solo en pantallas de 1200 px o más.
+**Caja animada (`PackageView`):** se arma con cada respuesta (etiqueta, código de barras, sticker, teléfono, sello). Al enviar vuela en arco hasta el punto de la persona (40 fotogramas calculados, sin sombras mientras vuela), los camiones salen por las rutas y en su lugar cae el sello **"Paquete enviado · Revisa tu correo"**. Con "reducir movimiento" el sello aparece sin animación.
 
 **Países vecinos:** al pasar el mouse por un vecino se ilumina y muestra "Nuestra red seguirá creciendo · Síguenos en redes", y el enlace "Síguenos en nuestras redes" del pie parpadea más rápido. Al hacer clic, un cometa viaja (0,4 s) y cae el sello "Próximamente".
 
@@ -124,7 +123,7 @@ abre el enlace ?solicitud=<id>
 ## Celular
 
 - **Disposición:** el mapa ocupa el 38 % superior y la tarjeta va debajo.
-- **Barra "Atrás / Continuar":** va pegada al final de la tarjeta (`position: sticky`). Cuando la pregunta es corta queda justo debajo, y cuando es larga se queda abajo al desplazar. Las sugerencias de ciudad y de correo van siempre encima de ella.
+- **Barra "Atrás / Continuar":** va pegada al final de la tarjeta (`position: sticky`). Cuando la pregunta es corta queda justo debajo, y cuando es larga se queda abajo al desplazar. Las sugerencias de correo van siempre encima de ella.
 - **Campo enfocado:** sube solo por encima de la barra y del teclado (`scroll-margin-bottom`).
 - **Toques:** en pantallas táctiles se quitan los efectos de pasar el mouse, que se quedaban pegados al tocar, y el destello azul del navegador.
 - **Autocompletado:** los campos conservan el fondo oscuro.
@@ -140,7 +139,8 @@ abre el enlace ?solicitud=<id>
 | `la-red/form/ConfirmacionView.spec.ts` | Casillas (escribir, pegar, autocompletar, borrar), validaciones, éxito y errores |
 | `la-red/form/avisos.spec.ts` | Avisos flotantes (ver [Piezas comunes](../../../components/la-red-piezas-comunes.md)) |
 | `la-red/form/rutas.spec.ts` | Direcciones con y sin `/app` |
-| `la-red/form/StepController.spec.ts`, `tuRuta.spec.ts`, `contrasena.rules.spec.ts` | Pasos, distancias y política de contraseña |
+| `la-red/form/StepController.spec.ts`, `contrasena.rules.spec.ts` | Pasos (incluye que el registro no pide ciudad) y política de contraseña |
+| `models/registro.models.spec.ts` | `armarContacto`: campos de persona natural y empresa, y que el contacto no lleva `city` |
 | `repository/registro.repository.spec.ts` | Llamadas al API |
 | `la-red/scene/Contexto.spec.ts`, `QualityGovernor.spec.ts` | Capas del mapa y regulador de calidad |
 
@@ -152,6 +152,7 @@ abre el enlace ?solicitud=<id>
 | --- | --- | --- |
 | 2026-11-03 | Yadilton Torres | Primera versión sobre el mapa "La Red" y zoom a la ciudad elegida. |
 | 2026-11-06 | Yadilton Torres | Pantalla del código con seis casillas reales, avisos de lo que va pasando, sello "Paquete enviado", vuelo de la caja más fluido, vecinos con "Síguenos en redes", ajustes para celular y pruebas unitarias. |
+| 2026-12-15 | Yadilton Torres | La ciudad de despacho sale del registro (pregunta, cuadro "Tu ruta", fila del resumen y "Desde…" de la caja) y se pide al crear la tienda. Mapa con paleta propia en modo claro. |
 
 ---
 

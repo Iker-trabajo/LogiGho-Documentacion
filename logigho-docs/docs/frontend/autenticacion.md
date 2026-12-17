@@ -85,20 +85,20 @@ El backend nuevo vive en la cuenta de **PreProd** de AWS. Para probar el flujo c
 
 ### Persona natural o empresa (spec 039)
 
-`/app/registro` pregunta primero **«¿Cómo te registras?»** con dos tarjetas: **Persona natural** y **Empresa**. Persona natural sigue con las 6 preguntas de siempre; empresa agrega las suyas. Sin elegir, «Continuar» muestra «Elige cómo te registras» y no avanza.
+`/app/registro` pregunta primero **«¿Cómo te registras?»** con dos tarjetas: **Persona natural** y **Empresa**. Persona natural sigue con las preguntas de siempre; empresa agrega las suyas. Sin elegir, «Continuar» muestra «Elige cómo te registras» y no avanza.
 
 | Orden | Persona natural | Empresa |
 |---|---|---|
 | 1 | ¿Cómo te registras? | ¿Cómo te registras? |
 | 2 | ¿Cómo te llamas? | Razón social (2 a 100 caracteres) |
-| 3 | Ciudad | NIT con dígito de verificación |
-| 4 | Email | Representante legal (2 a 60 caracteres) |
-| 5 | Cómo te enteraste | Nombre comercial (**opcional**, se puede saltar) |
-| 6 | Teléfono | Ciudad |
-| 7 | Cuándo empezarías | Email, cómo te enteraste, teléfono y cuándo empezarías |
+| 3 | Email | NIT con dígito de verificación |
+| 4 | Cómo te enteraste | Representante legal (2 a 60 caracteres) |
+| 5 | Teléfono | Nombre comercial (**opcional**, se puede saltar) |
+| 6 | Cuándo empezarías | Email, cómo te enteraste, teléfono y cuándo empezarías |
 | Final | Revisión y consentimiento | Revisión y consentimiento («…de la empresa y de su representante») |
 
-- El progreso y «Pregunta n de N» se recalculan al elegir (7 preguntas en persona natural, 10 en empresa). Al volver y cambiar de tipo se conservan correo, teléfono, ciudad y demás datos comunes.
+- El progreso y «Pregunta n de N» se recalculan al elegir (6 preguntas en persona natural, 9 en empresa). Al volver y cambiar de tipo se conservan correo, teléfono y demás datos comunes.
+- **Sin ciudad.** Ninguno de los dos caminos pregunta la ciudad de despacho: es dato de la tienda y se pide al crearla (Accesos en LOGI, Mi perfil o Administración), donde se guarda el código DANE en `Tienda.CodigoDane`.
 - **NIT:** el campo solo acepta dígitos, puntos, espacios y guion. Se valida en el front con el mismo algoritmo de la DIAN que el servidor (`validators.ts`): mensajes distintos para «escribe el NIT», «formato» y «el dígito de verificación no coincide». Se envía normalizado (`900123456-8`).
 - La pantalla de revisión muestra el tipo y los datos de empresa; el nombre comercial vacío se ve como «—». El paquete 3D y el mapa muestran la **razón social** en empresa.
 - **Payload.** `armarContacto` (`models/registro.models.ts`) arma el contacto y lo manda igual a `/registerContact` y a `/autenticacion/registro/solicitudes`: `tipoPersona` (`Natural` | `Juridica`), y en empresa `razonSocial`, `nit`, `representanteLegal` y `NombreComercio` (nombre comercial o razón social). `userName` es el representante en empresa. `/registerContact` descarta hoy los campos de empresa (M-421) y conserva `NombreComercio`.

@@ -22,7 +22,7 @@ Tipo: modelo de datos
 | `userId` | `string` | `cognitoId` de la cuenta, si existe |
 | `userName` | `string` | Nombre completo |
 | `phoneNumber` | `number` | Teléfono / WhatsApp (puede llegar como `{ $numberLong }`) |
-| `city` | `string` | Ciudad desde donde despacha |
+| `city` | `string` | Ciudad desde donde despacha. La llena [Accesos en LOGI](../../../components/accesos-logi.md#ciudad); el registro público no la envía, así que un contacto que aún no completa Accesos no la tiene |
 | `NombreComercio` | `string` | Nombre de la tienda |
 | `businessType` | `string` | `propio`, `Dropshipper`, `Proveedor` u `Otro` |
 | `source` | `string` | Cómo se enteró de LOGI |

@@ -39,7 +39,7 @@ ocultarAviso();
 | `error` | "!" rojo que se sacude, con barra de tiempo | 4 s |
 
 - **Dónde sale:** siempre arriba a la derecha, bajo la barra del logo. En celular, arriba y a lo ancho, respetando la muesca.
-- **No tapa nada:** mientras el aviso se ve, lo que flota debajo (la caja, "Tu ruta", la etiqueta y el sello de un país vecino, el camión) se desvanece con la clase `lared-tapado-por-aviso` y vuelve al irse. Se revisa cada 200 ms, porque la etiqueta de un vecino puede aparecer con el aviso ya visible.
+- **No tapa nada:** mientras el aviso se ve, lo que flota debajo (la caja, la etiqueta y el sello de un país vecino, el camión) se desvanece con la clase `lared-tapado-por-aviso` y vuelve al irse. Se revisa cada 200 ms, porque la etiqueta de un vecino puede aparecer con el aviso ya visible.
 - **Textos en un solo lugar:** todos están en `AVISOS` (registro, recuperación e ingreso). Regla: **ningún texto confirma si un correo tiene cuenta**.
 
 ---

@@ -1,5 +1,15 @@
 # API pública de pedidos y Logi Connect — diciembre 2026
 
+## [2026-12-16] — Gestionar y solucionar novedades (spec 055)
+
+**Estado:** en desarrollo, sin desplegar. Ramas `feature/2026-12-16-gestion-novedades` (API, front, Terraform).
+
+- `GET /v1/pedidos/{id}/novedad` y `POST /v1/pedidos/{id}/novedad/gestiones` (scope nuevo `novedades:gestionar`): comentario, reintento, redirección y devolución. Envía primero; las demás transportadoras solo aceptan comentario interno hasta que abran su servicio.
+- La plataforma usa el mismo caso de uso por `/portal/v1/novedades/{guia}` desde la vista Novedades.
+- Sin gestiones «en duda»: si la transportadora no responde, la gestión queda rechazada y se puede reenviar.
+
+Documentación: [Novedades (integradores)](../api/publica/novedades.md) · [Gestión de novedades (backend)](../backend/api-publica/novedades.md).
+
 ## [2026-12-02] — Cupo por tienda, wallet, aplicaciones editables y developers.logigho.com
 
 **Estado:** en producción desde 2026-12-02 (observado por Claude en la sesión de salida: `/v1/salud` responde 200, Lambdas y reconciliador desplegados, índices creados con el migrador, `LIMITE_CREACION_EN_LINEA` = 10). Backend PR 833; front PR 835/836, 837 (hotfix landing), 840/841 (idioma + developers) y 846/847. Merge y despliegues los ejecutó Iker.

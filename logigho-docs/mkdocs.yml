@@ -286,6 +286,7 @@ nav:
           - CI/CD y despliegue: backend/api-publica/ci-cd-y-despliegue.md
           - Operacion y runbooks: backend/api-publica/operacion-y-runbooks.md
           - Avisos automaticos (webhooks): backend/api-publica/webhooks.md
+          - Gestion de novedades: backend/api-publica/novedades.md
 
   - Frontend:
       - Overview: frontend/overview.md
@@ -555,6 +556,7 @@ nav:
           - Autenticacion: api/publica/autenticacion.md
           - Pedidos: api/publica/pedidos.md
           - Webhooks (avisos automaticos): api/publica/webhooks.md
+          - Novedades (gestionar y solucionar): api/publica/novedades.md
           - Estados: api/publica/estados.md
           - Idempotencia y reintentos: api/publica/idempotencia-y-reintentos.md
           - Errores: api/publica/errores.md

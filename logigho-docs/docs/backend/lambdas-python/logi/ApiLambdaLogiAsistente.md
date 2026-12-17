@@ -101,8 +101,8 @@ No hay variables de CORS ni de id del API Gateway: acordado con el líder técni
 
 | Parámetro | PreProd | Producción |
 |---|---|---|
-| Timeout | 30 s | 30 s |
-| Memoria | 256 MB | 256 MB |
+| Timeout | 180 s | 180 s (el REST corta a los 29 s; el front a los 12-17 s) |
+| Memoria | 512 MB | 512 MB |
 | VPC | No | **Sí**: `subnet-0badcdb4420e95a4f` (sale a internet por NAT) y `sg-03c28184ccd5a836f` |
 | Concurrencia reservada | Sin tope | **10** (tope de gasto en Gemini/ElevenLabs y de conexiones a DocumentDB) |
 | Certificado DocumentDB | No aplica (Atlas) | `CA_CERT_PATH=/var/task/global-bundle.pem` (lo empaqueta el CD) |
@@ -189,6 +189,7 @@ La línea de CloudWatch trae `error` y, si no llegó a la base, `causa`.
 |---|---|---|
 | 2026-12-16 | Santiago | Creación y despliegue manual en PreProd. CORS abierto y sin validar id de API ni stage |
 | 2026-12-17 | Iker | Producción en Terraform (módulo `core-logi-asistente`) y pipelines CI/CD del dominio core |
+| 2026-12-17 | Iker | Memoria 512 MB y timeout 180 s en PreProd y producción |
 
 ---
 

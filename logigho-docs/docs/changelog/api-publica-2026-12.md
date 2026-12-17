@@ -1,5 +1,14 @@
 # API pública de pedidos y Logi Connect — diciembre 2026
 
+## [2026-12-14] — Anulación de D2E en D2E y paso a devolución (M-548)
+
+**Estado:** construido y probado, sin desplegar. Orden obligatorio: SQL en D2E (tabla `PreEnvio.AnulacionCliente`, proc `PreEnvio.pa_AnularPreenvioCliente`, 4 triggers de bloqueo) → endpoint `AnularPreenvio` en `DOTNET_API_Generacion_Preenvio` → `DOTNET_API_PUBLICA` → datos (`specs/038_plataforma_publica/activar-anulacion-d2e.js`). Si los datos se activan antes, toda anulación D2E responde 409.
+
+- Sin admitir: anulada en D2E y en LogiGho; D2E no la deja admitir ni mover.
+- En 1 Admitida: pasa a Devolución ratificada en las dos; D2E cobra; el cupo no se libera.
+- Más allá de Admitida: 409 sin cambios.
+- La respuesta `200` suma `resultado` (`anulado` | `devolucion`). Detalle en [Transportadoras](../backend/api-publica/transportadoras.md) y [Pedidos](../api/publica/pedidos.md).
+- Pendiente aparte: la sincronización de D2E no debe pasar «Devolución Finalizada» a `Devolucion Completada` (solo el escaneo de `ApiLambdaDevolucionesMasivo`).
 ## [2026-12-16] — Gestionar y solucionar novedades (spec 055)
 
 **Estado:** en desarrollo, sin desplegar. Ramas `feature/2026-12-16-gestion-novedades` (API, front, Terraform).

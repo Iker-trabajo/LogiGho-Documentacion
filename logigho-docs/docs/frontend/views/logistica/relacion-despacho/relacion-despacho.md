@@ -125,7 +125,8 @@ El módulo separa estado, acceso a datos y reglas de negocio en tres capas, toda
 | `construirRegistro(pedido)` | Arma el `RegistroDespacho` a insertar, incluida `fechaColombia()` |
 | `fechaColombia()` | `Date` actual menos 5 horas, en ISO — no hay conversión de zona horaria real, es un offset fijo |
 | `esDeHoy(fechaIso)` | Compara el prefijo `YYYY-MM-DD` contra `fechaColombia()` |
-| `generarIdLote(tienda)` | `DESP-<tiendaNormalizada>-<AAMMDD-HHmmss>` |
+| `generarIdLote(tienda)` | `DESP-<tiendaNormalizada>-<AAMMDDHHmmss>-<12 hex>`. El final es aleatorio (`crypto.randomUUID()`), así dos PDF de la misma tienda en el mismo segundo no comparten lote |
+| `partesIdLote(idLote)` | Parte el `IdLote` por sus guiones y por las palabras de la tienda para mostrarlo en varias líneas sin cambiar el valor |
 | `normalizarTienda(tienda)` | Quita tildes y caracteres no alfanuméricos (slug para `IdLote` y nombre de archivo del PDF) |
 
 > El 0 de Envía es **solo de presentación**: en `InventarioAdmision` y `HistorialDespachos` la guía sigue guardada como número, sin el 0. Las búsquedas usan `guiaKey()`, así que encuentran la guía con o sin el 0.
@@ -336,6 +337,7 @@ Pestaña con la lista de PDF ya generados (un lote por fila). En PC es una tabla
 
 **Columnas:** fecha y hora de generación, `IdLote`, tienda, transportadora, guías, recaudo y acciones (descargar / regenerar PDF).
 
+- **`IdLote`:** los lotes anteriores a diciembre 2026 no tienen la parte aleatoria y se leen igual; nada depende del formato. En pantalla se muestra en 1 a 3 líneas y, hasta 1340 px de ancho, el botón de descarga queda solo con el ícono.
 - **Fecha y hora:** `formatearFechaHistorico()` (`23 jul 2026`) y `formatearHora()` (`3:45 p. m.`). Se formatean en **UTC** porque `fechaColombia()` ya guarda la hora de Colombia aunque el ISO termine en `Z`; convertirla otra vez restaría 5 horas más.
 - **Transportadora:** etiqueta de color por `claseTransportadora()`, con los mismos colores del modal de creación de pedidos: Interrapidísimo azul, Envía rojo, Servientrega verde, TCC naranja, el resto gris.
 - **Por página:** menú propio "Ver 10 / 25 / 50 / 100" (`OPCIONES_PAGE_SIZE_HISTORICO`). Existe uno para la lista de lotes y otro para el detalle del lote. En PC se abre hacia arriba (la barra está al pie de la tabla) y en celular como hoja inferior. Reemplaza al `<select>` nativo, cuya lista se salía de la pantalla en celular.

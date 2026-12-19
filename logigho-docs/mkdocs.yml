@@ -293,6 +293,7 @@ nav:
           - Operacion y runbooks: backend/api-publica/operacion-y-runbooks.md
           - Avisos automaticos (webhooks): backend/api-publica/webhooks.md
           - Gestion de novedades: backend/api-publica/novedades.md
+          - Clientes de la tienda: backend/api-publica/clientes.md
 
   - Frontend:
       - Overview: frontend/overview.md

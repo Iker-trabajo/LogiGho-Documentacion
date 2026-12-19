@@ -56,6 +56,19 @@ flowchart LR
 2. **Detector.** Por cada tienda suscrita lee `PedidosInter` de los últimos 45 días (`DETECTOR_VENTANA_DIAS`), compara y clasifica con `ClasificadorEstados`. Inserta el evento con `_id` determinista (un duplicado significa que ya estaba hecho), actualiza el estado publicado con guarda de `Version` y encola un mensaje por evento. Tiene un presupuesto de tiempo con cursor `{tienda, _id}` para seguir en la corrida siguiente.
 3. **Despachador.** Carga el evento y las suscripciones activas que coinciden (eventos, tiendas, transportadoras, recaudo). Re-verifica que la tienda siga siendo de la cuenta. Aplica la política de destino, firma y envía. Registra el intento. Si un evento tiene 2 o más webhooks, lo reparte en un mensaje por webhook. El lote se corta 10 s antes del timeout y lo pendiente vuelve a la cola.
 
+### `pedido.creado` de las guías creadas por la API
+
+Cambio del 2026-12-18 (spec 056, anexo). **(Iker, 2026-12-18)** Antes `pedido.creado` salía con `Guia` pero sin la URL de la etiqueta (7 de 7 guías del API en prod, observado en `ApiEventosWebhook`), porque se publicaba antes de subir el PDF. La etiqueta quedaba lista de 1,6 a 3,4 s después, y la URL llegaba solo en `pedido.etiqueta_lista`.
+
+Ahora, **solo para guías creadas directamente por la API** (camino `ProcesarSolicitudGuia`):
+
+- `pedido.creado` se publica **cuando la etiqueta ya está subida** y trae `urlEtiqueta` que abre, con `etiquetaLista: true`.
+- Si la etiqueta se atrasa más de 120 s (`ProcesarSolicitudGuia.EsperaEtiquetaParaCreado`), el evento sale igual, con la URL fija y `etiquetaLista: false`, en el siguiente reintento del worker o repaso del reconciliador (cada 5 min). Así el evento siempre sale.
+- Campo nuevo `etiquetaLista` (bool) en los datos del evento: aditivo y compatible.
+- Orden de pasos de la solicitud: `PedidoInsertado → InventarioAvisado → EtiquetaSubida → EventoCreadaPublicado → EventoEtiquetaPublicado`. Antes `EventoCreadaPublicado` iba segundo. `pedido.etiqueta_lista` nunca sale antes que `pedido.creado`.
+- `pedido.etiqueta_lista` se sigue enviando como hoy. El `_id` determinista del evento no cambia, así que un reintento no duplica.
+- Las guías del sitio u otros canales siguen saliendo por el detector, sin cambio. El detector **no** emite `pedido.creado` de guías con `Origen = "API"` en `PedidosInter` (solo anota su estado): si lo hiciera ganaría la carrera por el `_id` determinista y el aviso saldría sin URL.
+
 ### Por qué el retraso
 
 Los estados de `PedidosInter` solo cambian cuando corre `Step_Procesos_Logigho` (6 veces al día, cada 3 h). El detector corre cada hora. El retraso esperado es de hasta unas 4 horas. **(observado: ficha del dominio, §9; M-557, M-567)**

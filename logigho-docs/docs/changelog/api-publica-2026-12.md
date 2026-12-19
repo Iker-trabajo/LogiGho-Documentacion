@@ -1,5 +1,16 @@
 # API pública de pedidos y Logi Connect — diciembre 2026
 
+## [2026-12-18] — Clientes de la tienda por API y `pedido.creado` con la etiqueta (spec 056)
+
+**Estado:** construido en ramas, sin desplegar. El refresco nocturno nace apagado (`clientes_refresco_habilitado = false`).
+
+- Nuevos `GET /v1/clientes`, `/v1/clientes/resumen`, `POST /v1/clientes/consulta`, `GET /v1/clientes/{clienteId}` (`/pedidos`, `/bloqueos`) y `POST`/`DELETE /v1/clientes/{clienteId}/bloqueo`. Lectura con `guias:leer`, bloqueo con `guias:crear`; sin scopes nuevos.
+- Modelo de lectura recalculado cada noche (02:00 Bogotá): histórico congelado más ventana de 60 días. Datos de hasta 24 h; el bloqueo es inmediato.
+- Un cliente bloqueado recibe `422 DESTINATARIO_BLOQUEADO` en `/v1/guias`, `/v1/pedidos` y `/v1/lotes` (interruptor `CLIENTES_BLOQUEO_EN_GUIAS_ACTIVO`).
+- Webhook `pedido.creado` de las guías creadas por la API: sale con la etiqueta ya subida (`urlEtiqueta` y `etiquetaLista: true`); si se atrasa más de 120 s sale con la URL fija y `etiquetaLista: false`.
+
+Documentación: [Clientes de la tienda (backend)](../backend/api-publica/clientes.md) · [Avisos automáticos](../backend/api-publica/webhooks.md).
+
 ## [2026-12-14] — Anulación de D2E en D2E y paso a devolución (M-548)
 
 **Estado:** construido y probado, sin desplegar. Orden obligatorio: SQL en D2E (tabla `PreEnvio.AnulacionCliente`, proc `PreEnvio.pa_AnularPreenvioCliente`, 4 triggers de bloqueo) → endpoint `AnularPreenvio` en `DOTNET_API_Generacion_Preenvio` → `DOTNET_API_PUBLICA` → datos (`specs/038_plataforma_publica/activar-anulacion-d2e.js`). Si los datos se activan antes, toda anulación D2E responde 409.

@@ -123,7 +123,11 @@ El módulo separa estado, acceso a datos y reglas de negocio en tres capas, toda
 |---|---|
 | `validarTiendaAsignada(pedido, tiendasAsignadas)` | Rechaza si la tienda del pedido no está entre las asignadas al usuario (vacío = acceso a todas) |
 | `validarEstadoGuia(pedido)` | Rechaza si `pedido.Estado` matchea contra la lista negra `ESTADOS_AVANZADOS` (tránsito, entregado, devuelto, cancelado, etc.) |
-| `esDuplicado(guia, allRows)` | `true` si la guía ya está en el borrador, comparando por `guiaKey()` |
+| `esDuplicado(paquete, allRows)` | `true` si ese paquete ya está en el borrador |
+| `clavePaquete(registro)` / `mismoPaquete(a, b)` | Identidad de un paquete: **guía + transportadora + tienda**. El mismo número en otra tienda o transportadora es otro paquete. Un dato ausente no separa |
+| `relacionesPrevias(registros, historial)` | Relación anterior de cada paquete (la más reciente, si salió varias veces) |
+| `separarRepetidos(registros)` | Deja el registro original (el más antiguo) de cada paquete y aparta las copias |
+| `prepararLote(registros, tienda)` | Pone `IdLote` y `FechaGeneracion` **una sola vez**: los mismos van al PDF y al histórico |
 | `validarGuia(pedido, allRows, tiendasAsignadas)` | Orquesta las tres anteriores en orden: tienda → estado → duplicado |
 | `guiaKey(guia)` | Normaliza a `string`, quitando ceros a la izquierda (`Number(guia)` + regex) — necesario porque `Guia` es `number` en Mongo y no conserva padding |
 | `guiaParaMostrar(guia, transportadora)` | Guía tal como la imprime la transportadora. Si es **Envía** (sin tildes, en mayúsculas, por `includes('ENVIA')`) y no empieza por 0, le agrega el 0 inicial. No cuenta dígitos. Se usa en tablas, tarjetas, PDF y código de barras |
@@ -162,6 +166,7 @@ export interface GuiaDespachada extends RegistroDespacho {
   IdLote: string;
   FechaGeneracion: string;
   DespachoGenerado: boolean;   // heredado del módulo antiguo, se sigue guardando
+  CopiaParcial?: boolean;      // solo en pantalla: el PDF trae parte de la relación. No se guarda
 }
 
 // Fila del histórico agrupado (una por PDF/lote generado)
@@ -254,7 +259,7 @@ export interface DespachoFiltros {
 | `_transportadorasHistorico` | `string[]` | Filtro multi-select client-side de transportadoras |
 | `_lotesBusquedaGuias` | `ResumenLote[] \| null` | Lotes encontrados por el buscador de guías; `null` = no hay búsqueda activa |
 | `_pageSizeHistorico` | `number` | Lotes por página (`OPCIONES_PAGE_SIZE_HISTORICO = [10, 25, 50, 100]`) |
-| `_idsPendientesDeLimpiar` | `number[]` | Guías del borrador que no se pudieron eliminar tras un `exportarLote` parcial |
+| `_pendientesDeLimpiar` | `RegistroDespacho[]` | Registros ya archivados que no se pudieron quitar del borrador |
 
 **Computed clave:**
 
@@ -286,14 +291,14 @@ export interface DespachoFiltros {
 |---|---|---|
 | `InventarioAdmision` | GET (filtrado por tienda) | `iniciar()`, `refrescarInventario()` |
 | `InventarioAdmision` | POST | `procesarGuia()`, `confirmarLote()` |
-| `InventarioAdmision` | DELETE (`Guia=a,b,c`, chunks de 300) | `eliminarVariosDelBorrador()`, `exportarLote()`, `reintentarLimpieza()` |
+| `InventarioAdmision` | DELETE (`NombreTienda`, `Transportadora` y `Guia=a,b,c` en tandas de 300; o `_id`, uno a uno) | `eliminarVariosDelBorrador()`, `exportarLote()`, `reintentarLimpieza()` |
 | `PedidosInter` | GET proyectado (`campos=Numeropreenvio,Tienda,Transportadora,...`) | `getPedidosPrefetch()` (sin pipeline agregado — se quitó por lentitud en API Gateway) |
 | `PedidosInter` | GET por guía única | `buscarPedidoPorGuia()`, fallback del pistolero si no está en cache |
 | `PedidosInter` | GET `$in` (`Numeropreenvio=a,b,c`) | `buscarPedidosPorGuias()`, batch de 300 para carga masiva |
 | `Tienda` | GET | `getMapaTiendas()` → Ecosistema → [Tiendas] |
 | `HistorialDespachos` | POST | `archivarLote()` |
 | `HistorialDespachos` | GET con `pipeline` (`$match` por tienda, rango de fechas o `IdLote $in`; `$group` por `IdLote` con `$addToSet` de `Transportadora`) | `getResumenLotes(rango, idLotes?)` |
-| `HistorialDespachos` | GET con `pipeline` (`$match` `Guia $in` + `$project` de `Guia`, `IdLote`) | `buscarGuiasEnHistorial()` |
+| `HistorialDespachos` | GET con `pipeline` (`$match` `Guia $in` + `$project` de `Guia`, `IdLote`, `NombreTienda`, `Transportadora`, `Fecha`, `FechaGeneracion`) | `buscarGuiasEnHistorial()` |
 | `HistorialDespachos` | GET (`IdLote=...`) | `getGuiasDeLote()` |
 
 ---
@@ -320,14 +325,16 @@ Carga masiva → store.validarLote(guias) → store.confirmarLote(validos)
 Exportar PDF (pestaña "pendientes") → exportToPDF()
   ├─► fuente = seleccionadas.length ? seleccionadas : rowsFiltrados
   ├─► bloquea si hay >1 tienda mezclada y no hay filtro de tienda explícito
-  ├─► quita repetidas y las que ya están en HistorialDespachos
-  ├─► planearRelaciones() → si salen varias, pide confirmación
-  └─► por relación: generarPdfDespacho() → store.exportarLote(chunk, tienda)
+  ├─► separarRepetidos() y relacionesPrevias(): repetidas y ya relacionadas quedan fuera (no se borran)
+  ├─► planearRelaciones() → aviso si salen varias relaciones o si algo queda fuera
+  └─► por relación: prepararLote() → crearPdfDespacho() (Blob) → store.exportarLote(lote, originales)
+        ├─► consulta otra vez el histórico: si alguna ya salió, no archiva
         ├─► POST a HistorialDespachos (IdLote, FechaGeneracion, DespachoGenerado:true)
-        ├─► si el POST falla, comprueba qué quedó guardado
-        ├─► DELETE tolerante del borrador (una tanda a la vez)
-        ├─► si no quedó completo → se detiene; lo no guardado sigue en Pendientes
-        └─► si falla la limpieza → idsPendientesDeLimpiar + aviso de reintento
+        ├─► si el POST falla, comprueba qué quedó guardado con ese IdLote
+        ├─► DELETE del borrador solo de lo guardado (una tanda a la vez)
+        ├─► si quedó completo → descarga el PDF
+        ├─► si no quedó completo → no descarga y se detiene; lo no guardado sigue en Pendientes
+        └─► si falla la limpieza → pendientesDeLimpiar + aviso de reintento
 
 Pestaña "Histórico" → cambiarTab('historico') → store.cargarLotes()
   ├─► getResumenLotes(rango) [pipeline $group sobre HistorialDespachos]
@@ -372,7 +379,7 @@ Un solo campo con dos modos (`modoBusquedaGuias`). Cambiar de modo limpia la bú
 | Modo | Entrada | Resultado |
 |---|---|---|
 | **Lote** | Una o varias guías separadas por coma | La tabla muestra solo los lotes donde están esas guías. Arriba sale el aviso "Mostrando los lotes de las guías buscadas", con las **no encontradas** y el botón "Ver todos los lotes" |
-| **Guía** | Una sola guía | Abre directo el detalle de su lote mostrando **solo esa guía** (`guiaDestacada`), con opción de ver todas. Si se escriben varias, avisa "Busca una sola guía" |
+| **Guía** | Una sola guía | Abre directo el detalle de su lote mostrando **solo esa guía** (`guiaDestacada`), con opción de ver todas. Si el número está en varios lotes, los muestra en la lista. Si se escriben varias, avisa "Busca una sola guía" |
 
 - **Pegar desde Excel:** `onPegarGuias()` detecta saltos de línea o tabulaciones en lo pegado y convierte la columna en una lista separada por `, ` sin duplicados.
 - **Búsqueda en todo el historial**, no solo en los lotes cargados: `store.buscarGuiasEnHistorico()` → `repository.buscarGuiasEnHistorial()` busca `Guia $in` con las guías como número **y** como texto (por documentos antiguos) y respeta las tiendas asignadas. La guía puede volver como Int64 extendido (`{ $numberLong }`), por eso se normaliza con `guiaKey()`.
@@ -383,7 +390,7 @@ Un solo campo con dos modos (`modoBusquedaGuias`). Cambiar de modo limpia la bú
 1. Se marcan uno o varios lotes con la casilla (también "seleccionar los de esta página").
 2. Debajo de los filtros aparece una **franja azul** con: "N lotes seleccionados", pastillas de Tiendas, Guías y Recaudo (`resumenLotesSeleccionados`), el enlace **Quitar selección** y el botón **Unir lotes**.
 3. Al pulsar Unir lotes se abre un **aviso de confirmación propio** (no SweetAlert), con los mismos datos en un cuadro de tres columnas y los botones **Cancelar** / **Sí, unir lotes**. Se cierra con Esc, clic fuera o Cancelar. Su estilo sigue el aviso de salida del modal de direcciones, con acento azul.
-4. `responderUnion(true)` → `exportarLotesSeleccionados()`: trae las guías de cada lote, las junta y genera el PDF en partes de `MAX_GUIAS_POR_RELACION` (si salen varios archivos, el aviso lo dice). **No archiva de nuevo ni crea un `IdLote` nuevo.**
+4. `responderUnion(true)` → `exportarLotesSeleccionados()`: trae las guías de cada lote, las junta y genera el PDF en partes de `MAX_GUIAS_POR_RELACION` (si salen varios archivos, el aviso lo dice). **No archiva de nuevo ni crea un `IdLote` nuevo.** Un PDF que junta varios lotes no imprime `IdLote`; si trae solo parte de un lote, dice «copia parcial».
 
 ---
 
@@ -421,11 +428,11 @@ En los flujos masivos la generación es **asíncrona** en el backend: el número
 `generar(guiasCrudas)` devuelve `true` si las guías quedaron con relación (nueva o de antes):
 
 1. Quita repetidos y deja solo números de guía válidos (`/^\d+$/`, comparando con `guiaKey()`).
-2. Busca en `HistorialDespachos` (`buscarGuiasEnHistorial`) las que **ya tienen relación**: esas no se repiten y en el resumen sale su lote.
-3. Trae el resto desde `PedidosInter` (`buscarPedidosPorGuias`), de **200 en 200** (`GUIAS_POR_CONSULTA`).
+2. Busca en `HistorialDespachos` (`buscarGuiasEnHistorial`) las que **ya tienen relación** (mismo paquete): esas no se repiten y en el resumen sale su lote, fecha, tienda y transportadora.
+3. Trae las guías desde `PedidosInter` (`buscarPedidosPorGuias`), de **200 en 200** (`GUIAS_POR_CONSULTA`).
 4. Descarta las que todavía no aparecen en pedidos y las que ya avanzaron (tránsito, entregadas, canceladas), con la misma `validarEstadoGuia()` del módulo.
-5. Reparte con `planearRelaciones()` (una o más por tienda, de máximo `MAX_GUIAS_POR_RELACION`); si salen varias pide confirmación. Genera cada PDF con `generarPdfDespacho()`.
-6. Solo si el PDF salió, archiva el lote con `archivarLote()` (`IdLote`, `FechaGeneracion`, `DespachoGenerado: true`). Si la guía estaba en "Guías pendientes", sale de ahí. Si un archivado falla, no sigue con las siguientes.
+5. Reparte con `planearRelaciones()` (una o más por tienda, de máximo `MAX_GUIAS_POR_RELACION`); si salen varias pide confirmación. Prepara cada PDF como `Blob` con `crearPdfDespacho()`.
+6. Revisa otra vez el histórico y archiva con `archivarLote()`. **El PDF se descarga solo si quedó guardado completo.** Si la guía estaba en "Guías pendientes", sale de ahí. Si un archivado falla, no sigue con las siguientes y el resumen lo dice.
 7. Muestra el resumen final.
 
 | Colección | Uso |
@@ -470,12 +477,12 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | `procesarGuia(guiaCruda)` | Flujo del pistolero: `obtenerPedido()` → `validarGuia()` → inserción optimista → `insertarRegistros()` |
 | `validarLote(guias)` | Flujo de la carga masiva: resuelve cache-first, batch de 300 (`buscarPedidosPorGuias`) para lo faltante, valida cada una con `validarGuia()` |
 | `confirmarLote(registros)` | `insertarRegistros()` + `refrescarInventario()` de los válidos ya calculados por `validarLote()` |
-| `eliminarDelBorrador(registro)` / `eliminarVariosDelBorrador(registros)` | `DELETE` individual o en chunks de 300 (`Guia=a,b,c` → `$in` en el backend) |
-| `exportarLote(registros, tienda)` | Archiva en `HistorialDespachos` (`IdLote`, `FechaGeneracion`, `DespachoGenerado:true`) y limpia el borrador; acumula `idsPendientesDeLimpiar` si la limpieza falla; si el archivado quedó a medias, quita de Pendientes solo lo guardado |
-| `reintentarLimpieza()` | Reintenta el `DELETE` tolerante sobre `idsPendientesDeLimpiar()`, sin volver a archivar ni generar PDF |
+| `eliminarVariosDelBorrador(registros)` | Borra por tienda + transportadora + guía; una copia repetida o un registro sin esos datos, por su `_id`. Devuelve lo que no pudo borrar |
+| `exportarLote(lote, originales)` | Revisa el histórico, archiva el lote ya preparado y limpia el borrador; acumula `pendientesDeLimpiar` si la limpieza falla; si el archivado quedó a medias, quita de Pendientes solo lo guardado |
+| `reintentarLimpieza()` | Reintenta el `DELETE` de `pendientesDeLimpiar()`, sin volver a archivar ni generar PDF |
 | `cargarLotes()` / `setFechaHistorico(rango)` / `setPaginaHistorico()` / `setPageSizeHistorico(n)` | Estado del histórico: carga, filtro de fecha por día o rango (server-side), paginación y lotes por página (vuelve a la página 1) |
 | `setTiendasHistorico()` / `setTransportadorasHistorico()` / `toggleEcosistemaHistorico(eco)` / `getEcoEstadoHistorico(eco)` | Filtros client-side del histórico |
-| `buscarGuiasEnHistorico(guias)` | Devuelve `{ lotePorGuia, noEncontradas }` buscando en todo `HistorialDespachos` |
+| `buscarGuiasEnHistorico(guias)` | Devuelve `{ lotesPorGuia, noEncontradas }` buscando en todo `HistorialDespachos` |
 | `mostrarLotesDeBusqueda(idLotes)` / `limpiarBusquedaGuias()` | Activa o quita la lista de lotes de la búsqueda |
 | `getGuiasDeLote(idLote)` | Delegado directo a `repository.getGuiasDeLote()`, usado por `regenerarPdf()`, por el detalle de lote y por Unir lotes |
 | `obtenerPedido(guia)` (privado) | Cache-first: si `guiaKey(guia)` está en `_pedidosCache` y el prefetch ya terminó, la retorna; si no, cae a `repository.buscarPedidoPorGuia()` y la agrega al cache |
@@ -488,10 +495,10 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | `buscarPedidoPorGuia(guia)` | GET `PedidosInter` por `Numeropreenvio` único |
 | `buscarPedidosPorGuias(guias)` | GET `PedidosInter` con `Numeropreenvio=a,b,c` (`$in` en backend) |
 | `getMapaTiendas()` | GET `Tienda` → agrupa por `Ecosistema` en memoria |
-| `getInventario()` / `insertarRegistros()` / `eliminarRegistroPorGuia()` / `eliminarRegistrosTolerante()` | CRUD sobre `InventarioAdmision` |
-| `archivarLote(guias)` | POST `HistorialDespachos` + `eliminarRegistrosTolerante()`. Si el POST falla, pregunta al histórico qué quedó con ese `IdLote` y lanza `ErrorArchivado` si no está completo |
+| `getInventario()` / `insertarRegistros()` / `eliminarRegistrosTolerante()` | CRUD sobre `InventarioAdmision` |
+| `archivarLote(guias, originales)` | POST `HistorialDespachos` + `eliminarRegistrosTolerante()`. Si el POST falla, pregunta al histórico qué quedó con ese `IdLote` y lanza `ErrorArchivado` si no está completo |
 | `getResumenLotes(rango, idLotes?)` | GET `HistorialDespachos` con `pipeline`: `$match` (tiendas, rango de `FechaGeneracion` y/o `IdLote $in`) → `$group` por `IdLote` (`$first` de `NombreTienda`/`FechaGeneracion`, `$sum` de guías/recaudo, `$addToSet` de `Transportadora`), stages en base64 |
-| `buscarGuiasEnHistorial(guias)` | GET `HistorialDespachos` con `pipeline` `$match` `Guia $in` (número y texto) + `$project` `{ Guia, IdLote }`, en consultas de 150 guías (el filtro viaja en la URL) |
+| `buscarGuiasEnHistorial(guias)` | GET `HistorialDespachos` con `pipeline` `$match` `Guia $in` (número y texto) + `$project` (guía, lote, tienda, transportadora y fechas), en consultas de 150 guías (el filtro viaja en la URL) |
 | `getGuiasDeLote(idLote)` | GET `HistorialDespachos` filtrado por `IdLote` |
 
 **Generación del PDF** (en el navegador, sin llamadas al API):
@@ -540,10 +547,21 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 
 ### Integridad del archivado
 
-- Antes de generar, las guías que ya están en `HistorialDespachos` no se repiten y se quitan de Pendientes. **Regla pendiente de aprobación:** impide volver a despachar un paquete que la transportadora no recogió.
-- La deduplicación y el borrado comparan solo el número de guía, sin transportadora ni tienda.
-- Las peticiones van una a una: ni los borrados ni las búsquedas se mandan en paralelo.
-- **No lo resuelve el front:** dos usuarios que exporten las mismas guías al mismo tiempo pueden dejarlas en dos lotes (haría falta una validación en el backend).
+**Qué es un paquete.** Guía + transportadora + tienda (`clavePaquete`). Así se compara, se busca y se borra: el mismo número en otra tienda no se toca.
+
+| Caso | Qué hace |
+|---|---|
+| Escanear una guía que ya está en Pendientes | Aviso breve; se conserva el registro original |
+| Escanear o cargar una guía que ya está en el histórico | Queda en Pendientes, con aviso: guía, lote, fechas, tienda, transportadora y botón **Ver relación** |
+| Exportar con guías ya relacionadas o repetidas | No entran; no se borra nada ni se cambia el pedido. Si no queda ninguna, no se genera PDF |
+| Archivado a medias o sin confirmar | No se descarga el PDF; sale de Pendientes solo lo confirmado |
+| Otro usuario archivó una guía mientras se dibujaba | No se archiva ni se descarga |
+
+**Cómo se borra del borrador.** La Lambda genérica no entiende una lista de `_id` (`_id=a,b` no borra nada), por eso se filtra por `NombreTienda` + `Transportadora` + `Guia`. Por `_id`, de uno en uno, solo las copias repetidas y los registros sin tienda o transportadora. Si no hay cómo identificar el paquete, no se borra. **Nunca se envía un borrado sin filtro**: la Lambda borraría la colección completa.
+
+**Redespacho:** pendiente de definir. Hoy una guía ya relacionada no entra en otra relación, pero tampoco se elimina de Pendientes.
+
+**No lo resuelve el front:** dos usuarios que exporten las mismas guías en el mismo instante todavía pueden dejarlas en dos lotes (haría falta una validación en el backend).
 
 ---
 
@@ -605,16 +623,17 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 
 ### Pruebas
 
-101 pruebas (Karma + Jasmine):
+132 pruebas (Karma + Jasmine):
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
-| `helpers/despacho.rules.spec.ts` | 28 | Validaciones, `guiaKey`, `guiaParaMostrar` (0 de Envía), ids de lote y división en relaciones |
-| `helpers/despacho.store.spec.ts` | 20 | Filtros del histórico, búsqueda de guías y archivado con fallos |
-| `helpers/despacho.repository.spec.ts` | 13 | Pipelines que se envían al backend y fallos simulados al archivar y limpiar |
-| `helpers/despacho-pdf.helper.spec.ts` | 13 | Contenido del PDF, firmas, caracteres especiales y Web Worker |
-| `helpers/relacion-desde-generacion.service.spec.ts` | 4 | Varias relaciones, cancelación, fallo de archivado y doble clic |
-| `relacion-despacho.component.spec.ts` | 23 | Calendario, menús, pegado desde Excel, búsqueda y generación de relaciones |
+| `helpers/despacho.rules.spec.ts` | 33 | Validaciones, `guiaKey`, 0 de Envía, ids de lote, división en relaciones e identidad del paquete |
+| `helpers/despacho.store.spec.ts` | 28 | Histórico, archivado con fallos, paquetes repetidos y concurrencia |
+| `helpers/despacho.repository.spec.ts` | 18 | Pipelines, fallos al archivar y filtros de borrado |
+| `helpers/despacho-pdf.helper.spec.ts` | 15 | Contenido del PDF, `IdLote`, firmas, caracteres especiales y Web Worker |
+| `helpers/relacion-desde-generacion.service.spec.ts` | 7 | Varias relaciones, ya relacionadas, guardado a medias y doble clic |
+| `helpers/resumen-guias.spec.ts` | 2 | Detalle de la relación anterior y botón «Ver relación» |
+| `relacion-despacho.component.spec.ts` | 29 | Búsqueda, generación de relaciones, duplicadas, cancelación y descarga |
 
 `helpers/despacho.repository.fake.ts` es un repositorio falso **solo para las pruebas**: evita llamadas HTTP reales en los `should create`.
 
@@ -640,8 +659,8 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/views/log
 ### Observaciones
 
 - El PDF se genera con `jsPDF`, `jspdf-autotable` y `JsBarcode` (vectorial). Se divide en relaciones de máximo `MAX_GUIAS_POR_RELACION` guías (hoy 250).
-- El PDF se genera **antes** de archivar en `HistorialDespachos`: si `generarPdfDespacho()` falla, ese chunk nunca se mueve del borrador.
-- Si `exportarLote()` archiva correctamente pero el `DELETE` del borrador falla parcialmente, las guías quedan en `idsPendientesDeLimpiar()` y el usuario puede reintentar la limpieza sin volver a generar el PDF ni duplicar el archivado.
+- El PDF se prepara **antes** de archivar y se descarga **después**: si falla el dibujo no se archiva nada, y si falla el archivado no hay PDF.
+- Si `exportarLote()` archiva correctamente pero el `DELETE` del borrador falla parcialmente, las guías quedan en `pendientesDeLimpiar()` y el usuario puede reintentar la limpieza sin volver a generar el PDF ni duplicar el archivado.
 - El 0 de Envía no se guarda en la base de datos; si alguna vez se cambia cómo se guarda la guía, revisar `guiaParaMostrar()` para no poner el 0 dos veces (hoy ya lo evita: solo lo agrega si falta).
 - El filtro de tiendas asignadas del buscador de guías se aplica en el frontend (en el `$match` que arma el repositorio); el backend genérico no lo valida por su cuenta.
 - **Desde los flujos de generación**, una guía recién creada puede no estar todavía en `PedidosInter`; en ese caso sale en "No entraron" con el motivo *"Todavía no aparece en pedidos."* y no se genera PDF para ella. Basta con volver a intentarlo cuando aparezca.

@@ -1,5 +1,21 @@
 # Relación de Despacho (front) — diciembre 2026
 
+## [2026-12-19] — Integridad de guías y del archivado
+
+**Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commit `ec542ee1`), sin subir ni PR todavía. **No está en PreProd ni en producción.** Pruebas del módulo: 132 de 132. No se probó contra el API.
+
+Documentación: [Relación de Despacho](../frontend/views/logistica/relacion-despacho/relacion-despacho.md)
+
+### Cambios
+- Aviso al escanear o cargar una guía que ya salió en una relación, con su detalle y botón «Ver relación».
+- La carga masiva resume válidas, duplicadas y ya relacionadas.
+- Las guías ya relacionadas quedan fuera de la nueva relación y siguen en Pendientes.
+- El PDF imprime el `IdLote` y la fecha guardados, y se descarga solo después de archivar completo.
+
+### Correcciones
+- Dos guías con el mismo número y distinta tienda o transportadora se trataban como una: podían desaparecer las dos y salir una sola en el PDF.
+- Con un archivado a medias se descargaba igual el PDF.
+
 ## [2026-12-19] — Capacidad
 
 **Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commit `6ae71540`, incluye el PDF vectorial y la corrección del `IdLote`), sin subir ni PR todavía. **No está en PreProd ni en producción.** El límite sigue en 250 guías. Pruebas de lo afectado: 130 de 130. No se probó contra el API.
@@ -10,7 +26,7 @@ Documentación: [Relación de Despacho](../frontend/views/logistica/relacion-des
 - El límite de guías por relación se define en un solo sitio (`MAX_GUIAS_POR_RELACION`).
 - El PDF se dibuja en un Web Worker, con barra de progreso, y una sola vez.
 - Si una tienda supera el límite salen varias relaciones y se avisa antes.
-- Antes de generar se excluyen las guías que ya están en el histórico.
+- Antes de generar se excluyen las guías que ya están en el histórico (comportamiento ajustado en la entrada de arriba).
 - Los borrados van de uno en uno y la búsqueda en el histórico se hace de 150 en 150 guías.
 
 ### Correcciones

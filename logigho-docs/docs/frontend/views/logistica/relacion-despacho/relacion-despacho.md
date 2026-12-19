@@ -90,7 +90,9 @@ relacion-despacho/
 │   ├── despacho.repository.ts / .spec.ts
 │   ├── despacho.repository.fake.ts     # repositorio falso, solo para pruebas
 │   ├── despacho.rules.ts / .spec.ts
-│   ├── despacho-pdf.helper.ts
+│   ├── despacho-pdf.helper.ts / .spec.ts   # entrada: descargar el PDF o entregarlo como Blob
+│   ├── despacho-pdf.documento.ts           # dibujo del PDF (se carga bajo demanda)
+│   ├── despacho-pdf.recursos.ts            # fuente, imágenes y texto especial
 │   ├── relacion-desde-generacion.service.ts  # relación desde los flujos que generan guías
 │   └── aviso-nueva-funcion.ts                # cuántas veces se mostró el aviso «Nuevo» (localStorage)
 └── models/despacho.models.ts
@@ -415,7 +417,7 @@ En los flujos masivos la generación es **asíncrona** en el backend: el número
 3. Trae el resto desde `PedidosInter` (`buscarPedidosPorGuias`), de **200 en 200** (`GUIAS_POR_CONSULTA`).
 4. Descarta las que todavía no aparecen en pedidos y las que ya avanzaron (tránsito, entregadas, canceladas), con la misma `validarEstadoGuia()` del módulo.
 5. Agrupa por tienda y genera **un PDF por tienda**, de máximo **250 guías** (`MAX_GUIAS_POR_PDF`, igual que el módulo), con `generarPdfDespacho()`.
-6. Solo si el PDF salió, archiva el lote con `archivarLote()` (`IdLote`, `FechaGeneracion`, `DespachoGenerado: true`). Si la guía estaba en "Guías pendientes", sale de ahí. Entre dos lotes de la misma tienda espera 1,1 s para que no compartan `IdLote`.
+6. Solo si el PDF salió, archiva el lote con `archivarLote()` (`IdLote`, `FechaGeneracion`, `DespachoGenerado: true`). Si la guía estaba en "Guías pendientes", sale de ahí.
 7. Muestra el resumen final.
 
 | Colección | Uso |
@@ -484,35 +486,40 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | `buscarGuiasEnHistorial(guias)` | GET `HistorialDespachos` con `pipeline` `$match` `Guia $in` (número y texto) + `$project` `{ Guia, IdLote }` |
 | `getGuiasDeLote(idLote)` | GET `HistorialDespachos` filtrado por `IdLote` |
 
-**`despacho-pdf.helper.ts` — generación del PDF, sin llamadas HTTP:**
+**Generación del PDF** (en el navegador, sin llamadas al API):
 
-| Función | Qué hace |
-|---|---|
-| `generarPdfDespacho(registros)` | Punto de entrada. Orquesta carga de imágenes, barcodes, construcción de HTML, render a canvas y guardado del PDF |
-| `cargarLogos(registros)` (privado) | Resuelve en paralelo el logo de cada transportadora presente (`LOGOS_TRANSPORTADORA`) con `buscarLogo()` |
-| `buscarLogo(transportadora)` (privado) | Busca la entrada de `LOGOS_TRANSPORTADORA` por substring, **sin tildes** y en mayúsculas: "Envía" e "Interrapidísimo" también encuentran su logo |
-| `logoEnTarjeta(transportadora)` (privado) | `true` si el logo va dentro de una tarjeta blanca redondeada (`.logo-tarjeta`), para logos que traen fondo blanco propio |
-| `pasarABlanco(ctx, ancho, alto)` (privado) | Vuelve blanco un logo de color para que se lea sobre el azul de la cabecera: lo blanco del fondo queda transparente y lo de color queda blanco, conservando los bordes suaves |
-| `generarBarcodes(guias)` (privado) | Un `CODE128` por guía vía `JsBarcode` sobre un canvas en memoria (nunca toca el DOM visible). Recibe la guía ya pasada por `guiaParaMostrar()`, así el código de Envía incluye el 0 y la pistola lo lee igual que la guía impresa |
-| `construirHtml(...)` (privado) | Arma el documento agrupado por transportadora, con paginación cada `POR_PAGINA = 14` filas y firmas solo en la última página de cada grupo. Las cajas de logo de la cabecera miden 150px de ancho |
-| `cargarImagenBase64(src, intentos, aBlanco)` (privado) | Convierte una imagen local a base64 vía canvas, para que `html2canvas` la renderice sin problemas de CORS. Agranda hasta 3x (con suavizado alto) las imágenes de menos de 1200px de ancho para que no se vean pixeladas en el PDF. Con `aBlanco` pasa la imagen por `pasarABlanco()` |
-| `renderizarHtmlACanvas(html)` (privado) | Inyecta el HTML en un `<iframe>` oculto fuera de la ventana, espera fuentes (máx. 3 s) y captura con `html2canvas` |
-| `guardarPDF(canvas, tienda)` (privado) | Corta el canvas en páginas A4 (JPEG 95%) y descarga `RelacionDespacho_<tiendaSlug>_<fecha>_<hora>.pdf` |
+| Función | Archivo | Qué hace |
+|---|---|---|
+| `generarPdfDespacho(registros)` | `despacho-pdf.helper.ts` | Genera y descarga `RelacionDespacho_<tiendaSlug>_<fecha>_<hora>.pdf` |
+| `crearPdfDespacho(registros)` | `despacho-pdf.helper.ts` | El mismo PDF como `Blob` más su nombre, sin descargar |
+| `construirDocumentoDespacho(registros)` | `despacho-pdf.documento.ts` | Arma el documento con `jsPDF` y `jspdf-autotable`. Las dos anteriores lo importan bajo demanda |
+| `dibujarBloqueFirmas(doc, y)` (privado) | `despacho-pdf.documento.ts` | Las dos firmas y la placa. Se dibuja una vez por transportadora |
+| `cargarFuentes()`, `cargarImagen()` | `despacho-pdf.recursos.ts` | Roboto desde `assets/fonts/roboto/` e imágenes como PNG |
+| `imagenDeTexto()` | `despacho-pdf.recursos.ts` | Dibuja como imagen el texto que la fuente no cubre |
+
+**Cómo se arma:**
+
+- El texto es texto real del PDF y los códigos `CODE128` son rectángulos; no se captura la pantalla.
+- Cada transportadora empieza hoja, con sus tarjetas de resumen, «Página k de n» y su bloque de firmas.
+- Una fila no se parte entre hojas, salvo que sea más alta que una hoja completa; en ese caso el código sale una sola vez.
+- El bloque de firmas nunca queda solo: si pasa, se vuelve a dibujar llevando con él la última guía.
+- La fuente incrustada es Roboto latino (cubre el español). Lo que no cubre (emojis, otros alfabetos) se dibuja como imagen con las fuentes del navegador: se ve completo, pero ese texto no se puede buscar ni copiar.
+- Si la fuente no se puede descargar, la generación falla y no se archiva el lote.
 
 **Logos de la cabecera (`LOGOS_TRANSPORTADORA`):**
 
 | Transportadora | Archivo | Cómo se muestra |
 |---|---|---|
-| Servientrega | `logo-servientrega-blanco.svg` | Tal cual (ya es blanco) |
+| Servientrega | `servientrega-blanco.svg` | Tal cual (ya es blanco) |
 | TCC | `tcc.svg` | Tal cual, a color (amarillo y rojo se leen bien sobre el azul) |
 | Coordinadora | `coordinadora.svg` | Tal cual |
 | Envía | `envia-eslogan.png` | **En blanco** (`blanco: true`), con el eslogan "pasión por lo que hacemos" |
-| Interrapidísimo | `inter.png` | Tal cual |
+| Interrapidísimo | `interrapidisimo.png` | Tal cual |
 | D2E | `d2e.png` | Dentro de una **tarjeta blanca** (`tarjeta: true`), porque el PNG trae fondo blanco |
 
-Todos están en `assets/images/logos/actuales/`. Si una transportadora no tiene logo, la cabecera muestra su nombre en texto.
+Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene logo, la cabecera muestra su nombre en texto.
 
-> **Envía:** el PDF usa `envia-eslogan.png` (e y "envia" en rojo, eslogan en gris) y lo pasa a blanco al armarlo. No se usa `envia.png` porque su eslogan ya es blanco sobre transparente y al pasarlo a blanco desaparecía. `envia.png` sigue siendo el logo del resto de la app.
+> **Envía:** el PDF usa `envia-eslogan.png` (e y "envia" en rojo, eslogan en gris) y lo pasa a blanco al armarlo. No se usa `envia.png` porque su eslogan ya es blanco sobre transparente y al pasarlo a blanco desaparecía. El resto de la app usa su propio logo de Envía.
 
 ---
 
@@ -600,12 +607,13 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/views/log
 | 2026-07-27 | Reescritura sobre arquitectura Store/Repository/Rules, carga masiva vía Excel, cache-first de `PedidosInter`, escáner por cámara, pestaña de histórico agrupado por lote con detalle y regeneración de PDF |
 | 2026-10-26 | Histórico con fecha y hora, rango de fechas, columna y filtro de transportadora, filtro de ecosistema, "Ver 10/25/50/100", buscador Lote/Guía en todo el historial, Unir lotes con confirmación. 0 inicial de Envía en tablas, PDF y código de barras; logo de Envía nuevo y logos del PDF en alta calidad. Encabezado nuevo con pasos, tour de 11 pasos por las dos pestañas, versión completa para celular, estilos en `styles/` y 58 pruebas |
 | 2026-11-30 | Yadilton Torres: relación de despacho desde los flujos que generan guías (`RelacionDesdeGeneracionService`): botón en el modal uno a uno, Genera guías, Resultados del flujo por pasos y el modal Generar guías (vista clásica y Aurora), con aviso de nueva función y resumen final nuevo. PDF: logo de D2E en tarjeta, logo de Envía en blanco con eslogan y logos buscados sin tildes |
+| 2026-12-19 | PDF vectorial: reemplaza la captura con `html2canvas` por dibujo directo con `jsPDF` y `jspdf-autotable`; salida como `Blob` |
 
 ---
 
 ### Observaciones
 
-- El PDF se genera con `jsPDF` + `html2canvas` + `JsBarcode`, renderizando el HTML dentro de un `<iframe>` oculto fuera de la ventana visible para aislarlo de estilos globales; se trocea el canvas en páginas A4.
+- El PDF se genera con `jsPDF`, `jspdf-autotable` y `JsBarcode` (vectorial). Se divide en archivos de máximo 250 guías (`MAX_GUIAS_POR_PDF`).
 - El PDF se genera **antes** de archivar en `HistorialDespachos`: si `generarPdfDespacho()` falla, ese chunk nunca se mueve del borrador.
 - Si `exportarLote()` archiva correctamente pero el `DELETE` del borrador falla parcialmente, las guías quedan en `idsPendientesDeLimpiar()` y el usuario puede reintentar la limpieza sin volver a generar el PDF ni duplicar el archivado.
 - El 0 de Envía no se guarda en la base de datos; si alguna vez se cambia cómo se guarda la guía, revisar `guiaParaMostrar()` para no poner el 0 dos veces (hoy ya lo evita: solo lo agrega si falta).

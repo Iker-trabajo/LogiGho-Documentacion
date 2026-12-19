@@ -205,7 +205,7 @@ Nombres exactos (**observado:** `VistasCliente.cs` y `ClientesEndpoints.cs`). La
 | `503 CONSULTA_DEMORADA` | La base cortó la lectura por tiempo (lista, resumen, consulta, detalle, pedidos y bloqueos). Trae `Retry-After: 5` |
 | `422 DESTINATARIO_BLOQUEADO` | Crear guía, pedido o guía de un lote para un destinatario bloqueado en esa tienda. Detalle: «Este cliente está bloqueado en tu tienda; desbloquéalo para despacharle.» (sin datos personales) |
 
-La regla `DESTINATARIO_BLOQUEADO` corre en `CrearGuia` (núcleo común de guías, pedidos y lotes), después de preparar la guía y **antes** de registrar la solicitud y reservar cupo: no se registra solicitud ni se toca el cupo. En `/v1/lotes` falla esa guía sin tumbar el lote. Un reintento con la misma `Idempotency-Key` de una solicitud ya registrada devuelve lo guardado. Se apaga sin desplegar con `CLIENTES_BLOQUEO_EN_GUIAS_ACTIVO=false`.
+La regla `DESTINATARIO_BLOQUEADO` corre en `CrearGuia` (núcleo común de guías, pedidos y lotes), después de preparar la guía y **antes** de registrar la solicitud y reservar cupo: no se registra solicitud ni se toca el cupo. En `/v1/lotes` falla esa guía sin tumbar el lote. Un reintento con la misma `Idempotency-Key` de una solicitud ya registrada devuelve lo guardado. Se apaga sin desplegar con `CLIENTES_BLOQUEO_EN_GUIAS_ACTIVO=false`. La consulta de bloqueo se corta a 3 s; si falla o tarda, la guía sigue (fail-open). Interruptor `CLIENTES_BLOQUEO_EN_GUIAS_ACTIVO` (en `OPC_API` del CD): el CD solo AGREGA variables que la función no tiene, así que ponerla en `false` antes del primer despliegue la deja apagada; cambiarla después es un cambio de configuración aparte.
 
 !!! note "Por qué no `CLIENTE_BLOQUEADO`"
     `CLIENTE_BLOQUEADO` (403) ya significa que la **cuenta** de la aplicación está bloqueada o suspendida en LogiGho (`AutorizarLlamada`). Para el destinatario bloqueado en la tienda se usa un código propio, `DESTINATARIO_BLOQUEADO` (422), para que una integración nunca confunda los dos.
@@ -262,7 +262,7 @@ CloudWatch Logs de `ApiLambdaGuiasClientes`:
 |---|---|
 | `ApiGuias-<entorno>-refresco-clientes-detenido` | El refresco no corrió en 26 horas. **Solo existe con la regla encendida** |
 
-Errores y throttles de la función los cubre la sección 1 de las alarmas (`Clientes` está en `funciones_con_alarma`).
+Los errores de la función los cubre la sección 1 de las alarmas. Los throttles NO llevan alarma: con concurrencia reservada 1 (prod), la autoinvocación ocurre mientras la corrida todavía ocupa su único cupo y Lambda reintenta ese evento, así que un throttle cada noche es normal. La falla real la detectan la alarma de errores y `clientes_detenido` (26 h sin terminar).
 
 ### Reversión
 

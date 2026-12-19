@@ -4,7 +4,7 @@
 
 ## Autor: Adalberto González
 Fecha creación: 2026-07-27  
-Última actualización: 2026-11-30  
+Última actualización: 2026-12-19  
 Estado: desarrollo  
 Tipo: módulo (1 vista + 1 componente hijo + 2 componentes genéricos compartidos)
 
@@ -93,6 +93,9 @@ relacion-despacho/
 │   ├── despacho-pdf.helper.ts / .spec.ts   # entrada: descargar el PDF o entregarlo como Blob
 │   ├── despacho-pdf.documento.ts           # dibujo del PDF (se carga bajo demanda)
 │   ├── despacho-pdf.recursos.ts            # fuente, imágenes y texto especial
+│   ├── despacho-pdf.worker.ts              # dibuja el PDF en segundo plano
+│   ├── despacho-pdf.fake.ts                # PDF falso, solo para pruebas
+│   ├── progreso-relacion.ts                # ventana con barra de progreso
 │   ├── relacion-desde-generacion.service.ts  # relación desde los flujos que generan guías
 │   └── aviso-nueva-funcion.ts                # cuántas veces se mostró el aviso «Nuevo» (localStorage)
 └── models/despacho.models.ts
@@ -130,6 +133,8 @@ El módulo separa estado, acceso a datos y reglas de negocio en tres capas, toda
 | `generarIdLote(tienda)` | `DESP-<tiendaNormalizada>-<AAMMDDHHmmss>-<12 hex>`. El final es aleatorio (`crypto.randomUUID()`), así dos PDF de la misma tienda en el mismo segundo no comparten lote |
 | `partesIdLote(idLote)` | Parte el `IdLote` por sus guiones y por las palabras de la tienda para mostrarlo en varias líneas sin cambiar el valor |
 | `normalizarTienda(tienda)` | Quita tildes y caracteres no alfanuméricos (slug para `IdLote` y nombre de archivo del PDF) |
+| `MAX_GUIAS_POR_RELACION` | Máximo de guías por relación (un PDF y un `IdLote`). **Único sitio donde se cambia** |
+| `planearRelaciones(registros, maximo?)` | Reparte las guías en relaciones: separa por tienda y trocea por el máximo |
 
 > El 0 de Envía es **solo de presentación**: en `InventarioAdmision` y `HistorialDespachos` la guía sigue guardada como número, sin el 0. Las búsquedas usan `guiaKey()`, así que encuentran la guía con o sin el 0.
 
@@ -315,10 +320,13 @@ Carga masiva → store.validarLote(guias) → store.confirmarLote(validos)
 Exportar PDF (pestaña "pendientes") → exportToPDF()
   ├─► fuente = seleccionadas.length ? seleccionadas : rowsFiltrados
   ├─► bloquea si hay >1 tienda mezclada y no hay filtro de tienda explícito
-  ├─► agrupa por NombreTienda → chunks de MAX_GUIAS_POR_PDF
-  └─► por chunk: generarPdfDespacho() → store.exportarLote(chunk, tienda)
+  ├─► quita repetidas y las que ya están en HistorialDespachos
+  ├─► planearRelaciones() → si salen varias, pide confirmación
+  └─► por relación: generarPdfDespacho() → store.exportarLote(chunk, tienda)
         ├─► POST a HistorialDespachos (IdLote, FechaGeneracion, DespachoGenerado:true)
-        ├─► DELETE tolerante del borrador
+        ├─► si el POST falla, comprueba qué quedó guardado
+        ├─► DELETE tolerante del borrador (una tanda a la vez)
+        ├─► si no quedó completo → se detiene; lo no guardado sigue en Pendientes
         └─► si falla la limpieza → idsPendientesDeLimpiar + aviso de reintento
 
 Pestaña "Histórico" → cambiarTab('historico') → store.cargarLotes()
@@ -375,7 +383,7 @@ Un solo campo con dos modos (`modoBusquedaGuias`). Cambiar de modo limpia la bú
 1. Se marcan uno o varios lotes con la casilla (también "seleccionar los de esta página").
 2. Debajo de los filtros aparece una **franja azul** con: "N lotes seleccionados", pastillas de Tiendas, Guías y Recaudo (`resumenLotesSeleccionados`), el enlace **Quitar selección** y el botón **Unir lotes**.
 3. Al pulsar Unir lotes se abre un **aviso de confirmación propio** (no SweetAlert), con los mismos datos en un cuadro de tres columnas y los botones **Cancelar** / **Sí, unir lotes**. Se cierra con Esc, clic fuera o Cancelar. Su estilo sigue el aviso de salida del modal de direcciones, con acento azul.
-4. `responderUnion(true)` → `exportarLotesSeleccionados()`: trae las guías de cada lote, las junta y genera el PDF en partes de `MAX_GUIAS_POR_PDF`. **No archiva de nuevo ni crea un `IdLote` nuevo.**
+4. `responderUnion(true)` → `exportarLotesSeleccionados()`: trae las guías de cada lote, las junta y genera el PDF en partes de `MAX_GUIAS_POR_RELACION` (si salen varios archivos, el aviso lo dice). **No archiva de nuevo ni crea un `IdLote` nuevo.**
 
 ---
 
@@ -416,8 +424,8 @@ En los flujos masivos la generación es **asíncrona** en el backend: el número
 2. Busca en `HistorialDespachos` (`buscarGuiasEnHistorial`) las que **ya tienen relación**: esas no se repiten y en el resumen sale su lote.
 3. Trae el resto desde `PedidosInter` (`buscarPedidosPorGuias`), de **200 en 200** (`GUIAS_POR_CONSULTA`).
 4. Descarta las que todavía no aparecen en pedidos y las que ya avanzaron (tránsito, entregadas, canceladas), con la misma `validarEstadoGuia()` del módulo.
-5. Agrupa por tienda y genera **un PDF por tienda**, de máximo **250 guías** (`MAX_GUIAS_POR_PDF`, igual que el módulo), con `generarPdfDespacho()`.
-6. Solo si el PDF salió, archiva el lote con `archivarLote()` (`IdLote`, `FechaGeneracion`, `DespachoGenerado: true`). Si la guía estaba en "Guías pendientes", sale de ahí.
+5. Reparte con `planearRelaciones()` (una o más por tienda, de máximo `MAX_GUIAS_POR_RELACION`); si salen varias pide confirmación. Genera cada PDF con `generarPdfDespacho()`.
+6. Solo si el PDF salió, archiva el lote con `archivarLote()` (`IdLote`, `FechaGeneracion`, `DespachoGenerado: true`). Si la guía estaba en "Guías pendientes", sale de ahí. Si un archivado falla, no sigue con las siguientes.
 7. Muestra el resumen final.
 
 | Colección | Uso |
@@ -463,7 +471,7 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | `validarLote(guias)` | Flujo de la carga masiva: resuelve cache-first, batch de 300 (`buscarPedidosPorGuias`) para lo faltante, valida cada una con `validarGuia()` |
 | `confirmarLote(registros)` | `insertarRegistros()` + `refrescarInventario()` de los válidos ya calculados por `validarLote()` |
 | `eliminarDelBorrador(registro)` / `eliminarVariosDelBorrador(registros)` | `DELETE` individual o en chunks de 300 (`Guia=a,b,c` → `$in` en el backend) |
-| `exportarLote(registros, tienda)` | Archiva en `HistorialDespachos` (`IdLote`, `FechaGeneracion`, `DespachoGenerado:true`) y limpia el borrador; guarda `idsPendientesDeLimpiar` si la limpieza falla parcialmente |
+| `exportarLote(registros, tienda)` | Archiva en `HistorialDespachos` (`IdLote`, `FechaGeneracion`, `DespachoGenerado:true`) y limpia el borrador; acumula `idsPendientesDeLimpiar` si la limpieza falla; si el archivado quedó a medias, quita de Pendientes solo lo guardado |
 | `reintentarLimpieza()` | Reintenta el `DELETE` tolerante sobre `idsPendientesDeLimpiar()`, sin volver a archivar ni generar PDF |
 | `cargarLotes()` / `setFechaHistorico(rango)` / `setPaginaHistorico()` / `setPageSizeHistorico(n)` | Estado del histórico: carga, filtro de fecha por día o rango (server-side), paginación y lotes por página (vuelve a la página 1) |
 | `setTiendasHistorico()` / `setTransportadorasHistorico()` / `toggleEcosistemaHistorico(eco)` / `getEcoEstadoHistorico(eco)` | Filtros client-side del histórico |
@@ -481,20 +489,20 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | `buscarPedidosPorGuias(guias)` | GET `PedidosInter` con `Numeropreenvio=a,b,c` (`$in` en backend) |
 | `getMapaTiendas()` | GET `Tienda` → agrupa por `Ecosistema` en memoria |
 | `getInventario()` / `insertarRegistros()` / `eliminarRegistroPorGuia()` / `eliminarRegistrosTolerante()` | CRUD sobre `InventarioAdmision` |
-| `archivarLote(guias)` | POST `HistorialDespachos` + `eliminarRegistrosTolerante()` de esas guías en el borrador |
+| `archivarLote(guias)` | POST `HistorialDespachos` + `eliminarRegistrosTolerante()`. Si el POST falla, pregunta al histórico qué quedó con ese `IdLote` y lanza `ErrorArchivado` si no está completo |
 | `getResumenLotes(rango, idLotes?)` | GET `HistorialDespachos` con `pipeline`: `$match` (tiendas, rango de `FechaGeneracion` y/o `IdLote $in`) → `$group` por `IdLote` (`$first` de `NombreTienda`/`FechaGeneracion`, `$sum` de guías/recaudo, `$addToSet` de `Transportadora`), stages en base64 |
-| `buscarGuiasEnHistorial(guias)` | GET `HistorialDespachos` con `pipeline` `$match` `Guia $in` (número y texto) + `$project` `{ Guia, IdLote }` |
+| `buscarGuiasEnHistorial(guias)` | GET `HistorialDespachos` con `pipeline` `$match` `Guia $in` (número y texto) + `$project` `{ Guia, IdLote }`, en consultas de 150 guías (el filtro viaja en la URL) |
 | `getGuiasDeLote(idLote)` | GET `HistorialDespachos` filtrado por `IdLote` |
 
 **Generación del PDF** (en el navegador, sin llamadas al API):
 
 | Función | Archivo | Qué hace |
 |---|---|---|
-| `generarPdfDespacho(registros)` | `despacho-pdf.helper.ts` | Genera y descarga `RelacionDespacho_<tiendaSlug>_<fecha>_<hora>.pdf` |
-| `crearPdfDespacho(registros)` | `despacho-pdf.helper.ts` | El mismo PDF como `Blob` más su nombre, sin descargar |
-| `construirDocumentoDespacho(registros)` | `despacho-pdf.documento.ts` | Arma el documento con `jsPDF` y `jspdf-autotable`. Las dos anteriores lo importan bajo demanda |
+| `generarPdfDespacho(registros, alAvanzar?)` | `despacho-pdf.helper.ts` | Genera y descarga `RelacionDespacho_<tiendaSlug>_<fecha>_<hora>.pdf` |
+| `crearPdfDespacho(registros, alAvanzar?)` | `despacho-pdf.helper.ts` | El mismo PDF como `Blob` más su nombre, sin descargar. Carga los recursos y dibuja en un Web Worker |
+| `construirDocumentoDespacho(registros)` | `despacho-pdf.documento.ts` | Carga los recursos y dibuja en el hilo actual (pruebas). `dibujarRelacion()` es la parte que corre en el Worker |
 | `dibujarBloqueFirmas(doc, y)` (privado) | `despacho-pdf.documento.ts` | Las dos firmas y la placa. Se dibuja una vez por transportadora |
-| `cargarFuentes()`, `cargarImagen()` | `despacho-pdf.recursos.ts` | Roboto desde `assets/fonts/roboto/` e imágenes como PNG |
+| `cargarRecursos(registros)` | `despacho-pdf.recursos.ts` | Roboto desde `assets/fonts/roboto/`, ícono y logos como PNG |
 | `imagenDeTexto()` | `despacho-pdf.recursos.ts` | Dibuja como imagen el texto que la fuente no cubre |
 
 **Cómo se arma:**
@@ -502,7 +510,8 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 - El texto es texto real del PDF y los códigos `CODE128` son rectángulos; no se captura la pantalla.
 - Cada transportadora empieza hoja, con sus tarjetas de resumen, «Página k de n» y su bloque de firmas.
 - Una fila no se parte entre hojas, salvo que sea más alta que una hoja completa; en ese caso el código sale una sola vez.
-- El bloque de firmas nunca queda solo: si pasa, se vuelve a dibujar llevando con él la última guía.
+- El bloque de firmas nunca queda solo: si pasa, se rehacen solo las últimas hojas de esa transportadora para que la última guía pase con él.
+- El dibujo corre en un **Web Worker** (la pantalla no se congela). Los logos y la fuente se descargan antes en la página. Si el navegador no puede usar Worker u `OffscreenCanvas`, se dibuja en la página.
 - La fuente incrustada es Roboto latino (cubre el español). Lo que no cubre (emojis, otros alfabetos) se dibuja como imagen con las fuentes del navegador: se ve completo, pero ese texto no se puede buscar ni copiar.
 - Si la fuente no se puede descargar, la generación falla y no se archiva el lote.
 
@@ -523,9 +532,23 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 
 ---
 
+### Límite y capacidad
+
+- El límite está en `MAX_GUIAS_POR_RELACION` (`despacho.rules.ts`), hoy **250**. Lo usan Exportar PDF, la generación desde otros flujos y Unir lotes.
+- Con más guías, una tienda sale en varias relaciones; cada una con su PDF, su `IdLote`, sus totales y sus firmas. Al dividir, las guías se juntan por transportadora.
+- El generador se probó en local con datos ficticios hasta 3.000 guías por PDF. Subir el límite a 2.000 requiere validar en PRE.
+
+### Integridad del archivado
+
+- Antes de generar, las guías que ya están en `HistorialDespachos` no se repiten.
+- Las peticiones van una a una: ni los borrados ni las búsquedas se mandan en paralelo.
+- **No lo resuelve el front:** dos usuarios que exporten las mismas guías al mismo tiempo pueden dejarlas en dos lotes (haría falta una validación en el backend).
+
+---
+
 ### Bloqueo de export mezclado
 
-Si la fuente a exportar contiene guías de más de una tienda (`grupos.size > 1`) y el usuario no aplicó ningún filtro de tienda (`tiendasFiltro.length === 0`), `exportToPDF()` bloquea la operación con una alerta. Esto evita que un usuario con acceso a "Todas" las tiendas archive/exporte por error guías de una tienda que no es la que pretendía despachar. Si el usuario sí seleccionó tiendas en el multi-select, el export continúa generando un PDF y un `IdLote` separado por cada tienda.
+Si la fuente a exportar contiene guías de más de una tienda (más de un `NombreTienda`) y el usuario no aplicó ningún filtro de tienda (`tiendasFiltro.length === 0`), `exportToPDF()` bloquea la operación con una alerta. Esto evita que un usuario con acceso a "Todas" las tiendas archive/exporte por error guías de una tienda que no es la que pretendía despachar. Si el usuario sí seleccionó tiendas en el multi-select, el export continúa generando un PDF y un `IdLote` separado por cada tienda.
 
 ---
 
@@ -581,15 +604,16 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 
 ### Pruebas
 
-58 pruebas (Karma + Jasmine):
+101 pruebas (Karma + Jasmine):
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
-| `helpers/despacho.rules.spec.ts` | 20 | Validaciones, `guiaKey`, `guiaParaMostrar` (0 de Envía), ids de lote |
-| `helpers/despacho.store.spec.ts` | 14 | Filtros del histórico (tienda, transportadora, ecosistema a medias), por página, rango de fechas y búsqueda de guías (incluida la guía como Int64) |
-| `helpers/despacho.repository.spec.ts` | 6 | Pipelines que se envían al backend: tiendas del usuario, rango de fechas, `IdLote $in`, guía como número y texto |
-| `relacion-despacho.component.spec.ts` | 17 | Calendario de rango, un solo menú abierto, pegado desde Excel, modos Lote/Guía, color de transportadora, hora sin restar 5 horas, ids del tour |
-| `components/carga-masiva/carga-masiva.component.spec.ts` | 1 | Creación del componente |
+| `helpers/despacho.rules.spec.ts` | 28 | Validaciones, `guiaKey`, `guiaParaMostrar` (0 de Envía), ids de lote y división en relaciones |
+| `helpers/despacho.store.spec.ts` | 20 | Filtros del histórico, búsqueda de guías y archivado con fallos |
+| `helpers/despacho.repository.spec.ts` | 13 | Pipelines que se envían al backend y fallos simulados al archivar y limpiar |
+| `helpers/despacho-pdf.helper.spec.ts` | 13 | Contenido del PDF, firmas, caracteres especiales y Web Worker |
+| `helpers/relacion-desde-generacion.service.spec.ts` | 4 | Varias relaciones, cancelación, fallo de archivado y doble clic |
+| `relacion-despacho.component.spec.ts` | 23 | Calendario, menús, pegado desde Excel, búsqueda y generación de relaciones |
 
 `helpers/despacho.repository.fake.ts` es un repositorio falso **solo para las pruebas**: evita llamadas HTTP reales en los `should create`.
 
@@ -608,12 +632,13 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/views/log
 | 2026-10-26 | Histórico con fecha y hora, rango de fechas, columna y filtro de transportadora, filtro de ecosistema, "Ver 10/25/50/100", buscador Lote/Guía en todo el historial, Unir lotes con confirmación. 0 inicial de Envía en tablas, PDF y código de barras; logo de Envía nuevo y logos del PDF en alta calidad. Encabezado nuevo con pasos, tour de 11 pasos por las dos pestañas, versión completa para celular, estilos en `styles/` y 58 pruebas |
 | 2026-11-30 | Yadilton Torres: relación de despacho desde los flujos que generan guías (`RelacionDesdeGeneracionService`): botón en el modal uno a uno, Genera guías, Resultados del flujo por pasos y el modal Generar guías (vista clásica y Aurora), con aviso de nueva función y resumen final nuevo. PDF: logo de D2E en tarjeta, logo de Envía en blanco con eslogan y logos buscados sin tildes |
 | 2026-12-19 | PDF vectorial: reemplaza la captura con `html2canvas` por dibujo directo con `jsPDF` y `jspdf-autotable`; salida como `Blob` |
+| 2026-12-19 | Capacidad: límite en un solo sitio, división automática con aviso, PDF en Web Worker con barra de progreso y archivado verificado |
 
 ---
 
 ### Observaciones
 
-- El PDF se genera con `jsPDF`, `jspdf-autotable` y `JsBarcode` (vectorial). Se divide en archivos de máximo 250 guías (`MAX_GUIAS_POR_PDF`).
+- El PDF se genera con `jsPDF`, `jspdf-autotable` y `JsBarcode` (vectorial). Se divide en relaciones de máximo `MAX_GUIAS_POR_RELACION` guías (hoy 250).
 - El PDF se genera **antes** de archivar en `HistorialDespachos`: si `generarPdfDespacho()` falla, ese chunk nunca se mueve del borrador.
 - Si `exportarLote()` archiva correctamente pero el `DELETE` del borrador falla parcialmente, las guías quedan en `idsPendientesDeLimpiar()` y el usuario puede reintentar la limpieza sin volver a generar el PDF ni duplicar el archivado.
 - El 0 de Envía no se guarda en la base de datos; si alguna vez se cambia cómo se guarda la guía, revisar `guiaParaMostrar()` para no poner el 0 dos veces (hoy ya lo evita: solo lo agrega si falta).

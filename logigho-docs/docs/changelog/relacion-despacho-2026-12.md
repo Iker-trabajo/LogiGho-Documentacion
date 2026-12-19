@@ -1,5 +1,33 @@
 # Relación de Despacho (front) — diciembre 2026
 
+## [2026-12-19] — Capacidad
+
+**Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commit `6ae71540`, incluye el PDF vectorial y la corrección del `IdLote`), sin subir ni PR todavía. **No está en PreProd ni en producción.** El límite sigue en 250 guías. Pruebas de lo afectado: 130 de 130. No se probó contra el API.
+
+Documentación: [Relación de Despacho](../frontend/views/logistica/relacion-despacho/relacion-despacho.md)
+
+### Cambios
+- El límite de guías por relación se define en un solo sitio (`MAX_GUIAS_POR_RELACION`).
+- El PDF se dibuja en un Web Worker, con barra de progreso, y una sola vez.
+- Si una tienda supera el límite salen varias relaciones y se avisa antes.
+- Antes de generar se excluyen las guías que ya están en el histórico.
+- Los borrados van de uno en uno y la búsqueda en el histórico se hace de 150 en 150 guías.
+
+### Correcciones
+- Con las firmas a punto de quedar solas se redibujaba todo el documento.
+- Si el archivado fallaba, no se sabía qué había quedado guardado.
+- Las guías pendientes de limpiar de un lote se perdían al archivar el siguiente.
+
+### Medición local (datos ficticios, PC de desarrollo, Chrome)
+| Guías | Antes: tiempo / pantalla congelada | Después: tiempo / pantalla congelada |
+|---|---|---|
+| 500 | 2,0 s / 2,0 s | 1,1 s / 0,06 s |
+| 1.000 | 3,0 s / 2,9 s | 1,9 s / 0,08 s |
+| 2.000 | 2,3 s / 2,3 s | 3,1 s / 0,08 s |
+| 3.000 | 3,2 s / 3,2 s | 3,9 s / 0,07 s |
+
+Los tiempos no incluyen guardar en el histórico.
+
 ## [2026-12-19] — PDF vectorial
 
 **Estado:** en la rama `feature/2026-12-18-pdf-vectorial` del front (commit `01883f29`, incluye la corrección del `IdLote`), sin subir ni PR todavía. **No está en PreProd ni en producción.** Probado con datos ficticios; no se probó contra el API, con escáner físico ni en celulares o Safari.

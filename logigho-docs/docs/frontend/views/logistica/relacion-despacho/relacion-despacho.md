@@ -540,7 +540,8 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 
 ### Integridad del archivado
 
-- Antes de generar, las guías que ya están en `HistorialDespachos` no se repiten.
+- Antes de generar, las guías que ya están en `HistorialDespachos` no se repiten y se quitan de Pendientes. **Regla pendiente de aprobación:** impide volver a despachar un paquete que la transportadora no recogió.
+- La deduplicación y el borrado comparan solo el número de guía, sin transportadora ni tienda.
 - Las peticiones van una a una: ni los borrados ni las búsquedas se mandan en paralelo.
 - **No lo resuelve el front:** dos usuarios que exporten las mismas guías al mismo tiempo pueden dejarlas en dos lotes (haría falta una validación en el backend).
 

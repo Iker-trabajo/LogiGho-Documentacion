@@ -11,6 +11,7 @@ Documentación: [Relación de Despacho](../frontend/views/logistica/relacion-des
 - Si el Histórico no responde, no se guarda nada, se informa y se puede reintentar (en carga masiva, sin volver a subir el archivo).
 - Si hay varios pedidos con el mismo número, el usuario elige el correcto entre los de sus tiendas; nunca se toma el primero. La carga masiva los rechaza y pide escanearlos solos.
 - La fila de una guía aparece solo cuando su guardado está confirmado. Si falla o se pierde la respuesta, se relee el inventario y no se duplica ni se muestra algo no guardado.
+- En carga masiva, si el Histórico no responde, el aviso ya no parece un éxito: dice «N guías leídas · 0 guardadas. Reintenta la verificación.», conserva el archivo y ofrece **Reintentar**.
 - Los avisos muestran siempre sus botones, y las guías relacionadas de la carga masiva se ven en tarjetas (también en celular).
 
 ### Pendiente

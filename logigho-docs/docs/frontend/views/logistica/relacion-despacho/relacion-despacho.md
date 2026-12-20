@@ -562,7 +562,7 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 | Falla el guardado de una guía | La fila no aparece en pantalla. Si la respuesta se perdió pero el registro sí se guardó, se detecta al releer el inventario y no se duplica |
 | Mismo número de guía en varias tiendas o transportadoras | Nunca se toma un pedido al azar: el pistolero muestra los candidatos autorizados y el usuario elige; la carga masiva lo rechaza y pide escanearla sola |
 | Exportar con guías ya relacionadas o repetidas | No entran; no se borra nada ni se cambia el pedido. Si no queda ninguna, no se genera PDF |
-| Archivado a medias o sin confirmar | No se descarga el PDF; sale de Pendientes solo lo confirmado |
+| Archivado a medias o sin confirmar | No se descarga el PDF; sale de Pendientes solo lo confirmado. Las guardadas quedan en el Histórico con su lote (el PDF se baja de ahí) y al reintentar sale solo lo que faltaba, en un lote nuevo, sin repetir lo guardado |
 | Otro usuario archivó una guía mientras se dibujaba | No se archiva ni se descarga |
 
 **Cómo se borra del borrador.** La Lambda genérica no entiende una lista de `_id` (`_id=a,b` no borra nada), por eso se filtra por `NombreTienda` + `Transportadora` + `Guia`. Por `_id`, de uno en uno, solo las copias repetidas y los registros sin tienda o transportadora. Si no hay cómo identificar el paquete, no se borra. **Nunca se envía un borrado sin filtro**: la Lambda borraría la colección completa.
@@ -631,7 +631,7 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 
 ### Pruebas
 
-154 pruebas (Karma + Jasmine):
+158 pruebas (Karma + Jasmine):
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
@@ -641,8 +641,8 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 | `helpers/despacho-pdf.helper.spec.ts` | 15 | Contenido del PDF, `IdLote`, firmas, caracteres especiales y Web Worker |
 | `helpers/relacion-desde-generacion.service.spec.ts` | 7 | Varias relaciones, ya relacionadas, guardado a medias y doble clic |
 | `helpers/resumen-guias.spec.ts` | 3 | Detalle de la relación anterior, botón «Ver relación» y botones visibles tras el aviso «Verificando…» |
-| `components/carga-masiva/carga-masiva.component.spec.ts` | 5 | Resumen, ya relacionadas, histórico caído y reintento sin releer el archivo |
-| `relacion-despacho.component.spec.ts` | 33 | Búsqueda, generación de relaciones, duplicadas, cancelación, descarga y escaneo de una guía (ya relacionada, ambigua, error) |
+| `components/carga-masiva/carga-masiva.component.spec.ts` | 8 | Resumen, ya relacionadas, histórico caído, reintento sin releer el archivo y el aviso («N guías leídas · M guardadas») |
+| `relacion-despacho.component.spec.ts` | 34 | Búsqueda, generación de relaciones, duplicadas, cancelación, descarga y escaneo de una guía (ya relacionada, ambigua, error) |
 
 `helpers/despacho.repository.fake.ts` es un repositorio falso **solo para las pruebas**: evita llamadas HTTP reales en los `should create`.
 

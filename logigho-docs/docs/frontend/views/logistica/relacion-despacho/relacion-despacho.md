@@ -250,7 +250,7 @@ export interface DespachoFiltros {
 | Signal | Tipo | Descripción |
 |---|---|---|
 | `_allRows` | `RegistroDespacho[]` | Todo el borrador traído del backend |
-| `_pedidosCache` | `Map<string, PedidoInter>` | Cache de `PedidosInter` indexado por `guiaKey()` |
+| `_pedidosCache` | `Map<string, PedidoInter[]>` | Cache de `PedidosInter` por `guiaKey()`; guarda **todos** los pedidos que comparten ese número (puede haber más de uno en tiendas o transportadoras distintas) |
 | `_pedidosCacheListos` | `boolean` | `true` cuando terminó el prefetch inicial |
 | `_filtros` | `DespachoFiltros` | Filtros activos sobre "pendientes" |
 | `_lotes` | `ResumenLote[]` | Lotes del histórico cargados según el filtro de fecha |
@@ -293,7 +293,7 @@ export interface DespachoFiltros {
 | `InventarioAdmision` | POST | `procesarGuia()`, `confirmarLote()` |
 | `InventarioAdmision` | DELETE (`NombreTienda`, `Transportadora` y `Guia=a,b,c` en tandas de 300; o `_id`, uno a uno) | `eliminarVariosDelBorrador()`, `exportarLote()`, `reintentarLimpieza()` |
 | `PedidosInter` | GET proyectado (`campos=Numeropreenvio,Tienda,Transportadora,...`) | `getPedidosPrefetch()` (sin pipeline agregado — se quitó por lentitud en API Gateway) |
-| `PedidosInter` | GET por guía única | `buscarPedidoPorGuia()`, fallback del pistolero si no está en cache |
+| `PedidosInter` | GET por número de guía | `buscarPedidosPorNumero()`, fallback del pistolero si no está en cache |
 | `PedidosInter` | GET `$in` (`Numeropreenvio=a,b,c`) | `buscarPedidosPorGuias()`, batch de 300 para carga masiva |
 | `Tienda` | GET | `getMapaTiendas()` → Ecosistema → [Tiendas] |
 | `HistorialDespachos` | POST | `archivarLote()` |
@@ -312,15 +312,18 @@ ngOnInit() → store.iniciar()
   └─► getMapaTiendas()         → _tiendaMap (paralelo)
 
 Pistolero / escáner cámara → onGuiaEnter() → store.procesarGuia(guia)
-  ├─► obtenerPedido()   [cache-first, fallback buscarPedidoPorGuia]
+  ├─► obtenerPedidos()  [cache-first, fallback buscarPedidosPorNumero]
+  ├─► autorizados: solo las tiendas del usuario; si quedan varios paquetes distintos → «ambigua» y el usuario elige (diálogo)
   ├─► validarGuia()     [tienda → estado → duplicado]
-  ├─► inserción optimista en _allRows
-  └─► insertarRegistros() [POST]
+  ├─► separarRelacionadas()  [histórico ANTES de guardar: si ya salió en una relación → aviso + «Ver relación», no se guarda]
+  ├─► guardarVerificando() [POST; si falla o se pierde la respuesta, relee el inventario y no inserta a ciegas]
+  └─► la fila aparece en pantalla solo cuando el guardado está confirmado
 
 Carga masiva → store.validarLote(guias) → store.confirmarLote(validos)
   ├─► resuelve cache-first, batch de 300 (buscarPedidosPorGuias) para lo faltante
-  ├─► validarGuia() por cada guía
-  └─► confirmarLote() → insertarRegistros() + refrescarInventario()
+  ├─► validarGuia() por cada guía; un número con varios pedidos autorizados se rechaza («Escanéala sola para elegir cuál»)
+  ├─► separarRelacionadas(): las ya relacionadas no se guardan; si el histórico no responde no se guarda nada y aparece «Reintentar»
+  └─► confirmarLote() → guardarVerificando() + refrescarInventario(); devuelve las que no quedaron guardadas
 
 Exportar PDF (pestaña "pendientes") → exportToPDF()
   ├─► fuente = seleccionadas.length ? seleccionadas : rowsFiltrados
@@ -474,9 +477,11 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | Método | Qué hace |
 |---|---|
 | `iniciar()` | Dispara `getInventario()`, `getPedidosPrefetch()` y `getMapaTiendas()`; solo el inventario bloquea el loading, el resto corre en paralelo sin bloquear el render |
-| `procesarGuia(guiaCruda)` | Flujo del pistolero: `obtenerPedido()` → `validarGuia()` → inserción optimista → `insertarRegistros()` |
+| `procesarGuia(guiaCruda, elegido?)` | Flujo del pistolero: `obtenerPedidos()` → filtra los autorizados (`paquetesDistintos`; varios → `ambigua`, y se vuelve a llamar con el pedido `elegido`) → `validarGuia()` → consulta el histórico (`relacionada` / `historial` si no responde) → `guardarVerificando()` → recién entonces agrega la fila. Resultados: `ok`, `duplicada`, `relacionada`, `ambigua`, `historial`, `error`, rechazos de negocio |
 | `validarLote(guias)` | Flujo de la carga masiva: resuelve cache-first, batch de 300 (`buscarPedidosPorGuias`) para lo faltante, valida cada una con `validarGuia()` |
-| `confirmarLote(registros)` | `insertarRegistros()` + `refrescarInventario()` de los válidos ya calculados por `validarLote()` |
+| `confirmarLote(registros)` | `guardarVerificando()` + `refrescarInventario()` de los válidos ya calculados por `validarLote()`. Devuelve los que **no** quedaron guardados, para reintentar sin duplicar |
+| `separarRelacionadas(registros)` | Consulta el histórico y separa las nuevas de las ya relacionadas; lanza si el histórico no responde (nunca se asume «nueva») |
+| `guardarVerificando(registros)` | POST de las guías; ante un fallo relee el inventario para saber cuáles sí quedaron. Si no puede comprobarlo, las marca como inciertas y el reintento comprueba antes de insertar |
 | `eliminarVariosDelBorrador(registros)` | Borra por tienda + transportadora + guía; una copia repetida o un registro sin esos datos, por su `_id`. Devuelve lo que no pudo borrar |
 | `exportarLote(lote, originales)` | Revisa el histórico, archiva el lote ya preparado y limpia el borrador; acumula `pendientesDeLimpiar` si la limpieza falla; si el archivado quedó a medias, quita de Pendientes solo lo guardado |
 | `reintentarLimpieza()` | Reintenta el `DELETE` de `pendientesDeLimpiar()`, sin volver a archivar ni generar PDF |
@@ -485,14 +490,14 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | `buscarGuiasEnHistorico(guias)` | Devuelve `{ lotesPorGuia, noEncontradas }` buscando en todo `HistorialDespachos` |
 | `mostrarLotesDeBusqueda(idLotes)` / `limpiarBusquedaGuias()` | Activa o quita la lista de lotes de la búsqueda |
 | `getGuiasDeLote(idLote)` | Delegado directo a `repository.getGuiasDeLote()`, usado por `regenerarPdf()`, por el detalle de lote y por Unir lotes |
-| `obtenerPedido(guia)` (privado) | Cache-first: si `guiaKey(guia)` está en `_pedidosCache` y el prefetch ya terminó, la retorna; si no, cae a `repository.buscarPedidoPorGuia()` y la agrega al cache |
+| `obtenerPedidos(guia)` (privado) | Cache-first: si `guiaKey(guia)` está en `_pedidosCache` y el prefetch ya terminó, devuelve todos sus pedidos; si no, cae a `repository.buscarPedidosPorNumero()` y los agrega al cache |
 
 **`despacho.repository.ts` — capa HTTP, sin lógica de negocio:**
 
 | Método | Colección/operación |
 |---|---|
 | `getPedidosPrefetch()` | GET `PedidosInter` proyectado (`campos=...`), filtrado por tienda asignada. Sin pipeline agregado |
-| `buscarPedidoPorGuia(guia)` | GET `PedidosInter` por `Numeropreenvio` único |
+| `buscarPedidosPorNumero(guia)` | GET `PedidosInter` por `Numeropreenvio`; devuelve **todos** los pedidos con ese número (ya no se toma el primero) |
 | `buscarPedidosPorGuias(guias)` | GET `PedidosInter` con `Numeropreenvio=a,b,c` (`$in` en backend) |
 | `getMapaTiendas()` | GET `Tienda` → agrupa por `Ecosistema` en memoria |
 | `getInventario()` / `insertarRegistros()` / `eliminarRegistrosTolerante()` | CRUD sobre `InventarioAdmision` |
@@ -552,14 +557,17 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 | Caso | Qué hace |
 |---|---|
 | Escanear una guía que ya está en Pendientes | Aviso breve; se conserva el registro original |
-| Escanear o cargar una guía que ya está en el histórico | Queda en Pendientes, con aviso: guía, lote, fechas, tienda, transportadora y botón **Ver relación** |
+| Escanear o cargar una guía que ya está en el histórico | **No se guarda** en Pendientes (no se acumulan registros que no se pueden exportar). Aviso con guía, lote, fechas, tienda, transportadora y botón **Ver relación**. Una que ya estaba en Pendientes antes de la validación no se borra sola |
+| El histórico no responde al escanear o cargar | No se guarda nada, se informa y se puede reintentar (en carga masiva, botón **Reintentar** sin volver a subir el archivo) |
+| Falla el guardado de una guía | La fila no aparece en pantalla. Si la respuesta se perdió pero el registro sí se guardó, se detecta al releer el inventario y no se duplica |
+| Mismo número de guía en varias tiendas o transportadoras | Nunca se toma un pedido al azar: el pistolero muestra los candidatos autorizados y el usuario elige; la carga masiva lo rechaza y pide escanearla sola |
 | Exportar con guías ya relacionadas o repetidas | No entran; no se borra nada ni se cambia el pedido. Si no queda ninguna, no se genera PDF |
 | Archivado a medias o sin confirmar | No se descarga el PDF; sale de Pendientes solo lo confirmado |
 | Otro usuario archivó una guía mientras se dibujaba | No se archiva ni se descarga |
 
 **Cómo se borra del borrador.** La Lambda genérica no entiende una lista de `_id` (`_id=a,b` no borra nada), por eso se filtra por `NombreTienda` + `Transportadora` + `Guia`. Por `_id`, de uno en uno, solo las copias repetidas y los registros sin tienda o transportadora. Si no hay cómo identificar el paquete, no se borra. **Nunca se envía un borrado sin filtro**: la Lambda borraría la colección completa.
 
-**Redespacho:** pendiente de definir. Hoy una guía ya relacionada no entra en otra relación, pero tampoco se elimina de Pendientes.
+**Redespacho:** pendiente de definir. Hoy una guía ya relacionada no entra en otra relación y no se vuelve a insertar en Pendientes; las que ya estaban allí no se eliminan solas.
 
 **No lo resuelve el front:** dos usuarios que exporten las mismas guías en el mismo instante todavía pueden dejarlas en dos lotes (haría falta una validación en el backend).
 
@@ -623,17 +631,18 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 
 ### Pruebas
 
-132 pruebas (Karma + Jasmine):
+154 pruebas (Karma + Jasmine):
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
 | `helpers/despacho.rules.spec.ts` | 33 | Validaciones, `guiaKey`, 0 de Envía, ids de lote, división en relaciones e identidad del paquete |
-| `helpers/despacho.store.spec.ts` | 28 | Histórico, archivado con fallos, paquetes repetidos y concurrencia |
+| `helpers/despacho.store.spec.ts` | 40 | Histórico, archivado con fallos, paquetes repetidos, concurrencia, escaneo y guardado (relacionadas, histórico caído, guardado fallido o con respuesta perdida, varios pedidos con el mismo número) |
 | `helpers/despacho.repository.spec.ts` | 18 | Pipelines, fallos al archivar y filtros de borrado |
 | `helpers/despacho-pdf.helper.spec.ts` | 15 | Contenido del PDF, `IdLote`, firmas, caracteres especiales y Web Worker |
 | `helpers/relacion-desde-generacion.service.spec.ts` | 7 | Varias relaciones, ya relacionadas, guardado a medias y doble clic |
-| `helpers/resumen-guias.spec.ts` | 2 | Detalle de la relación anterior y botón «Ver relación» |
-| `relacion-despacho.component.spec.ts` | 29 | Búsqueda, generación de relaciones, duplicadas, cancelación y descarga |
+| `helpers/resumen-guias.spec.ts` | 3 | Detalle de la relación anterior, botón «Ver relación» y botones visibles tras el aviso «Verificando…» |
+| `components/carga-masiva/carga-masiva.component.spec.ts` | 5 | Resumen, ya relacionadas, histórico caído y reintento sin releer el archivo |
+| `relacion-despacho.component.spec.ts` | 33 | Búsqueda, generación de relaciones, duplicadas, cancelación, descarga y escaneo de una guía (ya relacionada, ambigua, error) |
 
 `helpers/despacho.repository.fake.ts` es un repositorio falso **solo para las pruebas**: evita llamadas HTTP reales en los `should create`.
 

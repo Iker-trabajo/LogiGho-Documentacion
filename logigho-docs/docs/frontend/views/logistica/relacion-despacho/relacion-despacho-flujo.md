@@ -16,14 +16,20 @@ flowchart TD
     F --> G[procesarGuia]
     G --> H{Pedido en cache?}
     H -->|Si| I[Usar cache]
-    H -->|No| J[buscarPedidoPorGuia]
-    I --> K[validarGuia]
-    J --> K
+    H -->|No| J[buscarPedidosPorNumero]
+    I --> I2{Varios pedidos autorizados?}
+    J --> I2
+    I2 -->|Si| I3[El usuario elige el pedido]
+    I2 -->|No| K[validarGuia]
+    I3 --> K
     K -->|Tienda no asignada| K1[Rechazar]
     K -->|Estado avanzado| K2[Rechazar]
     K -->|Duplicada| K3[Rechazar]
-    K -->|Valida| L[Insercion optimista en borrador]
-    L --> M[POST InventarioAdmision]
+    K -->|Valida| L0{Ya esta en el historico?}
+    L0 -->|Si| L1[Aviso + Ver relacion, no se guarda]
+    L0 -->|Historico no responde| L2[Aviso, no se guarda, se puede reintentar]
+    L0 -->|No| M[POST InventarioAdmision verificado]
+    M --> L[La fila aparece al confirmar el guardado]
 
     N[Carga masiva: subir Excel] --> O[Leer columna Guia]
     O --> P[store.validarLote]
@@ -33,10 +39,11 @@ flowchart TD
     R --> T[validarGuia por cada una]
     S --> T
     T --> U[Lista de validos y rechazados]
-    U --> V[store.confirmarLote]
+    U --> U2[separarRelacionadas: las ya relacionadas no se guardan]
+    U2 --> V[store.confirmarLote]
     V --> W[POST InventarioAdmision + refrescar]
 
-    M --> X[Guias pendientes: pestaña Hoy]
+    L --> X[Guias pendientes: pestaña Hoy]
     W --> X
 
     X --> Y[Buscador + filtros tienda/transportadora/ecosistema]

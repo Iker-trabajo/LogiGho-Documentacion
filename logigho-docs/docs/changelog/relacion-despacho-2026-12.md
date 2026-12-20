@@ -1,5 +1,22 @@
 # Relación de Despacho (front) — diciembre 2026
 
+## [2026-12-20] — Guías relacionadas, pedidos repetidos y guardado verificado
+
+**Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commits `f6775ea0` y `268787f1`), sin subir ni PR todavía. **No está en PreProd ni en producción.** El límite sigue en 250 guías. Pruebas del módulo: 154 de 154. Compilación `preprod` correcta. Capturas con datos ficticios en local, sin tocar el API.
+
+Documentación: [Relación de Despacho](../frontend/views/logistica/relacion-despacho/relacion-despacho.md)
+
+### Cambios
+- Una guía que ya salió en una relación **ya no se vuelve a insertar** en Pendientes; se avisa y se puede abrir la relación anterior. Lo que ya estaba en Pendientes no se borra solo. Igual en carga masiva.
+- Si el Histórico no responde, no se guarda nada, se informa y se puede reintentar (en carga masiva, sin volver a subir el archivo).
+- Si hay varios pedidos con el mismo número, el usuario elige el correcto entre los de sus tiendas; nunca se toma el primero. La carga masiva los rechaza y pide escanearlos solos.
+- La fila de una guía aparece solo cuando su guardado está confirmado. Si falla o se pierde la respuesta, se relee el inventario y no se duplica ni se muestra algo no guardado.
+- Los avisos muestran siempre sus botones, y las guías relacionadas de la carga masiva se ven en tarjetas (también en celular).
+
+### Pendiente
+- Confirmar con Iker si `Numeropreenvio` es único en `PedidosInter` (no se verificó contra datos reales).
+- Medir en PRE el tiempo extra de consultar el Histórico antes de guardar cada escaneo.
+
 ## [2026-12-19] — Integridad de guías y del archivado
 
 **Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commit `ec542ee1`), sin subir ni PR todavía. **No está en PreProd ni en producción.** Pruebas del módulo: 132 de 132. No se probó contra el API.

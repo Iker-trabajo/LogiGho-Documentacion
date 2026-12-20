@@ -70,7 +70,9 @@ No hace HTTP directo ni duplica reglas de validación: toda la lógica de negoci
 | `onFileChange(event)` / `onDrop(event)` | Toman el archivo del input nativo o del drag&drop |
 | `processFile(file)` (privado) | Valida extensión (`xlsx`/`xls`/`csv`); rechaza con `Swal` si no coincide |
 | `uploadFile()` | Lee el archivo con `FileReader` + `XLSX.read()`, valida que exista columna `Guia`/`Guía`, extrae la lista de guías y llama `procesarGuias()` |
-| `procesarGuias(guias)` (privado) | `store.validarLote(guias)` → `store.confirmarLote(validos)` |
+| `procesarGuias(guias)` (privado) | `store.validarLote(guias)` → si el histórico respondió, guarda solo las nuevas con `store.confirmarLote()`; si no respondió o el guardado quedó incompleto, guarda lo pendiente en `pendientes` y muestra **Reintentar** |
+| `reintentar()` | Repite la consulta del histórico o el guardado con lo ya validado, sin volver a leer el archivo |
+| `consultarRelacion(ver)` | Emite `verRelacion` para abrir el detalle del lote anterior (tarjetas «Guías que ya tienen relación») |
 | `downloadTemplate()` | Genera y descarga `Plantilla_Despacho.xlsx` con `XLSX.utils.aoa_to_sheet()` |
 | `loadAnotherFile()` | Vuelve a la pantalla de selección sin cerrar el modal |
 | `resetForm()` / `resetFileInput()` | Restauran el estado inicial del componente |
@@ -95,9 +97,10 @@ Usuario hace clic en "Cargar Archivo"
               │     ├─► resuelve contra cache del prefetch (guiaKey)
               │     ├─► batch de 300 (buscarPedidosPorGuias) para lo faltante
               │     └─► valida cada guía con validarGuia() (tienda/estado/duplicado)
-              └─► store.confirmarLote(validos)
-                    ├─► insertarRegistros() [POST InventarioAdmision]
+              └─► store.confirmarLote(validos)   [solo las no relacionadas]
+                    ├─► guardarVerificando() [POST InventarioAdmision]
                     └─► refrescarInventario()
+              (histórico caído o guardado incompleto → «Reintentar», sin releer el archivo)
 
 showResults = true → tabla de rechazados con motivo
 ```

@@ -546,9 +546,9 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 
 ### Límite y capacidad
 
-- El límite está en `MAX_GUIAS_POR_RELACION` (`despacho.rules.ts`), hoy **250**. Lo usan Exportar PDF, la generación desde otros flujos y Unir lotes.
+- El límite está en `MAX_GUIAS_POR_RELACION` (`despacho.rules.ts`), hoy **2.000** (lo confirmó Iker el 2026-12-21). Lo usan Exportar PDF, la generación desde otros flujos y Unir lotes.
 - Con más guías, una tienda sale en varias relaciones; cada una con su PDF, su `IdLote`, sus totales y sus firmas. Al dividir, las guías se juntan por transportadora.
-- El generador se probó en local con datos ficticios hasta 3.000 guías por PDF. Subir el límite a 2.000 requiere validar en PRE.
+- El generador se probó en local con datos ficticios hasta 3.000 guías por PDF. Con 2.000 guías de una tienda sale un solo PDF y un solo lote; con 2.001 se propone dividirlas en 2.000 + 1. Falta medir en PRE el tiempo real del archivado con el API (un lote de 2.000 son 38 peticiones: 28 consultas al Histórico, 1 guardado de 0,8 MB y 8 borrados).
 - La selección de la tabla usa un índice por clave (`IndiceDePaquetes`, en `despacho.rules.ts`) y identifica cada fila como siempre: por `_id`, o por guía, transportadora y tienda. Con 2.000 guías marcadas, cada refresco de pantalla cuesta unos 4 a 7 ms más que sin selección (antes, 26 a 58 ms y crecía con el cuadrado).
 
 ### Integridad del archivado
@@ -632,7 +632,7 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 
 ### Pruebas
 
-166 pruebas (Karma + Jasmine):
+167 pruebas (Karma + Jasmine):
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
@@ -643,7 +643,7 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 | `helpers/relacion-desde-generacion.service.spec.ts` | 7 | Varias relaciones, ya relacionadas, guardado a medias y doble clic |
 | `helpers/resumen-guias.spec.ts` | 3 | Detalle de la relación anterior, botón «Ver relación» y botones visibles tras el aviso «Verificando…» |
 | `components/carga-masiva/carga-masiva.component.spec.ts` | 8 | Resumen, ya relacionadas, histórico caído, reintento sin releer el archivo y el aviso («N guías leídas · M guardadas») |
-| `relacion-despacho.component.spec.ts` | 37 | Búsqueda, generación de relaciones, duplicadas, cancelación, descarga, escaneo de una guía (ya relacionada, ambigua, error) y selección con filtros, páginas y guías repetidas |
+| `relacion-despacho.component.spec.ts` | 38 | Búsqueda, generación de relaciones, duplicadas, cancelación, descarga, escaneo de una guía (ya relacionada, ambigua, error) y selección con filtros, páginas y guías repetidas |
 
 `helpers/despacho.repository.fake.ts` es un repositorio falso **solo para las pruebas**: evita llamadas HTTP reales en los `should create`.
 
@@ -668,7 +668,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/views/log
 
 ### Observaciones
 
-- El PDF se genera con `jsPDF`, `jspdf-autotable` y `JsBarcode` (vectorial). Se divide en relaciones de máximo `MAX_GUIAS_POR_RELACION` guías (hoy 250).
+- El PDF se genera con `jsPDF`, `jspdf-autotable` y `JsBarcode` (vectorial). Se divide en relaciones de máximo `MAX_GUIAS_POR_RELACION` guías (hoy 2.000).
 - El PDF se prepara **antes** de archivar y se descarga **después**: si falla el dibujo no se archiva nada, y si falla el archivado no hay PDF.
 - Si `exportarLote()` archiva correctamente pero el `DELETE` del borrador falla parcialmente, las guías quedan en `pendientesDeLimpiar()` y el usuario puede reintentar la limpieza sin volver a generar el PDF ni duplicar el archivado.
 - El 0 de Envía no se guarda en la base de datos; si alguna vez se cambia cómo se guarda la guía, revisar `guiaParaMostrar()` para no poner el 0 dos veces (hoy ya lo evita: solo lo agrega si falta).

@@ -1,5 +1,16 @@
 # Relación de Despacho (front) — diciembre 2026
 
+## [2026-12-21] — Límite de 2.000 guías por relación
+
+**Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front, sin subir ni PR. **No está en PreProd ni en producción.** Pruebas del módulo: 167 de 167.
+
+### Cambios
+- `MAX_GUIAS_POR_RELACION` pasa de 250 a **2.000**, confirmado por Iker. La lógica de división es la misma.
+- Con 2.000 guías de una tienda sale un solo PDF y un solo lote. Con 2.001 el flujo avisa «Se generarán 2 relaciones» (2.000 + 1) y genera las dos sin perder ni repetir guías.
+
+### Pendiente
+- Medir en PRE el tiempo real del archivado de una relación de 2.000 guías (38 peticiones) y escanear sus códigos con pistola o celular.
+
 ## [2026-12-21] — Selección más rápida con muchas guías
 
 **Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commit `cf4c318d`), sin subir ni PR. **No está en PreProd ni en producción.** El límite sigue en 250. Pruebas del módulo: 166 de 166.

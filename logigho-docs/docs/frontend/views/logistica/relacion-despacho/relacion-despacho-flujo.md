@@ -109,7 +109,7 @@ flowchart TD
     H -->|No| H1[No entraron: todavía no aparece en pedidos]
     H -->|Si| I{validarEstadoGuia}
     I -->|Estado avanzado| I1[No entraron: motivo del estado]
-    I -->|Válida| J[Agrupar por tienda, chunks de 250]
+    I -->|Válida| J[Agrupar por tienda, chunks de 2.000]
     J --> K[generarPdfDespacho]
     K --> L[archivarLote: POST HistorialDespachos con IdLote]
     L --> M[DELETE en InventarioAdmision si estaba pendiente]

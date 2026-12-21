@@ -1,5 +1,18 @@
 # Relación de Despacho (front) — diciembre 2026
 
+## [2026-12-21] — Una relación por transportadora, no por tienda
+
+**Estado:** en la rama `feature/2026-12-21-relacion-por-transportadora` del front (commit `42511da0`), sin subir ni PR. **No está en PreProd ni en producción.** Pruebas del módulo: 174 de 174. Compilación `preprod`, traducciones y arquitectura correctas. No probado contra el API.
+
+### Por qué
+Iker pidió no generar una relación por cada tienda: quien despacha a diario productos dropshipping de muchas tiendas tendría que imprimir y firmar una por cada una.
+
+### Cambios
+- Sale una relación (PDF y lote) **por transportadora**, con máximo 2.000 guías, aunque las guías sean de varias tiendas. Vale para Exportar PDF y para «Relación de despacho» al generar guías.
+- El Histórico muestra «N tiendas» en las relaciones mezcladas y aparecen al filtrar por cualquiera de ellas.
+- El detalle y la descarga de un lote traen solo las guías de las tiendas del usuario; si el lote tiene otras, el PDF dice «copia parcial».
+- El nombre del archivo lleva la transportadora.
+
 ## [2026-12-21] — Límite de 2.000 guías por relación
 
 **Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front, sin subir ni PR. **No está en PreProd ni en producción.** Pruebas del módulo: 167 de 167.

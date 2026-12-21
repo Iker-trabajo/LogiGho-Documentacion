@@ -51,8 +51,8 @@ flowchart TD
     Z --> AA[exportToPDF]
     AA --> AB{Guias de varias tiendas sin filtro?}
     AB -->|Si| AC[Bloquear export]
-    AB -->|No| AD[Agrupar por tienda]
-    AD --> AE[Dividir en chunks de 300]
+    AB -->|No| AD[Agrupar por transportadora]
+    AD --> AE[Dividir en chunks de 2.000]
     AE --> AF[generarPdfDespacho]
     AF --> AG[store.exportarLote]
     AG --> AH[POST HistorialDespachos con IdLote]
@@ -90,7 +90,7 @@ flowchart TD
 
 ## Relación desde los flujos que generan guías
 
-Mismo resultado que **Exportar PDF** (PDF por tienda + lote en `HistorialDespachos`), pero disparado desde la pantalla donde se creó la guía. Ver [Relación desde los flujos que generan guías](relacion-despacho.md#relacion-desde-los-flujos-que-generan-guias).
+Mismo resultado que **Exportar PDF** (PDF por transportadora + lote en `HistorialDespachos`), pero disparado desde la pantalla donde se creó la guía. Ver [Relación desde los flujos que generan guías](relacion-despacho.md#relacion-desde-los-flujos-que-generan-guias).
 
 ```mermaid
 flowchart TD
@@ -109,7 +109,7 @@ flowchart TD
     H -->|No| H1[No entraron: todavía no aparece en pedidos]
     H -->|Si| I{validarEstadoGuia}
     I -->|Estado avanzado| I1[No entraron: motivo del estado]
-    I -->|Válida| J[Agrupar por tienda, chunks de 2.000]
+    I -->|Válida| J[Agrupar por transportadora, chunks de 2.000]
     J --> K[generarPdfDespacho]
     K --> L[archivarLote: POST HistorialDespachos con IdLote]
     L --> M[DELETE en InventarioAdmision si estaba pendiente]

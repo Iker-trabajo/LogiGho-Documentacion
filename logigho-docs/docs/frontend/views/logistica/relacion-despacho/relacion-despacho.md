@@ -37,7 +37,7 @@ Pantalla para registrar y organizar las guías que se van a despachar en el día
 - **Cargar muchas guías a la vez** desde un archivo Excel/CSV (modal de carga masiva).
 - **Buscar y filtrar** las guías por texto libre, tienda, transportadora o ecosistema.
 - **Seleccionar** cuáles guías incluir al generar el PDF (o exportar todas las filtradas si no selecciona ninguna).
-- **Generar el PDF** de la relación de despacho, agrupado por tienda y transportadora, y archivarlo en el histórico.
+- **Generar el PDF** de la relación de despacho, una relación por transportadora, y archivarlo en el histórico.
 - **Consultar el histórico** de lotes ya despachados: filtrar por fecha (un día o un rango), ecosistema, tienda y transportadora; buscar en qué lote quedó una o varias guías; ver el detalle de un lote; volver a descargar o regenerar su PDF; y **unir varios lotes** en un solo PDF.
 - **Eliminar** guías del borrador antes de despacharlas.
 
@@ -138,7 +138,7 @@ El módulo separa estado, acceso a datos y reglas de negocio en tres capas, toda
 | `partesIdLote(idLote)` | Parte el `IdLote` por sus guiones y por las palabras de la tienda para mostrarlo en varias líneas sin cambiar el valor |
 | `normalizarTienda(tienda)` | Quita tildes y caracteres no alfanuméricos (slug para `IdLote` y nombre de archivo del PDF) |
 | `MAX_GUIAS_POR_RELACION` | Máximo de guías por relación (un PDF y un `IdLote`). **Único sitio donde se cambia** |
-| `planearRelaciones(registros, maximo?)` | Reparte las guías en relaciones: separa por tienda y trocea por el máximo |
+| `planearRelaciones(registros, maximo?)` | Reparte las guías en relaciones: una por transportadora, aunque sean de varias tiendas, y trocea por el máximo |
 
 > El 0 de Envía es **solo de presentación**: en `InventarioAdmision` y `HistorialDespachos` la guía sigue guardada como número, sin el 0. Las búsquedas usan `guiaKey()`, así que encuentran la guía con o sin el 0.
 
@@ -434,7 +434,7 @@ En los flujos masivos la generación es **asíncrona** en el backend: el número
 2. Busca en `HistorialDespachos` (`buscarGuiasEnHistorial`) las que **ya tienen relación** (mismo paquete): esas no se repiten y en el resumen sale su lote, fecha, tienda y transportadora.
 3. Trae las guías desde `PedidosInter` (`buscarPedidosPorGuias`), de **200 en 200** (`GUIAS_POR_CONSULTA`).
 4. Descarta las que todavía no aparecen en pedidos y las que ya avanzaron (tránsito, entregadas, canceladas), con la misma `validarEstadoGuia()` del módulo.
-5. Reparte con `planearRelaciones()` (una o más por tienda, de máximo `MAX_GUIAS_POR_RELACION`); si salen varias pide confirmación. Prepara cada PDF como `Blob` con `crearPdfDespacho()`.
+5. Reparte con `planearRelaciones()` (una o más por transportadora, de máximo `MAX_GUIAS_POR_RELACION`); si salen varias pide confirmación. Prepara cada PDF como `Blob` con `crearPdfDespacho()`.
 6. Revisa otra vez el histórico y archiva con `archivarLote()`. **El PDF se descarga solo si quedó guardado completo.** Si la guía estaba en "Guías pendientes", sale de ahí. Si un archivado falla, no sigue con las siguientes y el resumen lo dice.
 7. Muestra el resumen final.
 
@@ -502,15 +502,15 @@ Todo vive en `helpers/`, aparte del componente y la carpeta `models/`.
 | `getMapaTiendas()` | GET `Tienda` → agrupa por `Ecosistema` en memoria |
 | `getInventario()` / `insertarRegistros()` / `eliminarRegistrosTolerante()` | CRUD sobre `InventarioAdmision` |
 | `archivarLote(guias, originales)` | POST `HistorialDespachos` + `eliminarRegistrosTolerante()`. Si el POST falla, pregunta al histórico qué quedó con ese `IdLote` y lanza `ErrorArchivado` si no está completo |
-| `getResumenLotes(rango, idLotes?)` | GET `HistorialDespachos` con `pipeline`: `$match` (tiendas, rango de `FechaGeneracion` y/o `IdLote $in`) → `$group` por `IdLote` (`$first` de `NombreTienda`/`FechaGeneracion`, `$sum` de guías/recaudo, `$addToSet` de `Transportadora`), stages en base64 |
+| `getResumenLotes(rango, idLotes?)` | GET `HistorialDespachos` con `pipeline`: `$match` (tiendas, rango de `FechaGeneracion` y/o `IdLote $in`) → `$group` por `IdLote` (`$first` de `NombreTienda`/`FechaGeneracion`, `$addToSet` de `NombreTienda` en `Tiendas`, `$sum` de guías/recaudo, `$addToSet` de `Transportadora`), stages en base64 |
 | `buscarGuiasEnHistorial(guias)` | GET `HistorialDespachos` con `pipeline` `$match` `Guia $in` (número y texto) + `$project` (guía, lote, tienda, transportadora y fechas), en consultas de 150 guías (el filtro viaja en la URL) |
-| `getGuiasDeLote(idLote)` | GET `HistorialDespachos` filtrado por `IdLote` |
+| `getGuiasDeLote(idLote)` | GET `HistorialDespachos` filtrado por `IdLote` y por las tiendas del usuario. Si el lote es de varias tiendas y le faltan guías, las marca `CopiaParcial` |
 
 **Generación del PDF** (en el navegador, sin llamadas al API):
 
 | Función | Archivo | Qué hace |
 |---|---|---|
-| `generarPdfDespacho(registros, alAvanzar?)` | `despacho-pdf.helper.ts` | Genera y descarga `RelacionDespacho_<tiendaSlug>_<fecha>_<hora>.pdf` |
+| `generarPdfDespacho(registros, alAvanzar?)` | `despacho-pdf.helper.ts` | Genera y descarga `RelacionDespacho_<tienda o Variastiendas>_<transportadora>_<fecha>_<hora>.pdf` |
 | `crearPdfDespacho(registros, alAvanzar?)` | `despacho-pdf.helper.ts` | El mismo PDF como `Blob` más su nombre, sin descargar. Carga los recursos y dibuja en un Web Worker |
 | `construirDocumentoDespacho(registros)` | `despacho-pdf.documento.ts` | Carga los recursos y dibuja en el hilo actual (pruebas). `dibujarRelacion()` es la parte que corre en el Worker |
 | `dibujarBloqueFirmas(doc, y)` (privado) | `despacho-pdf.documento.ts` | Las dos firmas y la placa. Se dibuja una vez por transportadora |
@@ -547,8 +547,8 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 ### Límite y capacidad
 
 - El límite está en `MAX_GUIAS_POR_RELACION` (`despacho.rules.ts`), hoy **2.000** (lo confirmó Iker el 2026-12-21). Lo usan Exportar PDF, la generación desde otros flujos y Unir lotes.
-- Con más guías, una tienda sale en varias relaciones; cada una con su PDF, su `IdLote`, sus totales y sus firmas. Al dividir, las guías se juntan por transportadora.
-- El generador se probó en local con datos ficticios hasta 3.000 guías por PDF. Con 2.000 guías de una tienda sale un solo PDF y un solo lote; con 2.001 se propone dividirlas en 2.000 + 1. Falta medir en PRE el tiempo real del archivado con el API (un lote de 2.000 son 38 peticiones: 28 consultas al Histórico, 1 guardado de 0,8 MB y 8 borrados).
+- Sale **una relación por transportadora**, cada una con su PDF, su `IdLote`, sus totales y sus firmas; con más guías que el límite, varias. Una relación puede juntar varias tiendas (su `IdLote` dice `Variastiendas`).
+- El generador se probó en local con datos ficticios hasta 3.000 guías por PDF. Con 2.000 guías de una transportadora sale un solo PDF y un solo lote; con 2.001 se propone dividirlas en 2.000 + 1. Falta medir en PRE el tiempo real del archivado con el API (un lote de 2.000 son 38 peticiones: 28 consultas al Histórico, 1 guardado de 0,8 MB y 8 borrados).
 - La selección de la tabla usa un índice por clave (`IndiceDePaquetes`, en `despacho.rules.ts`) y identifica cada fila como siempre: por `_id`, o por guía, transportadora y tienda. Con 2.000 guías marcadas, cada refresco de pantalla cuesta unos 4 a 7 ms más que sin selección (antes, 26 a 58 ms y crecía con el cuadrado).
 
 ### Integridad del archivado
@@ -576,7 +576,11 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 
 ### Bloqueo de export mezclado
 
-Si la fuente a exportar contiene guías de más de una tienda (más de un `NombreTienda`) y el usuario no aplicó ningún filtro de tienda (`tiendasFiltro.length === 0`), `exportToPDF()` bloquea la operación con una alerta. Esto evita que un usuario con acceso a "Todas" las tiendas archive/exporte por error guías de una tienda que no es la que pretendía despachar. Si el usuario sí seleccionó tiendas en el multi-select, el export continúa generando un PDF y un `IdLote` separado por cada tienda.
+Si la fuente a exportar contiene guías de más de una tienda (más de un `NombreTienda`) y el usuario no aplicó ningún filtro de tienda (`tiendasFiltro.length === 0`), `exportToPDF()` bloquea la operación con una alerta. Esto evita que un usuario con acceso a "Todas" las tiendas archive/exporte por error guías de una tienda que no es la que pretendía despachar. Si el usuario sí seleccionó tiendas en el multi-select, el export continúa y junta las tiendas elegidas: sale un PDF y un `IdLote` **por transportadora**.
+
+### Tiendas dentro de una misma relación
+
+Como una relación puede juntar varias tiendas, el Histórico filtra por las tiendas del usuario en la lista **y en el detalle y la descarga** (`getGuiasDeLote`), para que una tienda no vea los clientes de otra. La copia que descarga quien no ve todas las tiendas del lote dice «copia parcial». El filtro lo arma el front: el backend genérico no lo valida por su cuenta.
 
 ---
 

@@ -49,7 +49,7 @@ flowchart TD
     X --> Y[Buscador + filtros tienda/transportadora/ecosistema]
     Y --> Z[Seleccionar guias a exportar]
     Z --> AA[exportToPDF]
-    AA --> AB{Guias de varias tiendas sin filtro?}
+    AA --> AB{Sin guias marcadas, varias tiendas y sin filtro?}
     AB -->|Si| AC[Bloquear export]
     AB -->|No| AD[Agrupar por transportadora]
     AD --> AE[Dividir en chunks de 2.000]

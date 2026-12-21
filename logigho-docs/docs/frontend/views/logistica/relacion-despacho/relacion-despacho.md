@@ -327,7 +327,7 @@ Carga masiva → store.validarLote(guias) → store.confirmarLote(validos)
 
 Exportar PDF (pestaña "pendientes") → exportToPDF()
   ├─► fuente = seleccionadas.length ? seleccionadas : rowsFiltrados
-  ├─► bloquea si hay >1 tienda mezclada y no hay filtro de tienda explícito
+  ├─► sin guías marcadas, bloquea si hay >1 tienda y no hay filtro de tienda
   ├─► separarRepetidos() y relacionesPrevias(): repetidas y ya relacionadas quedan fuera (no se borran)
   ├─► planearRelaciones() → aviso si salen varias relaciones o si algo queda fuera
   └─► por relación: prepararLote() → crearPdfDespacho() (Blob) → store.exportarLote(lote, originales)
@@ -339,7 +339,7 @@ Exportar PDF (pestaña "pendientes") → exportToPDF()
         ├─► si no quedó completo → no descarga y se detiene; lo no guardado sigue en Pendientes
         └─► si falla la limpieza → pendientesDeLimpiar + aviso de reintento
 
-Pestaña "Histórico" → cambiarTab('historico') → store.cargarLotes()
+Pestaña "Histórico" → cambiarTab('historico') → store.cargarLotes() (la primera vez, y de nuevo si se archivó algo después: `historicoDesactualizado`)
   ├─► getResumenLotes(rango) [pipeline $group sobre HistorialDespachos]
   ├─► filtros de ecosistema / tienda / transportadora client-side
   ├─► buscarGuiasHistorico() [modo Lote o Guía, ver abajo]
@@ -576,7 +576,7 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 
 ### Bloqueo de export mezclado
 
-Si la fuente a exportar contiene guías de más de una tienda (más de un `NombreTienda`) y el usuario no aplicó ningún filtro de tienda (`tiendasFiltro.length === 0`), `exportToPDF()` bloquea la operación con una alerta. Esto evita que un usuario con acceso a "Todas" las tiendas archive/exporte por error guías de una tienda que no es la que pretendía despachar. Si el usuario sí seleccionó tiendas en el multi-select, el export continúa y junta las tiendas elegidas: sale un PDF y un `IdLote` **por transportadora**.
+Si hay guías marcadas, `exportToPDF()` usa exactamente esa selección, sin pedir el filtro de tiendas, y antes de archivar muestra cuántas van por transportadora y de cuántas tiendas. Si no hay ninguna marcada, la fuente son las filtradas; si contienen más de una tienda y no hay filtro de tienda (`tiendasFiltro.length === 0`), bloquea la operación con una alerta. Esto evita que un usuario con acceso a "Todas" las tiendas archive/exporte por error guías de una tienda que no es la que pretendía despachar. Si el usuario sí seleccionó tiendas en el multi-select, el export continúa y junta las tiendas elegidas: sale un PDF y un `IdLote` **por transportadora**.
 
 ### Tiendas dentro de una misma relación
 

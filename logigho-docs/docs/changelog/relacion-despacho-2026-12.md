@@ -13,7 +13,7 @@ Iker pidió no generar una relación por cada tienda: quien despacha a diario pr
 - El detalle y la descarga de un lote traen solo las guías de las tiendas del usuario; si el lote tiene otras, el PDF dice «copia parcial».
 - El nombre del archivo lleva la transportadora.
 - Con guías marcadas se exporta exactamente esa selección, sin exigir el filtro de tiendas, y se muestra cuántas van por transportadora y de cuántas tiendas (commit `484b4651`).
-- El Histórico se vuelve a consultar al abrirlo si se archivó algo después, también si quedó a medias, y conserva sus filtros. Antes había que recargar la página (commit `484b4651`). Con estos dos cambios: 180 de 180 pruebas; no probados contra PRE.
+- El Histórico se vuelve a consultar al abrirlo si se archivó algo después, también si quedó a medias, y conserva sus filtros. Antes había que recargar la página (commit `484b4651`). Con estos dos cambios: 180 de 180 pruebas, y probados en local contra PRE con 4 guías marcadas de 5.
 
 ## [2026-12-21] — Límite de 2.000 guías por relación
 

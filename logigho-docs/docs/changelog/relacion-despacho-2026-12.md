@@ -2,7 +2,7 @@
 
 ## [2026-12-21] — Una relación por transportadora, no por tienda
 
-**Estado:** en la rama `feature/2026-12-21-relacion-por-transportadora` del front (commit `42511da0`), sin subir ni PR. **No está en PreProd ni en producción.** Pruebas del módulo: 174 de 174. Compilación `preprod`, traducciones y arquitectura correctas. No probado contra el API.
+**Estado:** en la rama `feature/2026-12-21-relacion-por-transportadora` del front (commit `42511da0`), sin subir ni PR. **No está en PreProd ni en producción.** Pruebas del módulo: 174 de 174. Compilación `preprod`, traducciones y arquitectura correctas. Probado en local contra PRE: dos relaciones por transportadora, una con dos tiendas, y la descarga desde el Histórico completa y, simulando una sola tienda, como copia parcial. Falta probar con un usuario de tienda.
 
 ### Por qué
 Iker pidió no generar una relación por cada tienda: quien despacha a diario productos dropshipping de muchas tiendas tendría que imprimir y firmar una por cada una.

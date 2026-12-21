@@ -1,5 +1,13 @@
 # Relación de Despacho (front) — diciembre 2026
 
+## [2026-12-21] — Selección más rápida con muchas guías
+
+**Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commit `cf4c318d`), sin subir ni PR. **No está en PreProd ni en producción.** El límite sigue en 250. Pruebas del módulo: 166 de 166.
+
+### Cambios
+- Marcar guías en Pendientes y en el detalle de un lote ya no recorre la lista completa en cada refresco de pantalla. Con 2.000 guías marcadas, cada refresco cuesta unos 4 a 7 ms más que sin selección (antes, 26 a 58 ms, y crecía con el cuadrado del número de guías).
+- Cada fila se identifica igual que antes: dos pedidos con el mismo número de guía se marcan y desmarcan por separado. «Seleccionar todas» sigue respetando los filtros e incluye las demás páginas.
+
 ## [2026-12-20] — Guías relacionadas, pedidos repetidos y guardado verificado
 
 **Estado:** en la rama `feature/2026-12-19-capacidad-relacion-despacho` del front (commits `f6775ea0` y `268787f1`), sin subir ni PR todavía. **No está en PreProd ni en producción.** El límite sigue en 250 guías. Pruebas del módulo: 154 de 154. Compilación `preprod` correcta. Capturas con datos ficticios en local, sin tocar el API.

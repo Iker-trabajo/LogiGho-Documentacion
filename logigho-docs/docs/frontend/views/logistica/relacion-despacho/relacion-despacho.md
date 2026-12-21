@@ -549,6 +549,7 @@ Todos están en `assets/logos/transportadoras/`. Si una transportadora no tiene 
 - El límite está en `MAX_GUIAS_POR_RELACION` (`despacho.rules.ts`), hoy **250**. Lo usan Exportar PDF, la generación desde otros flujos y Unir lotes.
 - Con más guías, una tienda sale en varias relaciones; cada una con su PDF, su `IdLote`, sus totales y sus firmas. Al dividir, las guías se juntan por transportadora.
 - El generador se probó en local con datos ficticios hasta 3.000 guías por PDF. Subir el límite a 2.000 requiere validar en PRE.
+- La selección de la tabla usa un índice por clave (`IndiceDePaquetes`, en `despacho.rules.ts`) y identifica cada fila como siempre: por `_id`, o por guía, transportadora y tienda. Con 2.000 guías marcadas, cada refresco de pantalla cuesta unos 4 a 7 ms más que sin selección (antes, 26 a 58 ms y crecía con el cuadrado).
 
 ### Integridad del archivado
 
@@ -631,18 +632,18 @@ Todo está en `styles/relacion-despacho.mobile.scss`, en tres cortes:
 
 ### Pruebas
 
-158 pruebas (Karma + Jasmine):
+166 pruebas (Karma + Jasmine):
 
 | Archivo | Pruebas | Qué cubre |
 |---|---|---|
-| `helpers/despacho.rules.spec.ts` | 33 | Validaciones, `guiaKey`, 0 de Envía, ids de lote, división en relaciones e identidad del paquete |
+| `helpers/despacho.rules.spec.ts` | 38 | Validaciones, `guiaKey`, 0 de Envía, ids de lote, división en relaciones, identidad del paquete e índice de selección |
 | `helpers/despacho.store.spec.ts` | 40 | Histórico, archivado con fallos, paquetes repetidos, concurrencia, escaneo y guardado (relacionadas, histórico caído, guardado fallido o con respuesta perdida, varios pedidos con el mismo número) |
 | `helpers/despacho.repository.spec.ts` | 18 | Pipelines, fallos al archivar y filtros de borrado |
 | `helpers/despacho-pdf.helper.spec.ts` | 15 | Contenido del PDF, `IdLote`, firmas, caracteres especiales y Web Worker |
 | `helpers/relacion-desde-generacion.service.spec.ts` | 7 | Varias relaciones, ya relacionadas, guardado a medias y doble clic |
 | `helpers/resumen-guias.spec.ts` | 3 | Detalle de la relación anterior, botón «Ver relación» y botones visibles tras el aviso «Verificando…» |
 | `components/carga-masiva/carga-masiva.component.spec.ts` | 8 | Resumen, ya relacionadas, histórico caído, reintento sin releer el archivo y el aviso («N guías leídas · M guardadas») |
-| `relacion-despacho.component.spec.ts` | 34 | Búsqueda, generación de relaciones, duplicadas, cancelación, descarga y escaneo de una guía (ya relacionada, ambigua, error) |
+| `relacion-despacho.component.spec.ts` | 37 | Búsqueda, generación de relaciones, duplicadas, cancelación, descarga, escaneo de una guía (ya relacionada, ambigua, error) y selección con filtros, páginas y guías repetidas |
 
 `helpers/despacho.repository.fake.ts` es un repositorio falso **solo para las pruebas**: evita llamadas HTTP reales en los `should create`.
 

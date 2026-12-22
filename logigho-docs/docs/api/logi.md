@@ -25,7 +25,7 @@ Devuelve lo que le queda a la persona. Si es su primera vez y hay saldo de bienv
 { "tokens": 29667, "maximo": 1000000, "caracteres": 1844 }
 ```
 
-`caracteres` se conserva por compatibilidad, pero **ya no se descuenta**: la voz se paga con `tokens` (ver [Cómo cobra](../backend/lambdas-python/logi/ApiLambdaLogiAsistente.md#como-cobra)).
+`caracteres` se conserva por compatibilidad, pero **ya no se descuenta**: la voz se paga con `tokens` (ver [Cómo cobra](../backend/lambdas-python/logi/ApiLambdaLogiAsistente.md#como-cobra)). El front no muestra este número.
 
 ---
 

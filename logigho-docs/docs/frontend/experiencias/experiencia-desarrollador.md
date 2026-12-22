@@ -130,7 +130,8 @@ Reglas que cumplen los tres:
 ## Voz y créditos
 
 - **Una sola voz: Lia** (ElevenLabs), que se paga con tokens (ver más abajo); no hay selector de voz. Se llama Lia en español, Madison en
-  inglés y Luana en portugués. Si falla, habla la voz básica del navegador y la pantalla lo avisa.
+  inglés y Luana en portugués. Si el audio de Lia no llega (por ejemplo, ElevenLabs sin créditos o caído, o el navegador no lo deja
+  sonar), habla la voz básica del navegador con el mismo texto, que no gasta tokens, y la pantalla lo avisa.
 - **Saldo en PreProd:** lo lleva la Lambda y es **uno solo: tokens**. Conversar con IA gasta tokens y cada respuesta que dice Lia también (cada letra cuesta `TOKENS_POR_CARACTER_VOZ`, 10 por defecto): la voz es lo que más gasta. El front solo muestra el saldo y lo vuelve a pedir después de cada audio.
 - **Con 0 tokens Logi no contesta nada** (ni IA, ni reglas, ni voz): dice, en el idioma elegido, que se quedó sin tokens. Mientras no exista la recarga, el saldo se sube a mano en `LogiCuentas`.
 - **Recargas y pagos:** no existen en el servidor. En desarrollo son **simuladas**.
@@ -182,6 +183,7 @@ Fuera de alcance, a propósito: liquidaciones, wallet real y producción.
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-22 | Santiago | Con las Lambdas de Logi, si falla la voz de Lia ahora habla la voz básica (antes quedaba callado); el panel de tokens ya no muestra los caracteres disponibles ni la nota de recargas |
 | 2026-12-17 | Santiago | Selector de idioma en el Inicio; Logi siempre contesta en el idioma elegido (también las respuestas fijas); la voz de Lia se paga con tokens y con 0 tokens Logi no contesta |
 | 2026-12-16 | Santiago | Logi conectado a `ApiLambdaLogiAsistente` en PreProd (conversación, voz y saldo); voz en tres idiomas |
 | 2026-12-14 | Santiago | Renombrada a «Desarrollador»; Logi contesta con datos de la cuenta (solo lectura) y explica los módulos; una sola voz (Lia); tono neutro |

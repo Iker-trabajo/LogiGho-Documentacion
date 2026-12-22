@@ -24,8 +24,10 @@ Es la puerta de entrada al Product HUB: el marketplace B2B interno donde una tie
 ## Ruta
 
 ```
-dropshipping/product-hub
+dropshipping/hub/catalogo
 ```
+
+Es parte de la pestaña **Catálogo Compartido** de [Dropshipping](../hub/dropshipping-hub.md). La dirección anterior (`dropshipping/product-hub`) sigue funcionando y lleva a esta. La pantalla que se ve es `app-explorar-comunidades-hub` (o su versión Aurora o Ámbar), que hereda de este componente y solo cambia la presentación.
 
 ---
 
@@ -104,6 +106,7 @@ Usuario envía el motivo en SolicitudModalComponent
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-08-19 | Adalberto González | Documentación inicial del módulo, ya en producción |
+| 2026-12-22 | Yadilton Torres | La pantalla pasa a la pestaña Catálogo Compartido de [Dropshipping](../hub/dropshipping-hub.md), con versiones clásica, Aurora y Ámbar. No cambia la lógica |
 
 ---
 

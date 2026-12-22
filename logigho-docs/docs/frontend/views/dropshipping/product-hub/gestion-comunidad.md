@@ -24,8 +24,10 @@ Panel privado accesible solo para los `AdminsComunidad` de una comunidad. Tiene 
 ## Ruta
 
 ```
-dropshipping/product-hub/comunidad/:id/gestion
+dropshipping/hub/catalogo/comunidad/:id/gestion
 ```
+
+Es parte de la pestaña **Catálogo Compartido** de [Dropshipping](../hub/dropshipping-hub.md). La dirección anterior (`dropshipping/product-hub/comunidad/:id/gestion`) sigue funcionando y lleva a esta. La pantalla que se ve es `app-gestion-comunidad-hub` (o su versión Aurora o Ámbar), que hereda de este componente y solo cambia la presentación.
 
 ---
 
@@ -119,6 +121,7 @@ Admin guarda el tab Editar
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-08-19 | Adalberto González | Documentación inicial del módulo, ya en producción |
+| 2026-12-22 | Yadilton Torres | La pantalla pasa a la pestaña Catálogo Compartido de [Dropshipping](../hub/dropshipping-hub.md), con versiones clásica, Aurora y Ámbar. No cambia la lógica |
 
 ---
 

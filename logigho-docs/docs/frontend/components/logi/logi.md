@@ -228,6 +228,7 @@ npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/component
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-22 | Yadilton Torres | Logi conoce [Dropshipping](../../views/dropshipping/hub/dropshipping-hub.md) y sus pestañas: frases del menú, consejos, recorridos «Muéstrame cómo» y guías *proveedores-catalogo* y *visibilidad-proveedor* (con su traducción en / pt). «Llévame» abre una pestaña aunque en el menú solo esté el módulo |
 | 2026-12-17 | Yadilton Torres | Logi conoce [Mis clientes](../../views/tienda/mis-clientes/mis-clientes.md): frase del menú, consejo, recorrido «Muéstrame cómo» de 6 pasos y guías *mis-clientes*, *bloquear-cliente* y *guia-cliente-bloqueado* (con su traducción en / pt); consejo de los clientes bloqueados en el flujo masivo |
 | 2026-12-14 | Yadilton Torres | Guías y consejos de las categorías de costos (crear, asignar o aprobar, y ponerla desde Comercial) y de activar o inactivar una tienda |
 | 2026-12-10 | Yadilton Torres | Dron más pequeño en celular (60 × 70 px); guía de Logi para las cuentas bancarias en varias tiendas |

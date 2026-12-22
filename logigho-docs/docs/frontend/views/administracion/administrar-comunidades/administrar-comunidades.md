@@ -5,13 +5,13 @@
 ## Autor: Adalberto González
 Fecha creación: 2026-08-19  
 Estado: producción  
-Tipo: vista (panel exclusivo CEO/Desarrollador)
+Tipo: vista (CEO, Desarrollador y dueños de una tienda Proveedor)
 
 ---
 
 ## ¿Qué hace? (para el usuario)
 
-Panel de administración para crear y activar/desactivar las comunidades de Product HUB, exclusivo para roles `CEO` y `Desarrollador`. Es un módulo **independiente**, deliberadamente desacoplado del módulo de usuario final `dropshipping/product-hub` (ver ADR). Muestra:
+Panel de administración para crear y activar/desactivar las comunidades de Product HUB, para los roles `CEO` y `Desarrollador`, que administran todas, y para quien tiene una tienda Proveedor activa, que solo ve y administra las de sus tiendas. Tener «Todas» las tiendas no da este permiso. Es un módulo **independiente**, deliberadamente desacoplado del módulo de usuario final `dropshipping/product-hub` (ver ADR). Muestra:
 
 - Tabla paginada de todas las comunidades (activas e inactivas), con búsqueda por nombre de comunidad/tienda dueña y filtro de estado.
 - Botón "Nueva comunidad": elige la tienda dueña (solo tipo `Proveedor`), nombre, descripción y administradores. Opcionalmente crea también una comunidad social vinculada en el muro compartido.
@@ -25,6 +25,8 @@ Panel de administración para crear y activar/desactivar las comunidades de Prod
 ```
 administracion/administrar-comunidades
 ```
+
+También se abre como pestaña de [Dropshipping](../../dropshipping/hub/dropshipping-hub.md) en `dropshipping/hub/comunidades`, donde también entra quien tiene una tienda Proveedor. Esa versión (`app-administrar-comunidades-hub`) hereda de este componente: pinta el listado sin esperar a las tiendas y los usuarios, que solo hacen falta en la ventana de crear y editar.
 
 ---
 
@@ -48,7 +50,7 @@ export class AdministrarComunidadesComponent implements OnInit
 
 | Propiedad | Tipo | Descripción |
 |---|---|---|
-| `tieneAcceso` | `boolean` | Resuelto en el constructor vía `repo.puedeCrearComunidad()` — bloquea toda la vista si es `false` |
+| `tieneAcceso` | `boolean` | `true` si `administraTodas` (rol) o si `misProveedoras` tiene alguna tienda; se resuelve al entrar con `comprobarAcceso()` — bloquea toda la vista si es `false` |
 | `comunidadesFiltradas` | `Signal<Comunidad[]>` | Aplica búsqueda + filtro de estado sobre todas las comunidades |
 | `comunidadesPaginadas` | `Signal<Comunidad[]>` | Slice de `comunidadesFiltradas` según `currentPage`/`pageSize` |
 | `formMode` | `Signal<FormMode>` | `'nueva'` o `'edicion'` |
@@ -60,7 +62,8 @@ export class AdministrarComunidadesComponent implements OnInit
 
 | Método (`AdministrarComunidadesRepository`) | Colección | Descripción |
 |---|---|---|
-| `puedeCrearComunidad()` | — | Rol `CEO`/`Desarrollador` vía `sessionStorage` |
+| `administraTodas()` | — | Rol `CEO`/`Desarrollador` (`ROLES_ADMIN_COMUNIDADES`) |
+| `idsMisProveedoras()` | `Tienda` | Ids de las tiendas Proveedor activas de la persona, vía `VisibilidadProveedoresRepository.misProveedoras()` |
 | `getUsuarios()` | `Users` | Selector de administradores |
 | `getTiendas()` | `Tienda` | Se filtra en el componente a `TipoTienda` incluye `'Proveedor'` |
 | `getTodasLasComunidades()` | `ProductHubComunidades` | Activas e inactivas, sin filtrar |
@@ -104,6 +107,8 @@ Usuario activa/desactiva
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-08-19 | Adalberto González | Documentación inicial del módulo, ya en producción |
+| 2026-12-22 | Yadilton Torres | También se abre como pestaña de Dropshipping (`dropshipping/hub/comunidades`). `_comunidades` y `repo` pasan de `private` a `protected` para poder heredar |
+| 2026-12-22 | Yadilton Torres | Quien tiene una tienda Proveedor crea y administra las comunidades de sus tiendas. `puedeCrearComunidad()` pasa a `administraTodas()` e `idsMisProveedoras()` |
 
 ---
 

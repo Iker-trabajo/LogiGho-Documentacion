@@ -45,6 +45,9 @@ servidor.
 5. Se reemplaza el shell y se vuelve a montar la vista actual en la misma URL, **sin recargar el navegador**.
    La vista vuelve a consultar sus datos (o los toma del caché del repository si lo tiene).
 
+!!! note "Cómo funciona hoy"
+    Al cambiar de experiencia se va al Inicio de la nueva. Se queda en la misma pantalla solo si la ruta, o alguna de sus rutas padre, declara `data: { mantenerAlCambiar: true }`. Es para pantallas que ya tienen versión en todas las experiencias; hoy la usa [Dropshipping](../views/dropshipping/hub/dropshipping-hub.md).
+
 Si guardar en el servidor falla, la experiencia no cambia y se muestra un aviso. Nunca se queda la interfaz en
 una experiencia que el servidor no tiene registrada.
 
@@ -84,3 +87,4 @@ activa (carga diferida).
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-10-17 | Iker Acevedo | Creación de la propuesta |
+| 2026-12-22 | Yadilton Torres | R5: `mantenerAlCambiar` para quedarse en la misma pantalla |

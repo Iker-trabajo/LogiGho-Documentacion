@@ -1,7 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-11-24
-ultima_actualizacion: 2026-11-24
+ultima_actualizacion: 2026-12-22
 estado: desarrollo
 nivel: 2
 ---
@@ -53,6 +53,19 @@ rutaPermitida('/app/tienda/detalle/5', todos, delUsuario)  // true: cuelga de Mi
 
 ---
 
+## Módulo de Dropshipping
+
+[Dropshipping](../views/dropshipping/hub/dropshipping-hub.md) reúne en un módulo pantallas que antes tenían el suyo. `segunHubDropshipping()` decide con cuál se evalúa cada una:
+
+| ¿Existe `/app/dropshipping/hub` en la colección? | Con qué módulo se evalúa |
+|---|---|
+| Sí | Con ese, tanto en sus pestañas como en las direcciones de antes (`/dropshipping/proveedores`, `/productos` y `/product-hub`) |
+| No | Cada pestaña con el módulo que tenía antes. Administrar comunidades, con `/administracion/administrar-comunidades` |
+
+`/app/administracion/administrar-comunidades` siempre se evalúa con su propio módulo. `rutaEnHubDropshipping(ruta)` convierte una dirección de antes en la de su pestaña; la usa Logi.
+
+---
+
 ## API
 
 | Elemento | Qué hace |
@@ -79,6 +92,7 @@ rutaPermitida('/app/tienda/detalle/5', todos, delUsuario)  // true: cuelga de Mi
 - Tienda entra a sus pantallas y a los detalles de Mi Tienda, pero no a Rechazados ni a Flujo Guías.
 - Jefe Logística entra a Tiendas pero no a Permisos.
 - Respaldo de `/controller/*`, ruta sin módulo, Muro sin módulos y `/tienda` frente a `/tiendas`.
+- Dropshipping con y sin su módulo en la colección, y Administrar comunidades.
 - El servicio responde `false` hasta que carguen los módulos.
 
 `default-layout.component.spec.ts` agrega: deja pasar a una pantalla propia, saca de una hija con roles propios (va a `/login` y marca `accesoDenegado`), Muro abierto y módulos entregados a Logi.

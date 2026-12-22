@@ -62,7 +62,7 @@ tienda/perfil/
 | `repository/perfil.repository.spec.ts` | Crear tienda (forma, orden e Id), nombre repetido, editar tienda, documentos y cuentas (sin Id no deja) |
 | `components/detalle-tienda/detalle-tienda.component.spec.ts` | Tarjetas y avance, autorizados, subida y sus errores |
 
-Componentes compartidos que usa: [Lista de opciones](../../../components/lista-opciones.md), [Confirmar cambios](../../../components/confirmar-cambios.md), `app-paginador`, `app-direccion-estandarizada` (Armar dirección del 1 a 1), `app-cambio-contrasena` y la directiva `appModalTeclado`. Para crear la tienda usa la [Forma de la tienda](../../../core/forma-tienda.md); para las cuentas, [Cuentas bancarias](../../../core/cuentas-bancarias.md) y [Logos y tarjeta de cada banco](../../../core/logos-bancos.md).
+Componentes compartidos que usa: [Lista de opciones](../../../components/lista-opciones.md), [Foto de la tienda](../../../components/foto-tienda.md), [Confirmar cambios](../../../components/confirmar-cambios.md), `app-paginador`, `app-direccion-estandarizada` (Armar dirección del 1 a 1), `app-cambio-contrasena` y la directiva `appModalTeclado`. Para crear la tienda usa la [Forma de la tienda](../../../core/forma-tienda.md); para las cuentas, [Cuentas bancarias](../../../core/cuentas-bancarias.md) y [Logos y tarjeta de cada banco](../../../core/logos-bancos.md).
 
 ---
 
@@ -96,6 +96,7 @@ Componentes compartidos que usa: [Lista de opciones](../../../components/lista-o
 - **`TipoTienda`:** se guarda como en producción (`Propia`, `Dropshipping`, `Proveedor` u otro).
 - **Teléfono:** el ejemplo dice «Ej: 300 123 4567» y los textos de ejemplo van en gris claro, para que no parezcan un dato ya escrito.
 - **Tienda activa:** no se edita; sale "comunícate con un asesor".
+- **Foto de la tienda:** opcional. Se elige al crearla o tocando la tarjeta de la tienda, que abre una ventana solo para ponerla, cambiarla o quitarla. Se puede cambiar aunque la tienda esté activa. Sin `Id` la tarjeta no se deja tocar. Ver [Foto de la tienda](../../../components/foto-tienda.md).
 
 ### Documentos
 
@@ -182,6 +183,7 @@ Todas las listas de los modales usan `[siempreAbajo]="true"`: abren hacia abajo 
 | Mis datos | `actualizarGenerico` en `Users` |
 | Foto y banner | Sube a `archivos-muro-compartido` y `actualizarGenerico` (o `insertarGenerico`) en `PerfilesUsuario` |
 | Volver a la predeterminada | `actualizarGenerico` en `PerfilesUsuario` con `avatarUrl: ''` y/o `bannerUrl: ''` |
+| Foto de la tienda | Sube al bucket de tiendas y `actualizarGenerico` en `Tienda` con `FotoUrl` y `FechaFoto` |
 | Documento | Sube a S3 y `insertarGenerico` en `TiendaDocuments` |
 | Cuenta bancaria nueva | `insertarGenerico` en `CuentasBancarias` con la forma nueva (`armarCuentaNueva`) |
 | Agregar tiendas a una cuenta | Relee `CuentasBancarias` y envía el plan de `planearCambioCuenta` (`actualizarGenerico`, e `insertarGenerico` si hace falta) |
@@ -205,6 +207,7 @@ Todas las listas de los modales usan `[siempreAbajo]="true"`: abren hacia abajo 
 | 2026-12-09 | Yadilton Torres | Una cuenta en varias tiendas con el formato nuevo; crear sin tiendas y agregar tiendas a una cuenta |
 | 2026-12-10 | Yadilton Torres | Tarjetas mini 2 × 2 (6 por página), ventana de detalle con tarjeta por banco, avance sin elegir tienda y pasos completos a la izquierda (91 pruebas) |
 | 2026-12-10 | Yadilton Torres | Celular: la página no se desliza de lado y el correo va en una línea con «…»; estado de la cuenta como ícono y logo en placa blanca |
+| 2026-12-22 | Yadilton Torres | Foto de la tienda, opcional: al crearla y tocando su tarjeta |
 
 ---
 

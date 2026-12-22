@@ -67,7 +67,8 @@ src/scss/_experiencias.scss       @use de los estilos de cada experiencia
 scripts/verificar-arquitectura.mjs  reglas de dependencias (npm run test:arquitectura)
 ```
 
-Vistas con versión `aurora` hoy: `tienda/pedidos`, `dropshipping/productos`, `dropshipping/proveedores`. Las demás
+Vistas con versión `aurora` hoy: `tienda/pedidos`, `tienda/mis-clientes` y todas las pestañas de
+[Dropshipping](../views/dropshipping/hub/dropshipping-hub.md). Las demás
 se recolorean con los tokens.
 
 Un componente compartido también puede tener versión `aurora` en su propia carpeta: `src/app/components/<componente>/experiencias/aurora/`.

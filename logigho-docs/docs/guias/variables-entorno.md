@@ -20,6 +20,8 @@
 | Variable | Descripción | Archivo |
 |---|---|---|
 | apiUrl | URL del API Gateway | environments/environment.ts |
+| bucketTiendas | Bucket de los archivos públicos de las tiendas ([Foto de la tienda](../frontend/components/foto-tienda.md)). Vacío = la opción de foto no se muestra | environments/environment.ts y environment.preprod.ts |
+| cloudfrontTiendas | Dominio de CloudFront de ese bucket, sin `/` al final | environments/environment.ts y environment.preprod.ts |
 
 ## Novedades Inter: Distancias y Reportes (historia 027)
 

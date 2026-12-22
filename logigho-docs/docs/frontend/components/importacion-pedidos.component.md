@@ -98,6 +98,7 @@ getUniqueKey(record)
 | Fecha      | Autor             | Cambio                                                                                     |
 | ---------- | ----------------- | ------------------------------------------------------------------------------------------ |
 | 2026-06-12 | Adaberto González | Ajustes al proceso de importación de pedidos para mejorar la validación de datos, evitar registros duplicados y optimizar la experiencia de usuario durante la carga y consulta de información              |
+| 2026-12-22 | Yadilton Torres   | Al validar cada tienda se quitan los productos de proveedores privados que no tiene autorizados ([Visibilidad de proveedores](../core/visibilidad-proveedores.md)) |
 
 ---
 

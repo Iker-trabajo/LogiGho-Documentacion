@@ -48,6 +48,8 @@ La de una tienda creada en Administración → Tiendas (por ejemplo GAME CENTER 
 
 `IdCategoriaCostos` y `ValidacionCategoria` no hacen parte de la forma: una tienda nace **sin categoría** y solo los recibe cuando Comercial u Operaciones le ponen una (ver [Categoría de una tienda](categoria-tienda.md)).
 
+`FotoUrl` y `FechaFoto` tampoco: solo los lleva la tienda que tiene foto (ver [Foto de la tienda](../components/foto-tienda.md)).
+
 `TiendaBase` conecta una tienda con otra "madre" (en Administración se elige en «Seleccionar Tienda Base»). Si no depende de ninguna, se guarda «Sin Tienda Base».
 
 ---
@@ -96,6 +98,7 @@ Las tiendas creadas desde Mi perfil o el formulario **antes del 19 de noviembre 
 | --- | --- | --- |
 | 2026-11-19 | Yadilton Torres | `revisarNuevaTienda` y `siguienteIdTienda`: nombre único e Id al crear desde Mi perfil y Accesos en LOGI |
 | 2026-11-23 | Yadilton Torres | `forma-tienda.ts`: forma y orden de Administración al crear; Clientes completa lo que falte sin pisar nada |
+| 2026-12-22 | Yadilton Torres | `FotoUrl` y `FechaFoto`, opcionales y por fuera de la forma |
 
 ---
 

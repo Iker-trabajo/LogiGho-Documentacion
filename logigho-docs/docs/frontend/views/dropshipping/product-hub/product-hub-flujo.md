@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-    A[CEO/Desarrollador crea comunidad] --> A1[administrar-comunidades: nueva comunidad]
+    A[CEO, Desarrollador o dueño de tienda Proveedor crea comunidad] --> A1[administrar-comunidades: nueva comunidad]
     A1 --> A2[IdComunidad = crearIdComunidad UUID v4]
     A2 --> A3[ProductHubComunidades: Estado true, MiembrosComunidad vacio]
     A3 -->|opcional| A4[crea Comunidad social vinculada por admins]

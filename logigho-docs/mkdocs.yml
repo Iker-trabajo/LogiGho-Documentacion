@@ -358,6 +358,7 @@ nav:
             - Cliente anterior (autollenado 1 a 1): frontend/core/cliente-anterior.md
             - "Clientes de la tienda (reglas, semaforo y bloqueo)": frontend/core/clientes-tienda.md
             - Avisos al crear guias (clientes bloqueados y en rojo): frontend/core/aviso-clientes.md
+            - "Visibilidad de proveedores (publico o privado)": frontend/core/visibilidad-proveedores.md
             - Servicio de Notificaciones: frontend/core/notificaciones-service.md
             - Acceso a modulos (seguridad de rutas): frontend/core/acceso-modulos.md
             - "Forma de la tienda (campos, orden e Id)": frontend/core/forma-tienda.md
@@ -375,6 +376,7 @@ nav:
                   - Conocimiento: frontend/components/logi/conocimiento.md
                   - Helpers: frontend/components/logi/helpers.md
                   - Servicios: frontend/components/logi/services.md
+              - Foto de la tienda: frontend/components/foto-tienda.md
               - Lista de opciones: frontend/components/lista-opciones.md
               - Filtro de fechas: frontend/components/filtro-fechas.md
               - Confirmar cambios: frontend/components/confirmar-cambios.md
@@ -455,6 +457,13 @@ nav:
                       - Componente: frontend/views/administracion/administrar-comunidades/administrar-comunidades.md
                       - Modal Comunidad: frontend/views/administracion/administrar-comunidades/components/comunidad-form-modal.md
               - Dropshipping:
+                  - Modulo con pestanas:
+                      - Componente: frontend/views/dropshipping/hub/dropshipping-hub.md
+                      - Campos de AccesoProveedores: frontend/views/dropshipping/hub/accesoproveedores-campos.md
+                  - Proveedores:
+                      - Componente: frontend/views/dropshipping/proveedores/proveedores.md
+                  - Productos:
+                      - Componente: frontend/views/dropshipping/productos/productos.md
                   - Product HUB:
                       - Explorar Comunidades: frontend/views/dropshipping/product-hub/explorar-comunidades.md
                       - Comunidad Detalle: frontend/views/dropshipping/product-hub/comunidad-detalle.md
@@ -623,3 +632,4 @@ nav:
       - Cambio de idioma es/pt/en (dic 2026): changelog/idioma-2026-12.md
       - Crear pedido 1 a 1 y Pedidos (dic 2026): changelog/pedidos-2026-12.md
       - Mis clientes y bloqueo de clientes (dic 2026): changelog/clientes-2026-12.md
+      - Dropshipping en un solo modulo (dic 2026): changelog/dropshipping-2026-12.md

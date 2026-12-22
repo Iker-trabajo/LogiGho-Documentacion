@@ -60,12 +60,14 @@ Con `obligatorio = true` la ✕ se ve, pero no cierra: muestra una franja naranj
 
 | Paso | Campos |
 | --- | --- |
-| 1. Tu tienda | Nombre de la tienda, tipo de negocio, ciudad desde donde despacha, dirección de recolección (ciudad y dirección no salen si es solo Dropshipper, ver [Dropshipper](#dropshipper-sin-ciudad-ni-direccion)) |
+| 1. Tu tienda | Nombre de la tienda, tipo de negocio, ciudad desde donde despacha, dirección de recolección (ciudad y dirección no salen si es solo Dropshipper, ver [Dropshipper](#dropshipper-sin-ciudad-ni-direccion)). Si se va a crear la tienda, también su [foto](foto-tienda.md), opcional |
 | 2. Tus envíos | ¿Requiere fulfillment?, paquetes al mes |
 | 3. Tu usuario | Nombre completo, cédula o NIT, teléfono / WhatsApp, correo (de la cuenta, solo lectura), autorización de datos |
 | 4. Confirmar | Resumen por grupo; tocar un grupo lleva a ese paso. Botón **Enviar** |
 
 ### Todo es obligatorio
+
+La única excepción es la foto de la tienda.
 
 "Siguiente" no avanza si falta algo; cada campo con problema se pone en rojo con su mensaje y abajo dice *"Completa los campos marcados para continuar"*. Tampoco se puede saltar a un paso si los anteriores no están completos.
 
@@ -166,6 +168,7 @@ Fondo blanco (igual que el resto de la página), pasos arriba con barra de avanc
 | 2026-11-20 | Yadilton Torres | Paquetes al mes: Menos de 50, De 50 a 150 y Más de 150; varios tipos de negocio pasan a `TipoTienda` |
 | 2026-11-23 | Yadilton Torres | La primera tienda nace con la [forma y el orden de Administración](../core/forma-tienda.md) (`armarTiendaNueva`); ejemplo del teléfono «Ej: 300 123 4567» |
 | 2026-12-15 | Yadilton Torres | La ciudad tiene que salir de la lista: si no tiene código DANE sale «No reconocemos esta ciudad…» y no deja crear la tienda (`ciudadSinCodigo`). El registro ya no pregunta la ciudad |
+| 2026-12-22 | Yadilton Torres | Foto de la primera tienda, opcional ([Foto de la tienda](foto-tienda.md)). Si no sube, la tienda se crea igual y el final lo avisa |
 
 ---
 

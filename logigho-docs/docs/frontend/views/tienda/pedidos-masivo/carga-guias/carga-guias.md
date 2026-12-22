@@ -331,6 +331,7 @@ El componente usa SCSS propio con variables definidas en el archivo `.scss`.
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-22 | Yadilton Torres | En tiendas Dropshipping se quitan los productos de proveedores privados que la tienda no tiene autorizados ([Visibilidad de proveedores](../../../../core/visibilidad-proveedores.md)) |
 | 2026-03-31 | Iker | Mejora en rendimiento: parseo del Excel movido a Web Worker para no bloquear UI |
 | 2026-03-xx | Iker | Mejoras generales en módulo pedidos masivo, optimización de performance |
 | Anterior | Iker | Modularización del código del módulo pedidos masivo |

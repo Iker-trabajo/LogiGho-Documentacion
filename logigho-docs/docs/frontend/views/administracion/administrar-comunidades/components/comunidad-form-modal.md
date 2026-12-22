@@ -66,6 +66,7 @@ Escape / clic fuera
 | Fecha | Autor | Cambio |
 |---|---|---|
 | 2026-08-19 | Adalberto González | Documentación inicial, ya en producción |
+| 2026-12-22 | Yadilton Torres | Versión de la pestaña de Dropshipping (`app-comunidad-form-hub`): vista previa de la tarjeta, lo que falta para guardar, administradores en lista y aviso si la tienda ya tiene comunidad. Hereda de este componente |
 
 ---
 

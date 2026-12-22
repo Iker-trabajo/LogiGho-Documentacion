@@ -24,6 +24,23 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
+## [2026-12-22] — Dropshipping en un solo módulo, proveedores públicos o privados y foto de la tienda (front en `feature/proveedores-hub`; pendiente de PR y de PreProd)
+
+### Nuevas funcionalidades
+- **Dropshipping** (`/app/dropshipping/hub`): Proveedores, Productos, Catálogo Compartido y Administrar comunidades como pestañas de un solo módulo, con versiones clásica, Aurora y Ámbar.
+- **Proveedores públicos o privados:** el Administrador elige qué tiendas ven a cada proveedor (colección nueva `AccesoProveedores`). Se aplica en Proveedores, Productos y al crear pedidos.
+- **Comunidades:** quien tiene una tienda Proveedor crea y administra las de sus tiendas.
+- **Foto de la tienda**, opcional, al crearla o desde su tarjeta en Mi perfil (bucket nuevo `archivos-tiendas`, enlace en `Tienda.FotoUrl`).
+
+### Cambios
+- Las direcciones de antes llevan a su pestaña y, mientras el módulo no exista en `Modulo`, valen los permisos de antes.
+- Una ruta con `mantenerAlCambiar` conserva la pantalla al cambiar de experiencia.
+
+### Correcciones
+- Un producto sin `perfilproducto` ya no detiene la carga de Productos ni de Generar pedido.
+
+### Documentación
+- Nuevos: [Dropshipping](../frontend/views/dropshipping/hub/dropshipping-hub.md), [Proveedores](../frontend/views/dropshipping/proveedores/proveedores.md), [Productos](../frontend/views/dropshipping/productos/productos.md), [Campos de AccesoProveedores](../frontend/views/dropshipping/hub/accesoproveedores-campos.md), [Visibilidad de proveedores](../frontend/core/visibilidad-proveedores.md) y [Foto de la tienda](../frontend/components/foto-tienda.md). Detalle y páginas actualizadas en [Dropshipping (dic 2026)](dropshipping-2026-12.md).
 ## [2026-12-17] — Mis clientes, bloqueo de clientes por tienda y aviso al crear guías (front en `feature/mis-clientes`; subida a Azure; pendiente de PR y de PreProd)
 
 ### Nuevas funcionalidades

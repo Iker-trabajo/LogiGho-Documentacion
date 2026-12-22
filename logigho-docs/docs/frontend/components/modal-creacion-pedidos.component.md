@@ -143,6 +143,8 @@ El catálogo no muestra todos los productos del sistema — filtra según quién
 3. Producto `perfilproducto: 'privado'` de una tienda asignada al usuario → visible.
 4. **Producto `'privado'` de OTRA tienda, con autorización vigente de Product HUB** → visible. Este caso es la integración agregada: `resolverAutorizacionesProductHub()` resuelve, una sola vez al abrir el modal, el conjunto de `idproducto` con `ProductHubAutorizaciones.Estado:true` para alguna tienda del usuario, y lo cachea en `idsProductoAutorizadosProductHub`. Ese conjunto se suma como una rama `$or` más en el pipeline y como condición extra en el filtro en memoria — nunca resta lo que ya era visible por las reglas 1-3.
 
+5. Producto de un **proveedor privado que la persona no tiene autorizado** → no visible, aunque sea público. No aplica a los de sus tiendas ni a los autorizados en Product HUB (regla 4). Los proveedores salen de `bloqueadosParaPedido()`, una vez al abrir el modal (ver [Visibilidad de proveedores](../core/visibilidad-proveedores.md#en-los-pedidos)).
+
 Si el usuario tiene `"Todas"`, no se hace ningún fetch a `ProductHubAutorizaciones` (regla 1 ya cubre todo). Si la resolución falla, el catálogo sigue funcionando con el comportamiento previo a Product HUB (reglas 1-3), sin bloquear el modal.
 
 ---
@@ -190,6 +192,7 @@ Validación de IDs pegados a mano (modo valor-declarado)
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-22 | Yadilton Torres | El catálogo no ofrece productos de proveedores privados sin autorización ([Visibilidad de proveedores](../core/visibilidad-proveedores.md)). |
 | 2026-12-17 | Yadilton Torres | Aviso de cliente bloqueado con «Desbloquear y crear la guía» o «Cambiar destinatario», y de cliente en rojo con «Crear la guía igual» ([Avisos al crear guías](../core/aviso-clientes.md)). |
 | 2026-12-06 | Yadilton Torres | Rediseño del 1 a 1: pasos Cliente → Qué envías → Transportadora → Confirmar, paso Cliente con autollenado ([`PasoClienteComponent`](paso-cliente.md)), bloque «Transportadora y cobro», avisos fijos que se quitan al editar, ventana «Creando tu guía» y resultado en dos columnas con la relación de despacho en la columna de la guía. Campos alineados, ejemplos con «Ej:», aviso de cobro distinto al cotizado, aviso amable cuando el PDF no está listo, Logi avisa si falla la guía y versión Aurora en una sola página. |
 | 2026-11-30 | Yadilton Torres | Botón "Generar relación de despacho" en el pie del modal al terminar la guía (PDF + Histórico), con animaciones, aviso «Nuevo» y estado "Relación generada". |

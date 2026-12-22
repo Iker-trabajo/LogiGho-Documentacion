@@ -37,6 +37,7 @@ Las seis ventanas (Crear y Actualizar de Tiendas, Roles y Usuarios) tienen el mi
 | Tienda | El tipo se elige en tarjetas (Dropshipping, Propia, Proveedor). **Máximo 2.** Los valores viejos guardados que no son tarjeta no cuentan para el máximo y no se borran. |
 | Tienda | Propia o Proveedor **exigen ciudad y dirección**, al crear y al actualizar. |
 | Tienda | La ciudad se elige por nombre y se guarda el código DANE. Sucursal solo admite números. Remitente es opcional; vacío se guarda `N/A`. |
+| Tienda | Al crear se puede poner la **foto de la tienda** (opcional). Si no sube, la tienda se crea igual y sale un aviso. Ver [Foto de la tienda](../../../components/foto-tienda.md). |
 | Tienda | No se editan: Id y nombre. Transportadora e Integración no se muestran; el dato no se borra. |
 | Rol | El nombre no se edita al actualizar. Crear pide nombre y descripción. |
 | Usuario | Se edita el `username`: de 3 a 60 caracteres, en minúsculas, sin espacios ni tildes (`a-z 0-9 . _ + -`). El servidor también lo valida y rechaza repetidos. |

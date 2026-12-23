@@ -131,7 +131,7 @@ Reglas que cumplen los tres:
 
 - **Una sola voz: Lia** (ElevenLabs), que se paga con tokens (ver más abajo); no hay selector de voz. Se llama Lia en español, Madison en
   inglés y Luana en portugués. Si el audio de Lia no llega (por ejemplo, ElevenLabs sin créditos o caído, o el navegador no lo deja
-  sonar), habla la voz básica del navegador con el mismo texto, que no gasta tokens, y la pantalla lo avisa.
+  sonar), habla la voz básica del equipo (computador o celular) con el mismo texto y en el idioma elegido, que no gasta tokens, y la pantalla lo avisa.
 - **En iPhone**, Safari bloquea el audio que empieza después de esperar al servidor. Por eso el primer toque en la pantalla abre el
   audio (un silencio) y Lia se reproduce siempre en ese mismo reproductor.
 - **Saldo en PreProd:** lo lleva la Lambda y es **uno solo: tokens**. Conversar con IA gasta tokens y cada respuesta que dice Lia también (cada letra cuesta `TOKENS_POR_CARACTER_VOZ`, 10 por defecto): la voz es lo que más gasta. El front solo muestra el saldo y lo vuelve a pedir después de cada audio.

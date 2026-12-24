@@ -84,7 +84,7 @@ Puedes tener hasta **50 webhooks por cuenta** (`409 LIMITE_WEBHOOKS`). Pueden re
 
 | Evento | Cuándo llega |
 |---|---|
-| `pedido.creado` | Se creó la guía del pedido. |
+| `pedido.creado` | Se creó la guía del pedido. En las guías creadas por la API sale cuando la etiqueta ya está lista, con `urlEtiqueta` y `etiquetaLista: true`. Si la etiqueta tarda más de 2 minutos sale igual con la URL fija y `etiquetaLista: false`. |
 | `pedido.etiqueta_lista` | La etiqueta ya está lista. Siempre trae `urlEtiqueta`. |
 | `pedido.estado_actualizado` | El estado cambió. Llega siempre, con cualquier cambio. |
 | `pedido.en_transito` | El pedido va en camino. |
@@ -99,7 +99,7 @@ Puedes tener hasta **50 webhooks por cuenta** (`409 LIMITE_WEBHOOKS`). Pueden re
 Un cambio de estado siempre genera `pedido.estado_actualizado`. Si además el estado tiene categoría (en tránsito, novedad, entregado…) y la categoría cambió, llega también el evento de esa categoría. Contra entrega y pago anticipado no son eventos: se filtran con `conRecaudo`.
 
 !!! note "Cuánto tarda un aviso"
-    Los estados vienen de la sincronización con las transportadoras, que corre varias veces al día. Un cambio puede tardar **hasta unas 4 horas** en llegar. Los eventos `pedido.creado`, `pedido.etiqueta_lista` y `pedido.anulado` salen del propio API y llegan al momento.
+    Los estados vienen de la sincronización con las transportadoras, que corre varias veces al día. Un cambio puede tardar **hasta unas 4 horas** en llegar. Los eventos `pedido.etiqueta_lista` y `pedido.anulado` salen del propio API y llegan al momento. `pedido.creado` de una guía creada por el API llega cuando su etiqueta ya está lista: normalmente **2 o 3 segundos** después de crearla, así que ya trae la dirección de la etiqueta. Si la etiqueta se atrasa, el aviso sale igual, como máximo **unos minutos** después (2 minutos de espera más el siguiente reintento), y trae `etiquetaLista: false` (la dirección llega después en `pedido.etiqueta_lista`).
 
 ## Qué recibe tu sistema
 

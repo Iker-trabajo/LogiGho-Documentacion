@@ -589,6 +589,7 @@ nav:
       - Setup local: guias/setup-local.md
       - Variables de entorno: guias/variables-entorno.md
       - Flujo de trabajo: guias/flujo-de-trabajo.md
+      - Desplegar con el agente propio de Azure: guias/agente-propio-azure.md
       - Como documentar: guias/como-documentar.md
       - Operacion de Inventario: guias/inventario-operacion.md
       - Pruebas E2E de autenticacion: guias/pruebas-autenticacion-e2e.md

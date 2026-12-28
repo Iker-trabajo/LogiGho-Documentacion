@@ -21,18 +21,21 @@ El cambio afecta a todos los pipelines a la vez y aplica desde la siguiente corr
 
 ## Cómo desplegar con el agente propio
 
-1. Pide a quien administra el agente que lo encienda.
-2. Comprueba que `POOL` valga `PC-Iker`.
-3. Lanza el pipeline como siempre: **Run pipeline**, rama `preprod`, `release/*` o `main`.
-4. La primera vez, Azure pide permiso para usar `donde-corre`: **Permit**.
+1. Comprueba que `POOL` valga `PC-Iker`.
+2. Revisa la pestaña **Jobs** del pool: lo que esté en la fila arranca en cuanto se encienda el agente.
+3. Pide a quien administra el agente que lo encienda.
+4. Lanza el pipeline como siempre: **Run pipeline**, rama `preprod`, `release/*` o `main`.
+5. Al terminar, pide que lo apaguen.
 
-## Permiso del pool
+## Permisos
 
-Cada pipeline necesita permiso para usar el pool `PC-Iker`, y Azure no lo pide en pantalla. Un administrador lo da una vez en **Project settings > Agent pools > `PC-Iker` > Security > Pipeline permissions > `+`**. Si falta, la corrida termina con:
+El pool `PC-Iker` y el grupo `donde-corre` están abiertos a todos los pipelines del proyecto (**Open access**): uno nuevo no necesita permiso. Si alguien los cierra, la corrida termina con:
 
 ```text
 Pipeline does not have permissions to use the referenced pool(s) PC-Iker
 ```
+
+Azure no pide ese permiso en pantalla. Se da en **Project settings > Agent pools > `PC-Iker` > Security**.
 
 ## Qué debe llevar un pipeline nuevo
 
@@ -55,4 +58,4 @@ pool:
 - El agente se conecta a Azure; nadie se conecta al equipo.
 - Corre en un Linux aislado, sin acceso a los archivos del equipo y con un usuario sin privilegios.
 - Vacía la carpeta de trabajo entre un trabajo y el siguiente.
-- Los permisos del pool se dan uno a uno. Abrirlo a todos dejaría correr código de un PR sin revisar en el mismo equipo por donde pasan las llaves de producción.
+- Cualquier pipeline del proyecto puede correr en él, también el CI de un PR sin revisar. Por eso se enciende solo para desplegar y se apaga al terminar.

@@ -107,6 +107,7 @@ nav:
       - Overview: backend/overview.md
       - Autenticacion (cuentas, permisos): backend/autenticacion.md
       - Cobro de servicios (Waichat y Pago a proveedores): backend/cobro-servicios/index.md
+      - Mentorias (comision por entrega): backend/mentorias/index.md
       - Lambdas .NET (Clean Architecture):
           - Filosofía del proyecto (Clean Architecture):
               - Estructura general: backend/lambdas-dotnet/estructura.md

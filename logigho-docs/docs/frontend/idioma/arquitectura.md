@@ -61,9 +61,9 @@ El arranque espera el diccionario raíz. Así el primer pintado no muestra clave
 
 ```ts
 tienda: {
-  es: unir(() => import('../../../i18n/tienda/a.es.json'), () => import('../../../i18n/tienda/b.es.json')),
-  pt: unir(() => import('../../../i18n/tienda/a.pt.json'), () => import('../../../i18n/tienda/b.pt.json')),
-  en: unir(() => import('../../../i18n/tienda/a.en.json'), () => import('../../../i18n/tienda/b.en.json')),
+  es: unir(() => import('../../../i18n/tienda/a.es.json'), () => import('../../../i18n/tienda/b.es.json'), () => import('../../../i18n/tienda/c.es.json')),
+  pt: unir(() => import('../../../i18n/tienda/a.pt.json'), () => import('../../../i18n/tienda/b.pt.json'), () => import('../../../i18n/tienda/c.pt.json')),
+  en: unir(() => import('../../../i18n/tienda/a.en.json'), () => import('../../../i18n/tienda/b.en.json'), () => import('../../../i18n/tienda/c.en.json')),
 },
 ```
 

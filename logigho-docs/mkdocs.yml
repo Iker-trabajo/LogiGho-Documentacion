@@ -506,6 +506,11 @@ nav:
                       - Componente: frontend/views/tienda/pancake-paginas/pancake-paginas.md
                   - Pedidos:
                       - Cabecera, buscador y filtros: frontend/views/tienda/pedidos/pedidos.md
+                  - Resumen de operacion:
+                      - Componente: frontend/views/tienda/dashboard-logigho/resumen-operacion.md
+                      - Reglas de calculo: frontend/views/tienda/dashboard-logigho/reglas-de-calculo.md
+                      - Datos y carga: frontend/views/tienda/dashboard-logigho/datos-y-carga.md
+                      - Excel del resumen: frontend/views/tienda/dashboard-logigho/excel-resumen.md
                   - Mis clientes:
                       - Componente: frontend/views/tienda/mis-clientes/mis-clientes.md
                       - Campos de Bloqueocliente: frontend/views/tienda/mis-clientes/bloqueocliente-campos.md
@@ -625,3 +630,4 @@ nav:
       - Cambio de idioma es/pt/en (dic 2026): changelog/idioma-2026-12.md
       - Crear pedido 1 a 1 y Pedidos (dic 2026): changelog/pedidos-2026-12.md
       - Mis clientes y bloqueo de clientes (dic 2026): changelog/clientes-2026-12.md
+      - Resumen de operacion (dic 2026): changelog/resumen-operacion-2026-12.md

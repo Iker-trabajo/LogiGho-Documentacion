@@ -67,7 +67,8 @@ src/scss/_experiencias.scss       @use de los estilos de cada experiencia
 scripts/verificar-arquitectura.mjs  reglas de dependencias (npm run test:arquitectura)
 ```
 
-Vistas con versión `aurora` hoy: `tienda/pedidos`, `dropshipping/productos`, `dropshipping/proveedores`. Las demás
+Vistas con versión `aurora` hoy: `tienda/pedidos`, `tienda/dashboard-logigho`, `tienda/mis-clientes`,
+`dropshipping/productos`, `dropshipping/proveedores`. Las demás
 se recolorean con los tokens.
 
 Un componente compartido también puede tener versión `aurora` en su propia carpeta: `src/app/components/<componente>/experiencias/aurora/`.
@@ -113,7 +114,7 @@ Siete grupos fijos, definidos en `experiencias/aurora/navegacion/riel-aurora.con
 
 | # | Grupo | Contenido |
 |---|---|---|
-| 1 | Dashboard | Enlace a `/app/tienda/dashboard` |
+| 1 | Dashboard | Enlace a `/app/tienda/dashboard` ([Resumen de operación](../views/tienda/dashboard-logigho/resumen-operacion.md)) |
 | 2 | Productos | Portafolio, Proveedores, Productos, Catálogo Compartido |
 | 3 | Operación | Pedidos, Flujo de guías, Relación de despacho, Novedades, Información de guías, Inventario, Bodegas |
 | 4 | Analítica | El módulo padre de analítica |
@@ -124,6 +125,13 @@ Siete grupos fijos, definidos en `experiencias/aurora/navegacion/riel-aurora.con
 Un grupo sin módulos permitidos no se pinta. Las pruebas exigen que el conjunto de módulos alcanzables desde el
 riel sea exactamente el del menú del usuario. En pantallas de hasta 768 px el riel es una barra inferior y el panel
 sale como hoja.
+
+## Cambio de experiencia sin salir de la pantalla
+
+Al cambiar de experiencia se abre el inicio de la nueva, porque una pantalla sin versión propia se ve a medias en
+otra. Una ruta cuya vista ya tiene versión en todas las experiencias puede quedarse donde está con
+`data: { mantenerAlCambiar: true }`; vale también si lo declara una ruta padre. Lo usan `tienda/dashboard`,
+`tienda/dashboard/power-bi` y el módulo de Dropshipping.
 
 ## Cómo agregar una versión de vista
 
@@ -174,3 +182,4 @@ Si hace falta tocar el motor, el motor está mal: se corrige el motor.
 |---|---|---|
 | 2026-11-24 | Iker Acevedo | Creación: motor y experiencia Aurora implementados en `feature/sistema-experiencias` |
 | 2026-12-06 | Yadilton Torres | Pedidos de Aurora muestra «Crear pedido 1 a 1» como página propia (`NuevoPedidoAuroraComponent`), con PDF junto a «Copiar», aviso amable si el PDF no está listo y relación de despacho a todo el ancho |
+| 2026-12-28 | Yadilton Torres | Resumen de operación con versión `aurora` y `ambar`; `mantenerAlCambiar` para quedarse en la pantalla al cambiar de experiencia |

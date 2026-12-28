@@ -24,7 +24,7 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ---
 
-## [2026-12-28] — Resumen de operación en Cuadro de Mando (front en `feature/resumen-operacion`; en desarrollo, sin subir a Azure ni a PreProd)
+## [2026-12-28] — Resumen de operación en Cuadro de Mando (front en `feature/resumen-operacion`; subida a Azure; pendiente de PR y de PreProd)
 
 ### Nuevas funcionalidades
 - **Resumen de operación** (Mi Tienda → Cuadro de Mando): cinco cifras comparadas con el mes anterior, lectura rápida y siete vistas, con filtros por ecosistema, tienda, período, días y transportadora. Los datos llegan sumados por el servidor.
@@ -35,9 +35,10 @@ Historial de cambios, nuevas funcionalidades y correcciones del sistema LogiGho.
 
 ### Correcciones
 - El tablero de Power BI ya no sale con los cuadros encimados en aurora y ámbar.
+- El menú de la experiencia clásica sale en todos los anchos: entre 768 y 991 px no se veía ni la barra ni el botón ☰.
 
 ### Documentación
-- Nuevos: [Resumen de operación](../frontend/views/tienda/dashboard-logigho/resumen-operacion.md), [Reglas de cálculo](../frontend/views/tienda/dashboard-logigho/reglas-de-calculo.md), [Datos y carga](../frontend/views/tienda/dashboard-logigho/datos-y-carga.md) y [Excel del resumen](../frontend/views/tienda/dashboard-logigho/excel-resumen.md). Actualizados: [Logi](../frontend/components/logi/logi.md), [Motor y experiencia Aurora](../frontend/experiencias/experiencia-aurora.md) e [Idioma](../frontend/idioma/arquitectura.md). Detalle: [Resumen de operación — diciembre 2026](resumen-operacion-2026-12.md).
+- Nuevos: [Resumen de operación](../frontend/views/tienda/dashboard-logigho/resumen-operacion.md), [Reglas de cálculo](../frontend/views/tienda/dashboard-logigho/reglas-de-calculo.md), [Datos y carga](../frontend/views/tienda/dashboard-logigho/datos-y-carga.md) y [Excel del resumen](../frontend/views/tienda/dashboard-logigho/excel-resumen.md). Actualizados: [Logi](../frontend/components/logi/logi.md), [Motor y experiencia Aurora](../frontend/experiencias/experiencia-aurora.md), [Idioma](../frontend/idioma/arquitectura.md) y [Menú lateral](../frontend/layout/default-layout.md). Detalle: [Resumen de operación — diciembre 2026](resumen-operacion-2026-12.md).
 
 ## [2026-12-17] — Mis clientes, bloqueo de clientes por tienda y aviso al crear guías (front en `feature/mis-clientes`; subida a Azure; pendiente de PR y de PreProd)
 

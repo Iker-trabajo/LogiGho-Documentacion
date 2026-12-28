@@ -1,7 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-10-15
-ultima_actualizacion: 2026-11-24
+ultima_actualizacion: 2026-12-28
 fecha_creacion: 2026-10-09
 ultima_actualizacion: 2026-10-09
 estado: desarrollo
@@ -146,6 +146,23 @@ El navegador solo cuenta un clic si se presiona y se suelta sobre el mismo eleme
 - **Escape** en el buscador borra lo escrito, cierra la barra y devuelve el foco a donde estaba antes del atajo.
 - Abierta con el teclado, la barra se cierra cuando el foco sale de ella, salvo que el mouse siga encima.
 
+### Qué menú sale en cada ancho
+
+| Ancho de la ventana | Menú |
+|---|---|
+| Hasta 768 px | Menú de celular, que se abre con el ☰ (`app-menu-movil`) |
+| Desde 769 px, también a media pantalla | Barra lateral |
+
+Tres valores van juntos; si se cambia uno, cambiar los demás:
+
+| Valor | Dónde | Para qué |
+|---|---|---|
+| `CONSULTA_MOVIL` = `(max-width: 768px)` | `layout/menu-movil/menu-movil.servicio.ts` | Decide qué menú se pinta. Incluye los 768 px exactos porque a ese ancho las vistas ya usan su versión de celular |
+| `$mobile-breakpoint: md` | `src/scss/_variables.scss` | Ancho desde el que CoreUI muestra la barra. Su valor de fábrica es 992 px |
+| Corte de `.sidebar-toggle-btn` | `default-header.component.scss` | El ☰ sale con el menú de celular |
+
+Al cambiar el tamaño de la ventana cambia el menú, pero la persona sigue en la misma pantalla.
+
 ### Celular
 
 | Constante | Valor | Para qué |
@@ -278,6 +295,7 @@ npx ng test --include=src/app/layout/default-layout/sidebar-interaccion.directiv
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-28 | Yadilton Torres | La barra sale desde 769 px (antes desde 992) y el menú de celular hasta 768 px: ya no hay anchos sin menú |
 | 2026-11-24 | Yadilton Torres | Seguridad de rutas con `acceso-modulos` (módulo más específico); módulos entregados a [Logi](../components/logi/logi.md), que reemplaza el botón de WhatsApp |
 | 2026-11-11 | Yadilton Torres | Formulario Accesos en LOGI antes de la guía de Red social; respaldo de la carga del usuario por `metodoGenerico`; Panel comercial en el menú |
 | 2026-10-09 | Yadilton Torres | Rediseño del menú lateral: apertura sin parpadeo con la clase `abierta`, clic que no se pierde, barrita azul y subgrupos, buscador del menú con Ctrl + B y resultados agrupados, cajón completo en celular. El comportamiento pasó a la directiva `SidebarInteraccionDirective` y los estilos a la carpeta `estilos/` (7 archivos por tema). |

@@ -119,7 +119,6 @@ Auditoría a ojo de **148 rutas a 390 px** (`revisiones/movil/` en la spec): 9 d
 | M-376 | En teléfono las tarjetas laterales del muro siguen ocultas con `display:none !important` desde `main`; decidir si deben verse |
 | M-377 | `resumen-inventario` genera una página de ~21.000 px en teléfono: necesita paginación |
 | M-374 | `estado-cuenta-mensajero` lanza un `TypeError` en cada detección de cambios (heredado de `main`) |
-| M-355 | El corte de celular del layout (767,98 px) y el de las vistas (768 px) no coinciden: a 768 px exactos no hay barra lateral |
 | M-373 | Wallet de tienda en móvil estrangulado: 13–17 cuadros perdidos al desplazar, también en `main` |
 | (sin ID) | **Safari de iPhone:** solo hay capturas WebKit de escritorio emulado (M-362) |
 
@@ -137,6 +136,7 @@ Auditoría a ojo de **148 rutas a 390 px** (`revisiones/movil/` en la spec): 9 d
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-28 | Yadilton Torres | Sale M-355 de los pendientes: el menú de celular y las vistas usan el mismo corte (ver [Menú lateral](layout/default-layout.md#que-menu-sale-en-cada-ancho)) |
 | 2026-11-23 | Iker Acevedo · redactado con Claude | Primera versión de esta página (modo básico, teléfono y correcciones de celular). |
 
 ---

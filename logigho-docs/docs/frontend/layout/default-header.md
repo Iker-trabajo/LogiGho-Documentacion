@@ -1,7 +1,7 @@
 ---
 autor: Yadilton Torres
 fecha_creacion: 2026-10-09
-ultima_actualizacion: 2026-10-09
+ultima_actualizacion: 2026-12-28
 estado: desarrollo
 nivel: 1
 ---
@@ -111,6 +111,7 @@ Clic en el avatar        → menú de cuenta → Cerrar sesión → logOut()
 
 | Fecha | Autor | Cambio |
 |---|---|---|
+| 2026-12-28 | Yadilton Torres | El ☰ sale hasta 768 px, igual que el menú de celular; en ventanas angostas un correo largo se recorta con puntos y no saca el avatar de la pantalla |
 | 2026-12-10 | Yadilton Torres | Celular: se ocultan Lista y Mensajes, la fila de acciones cabe y la página ya no se desliza de lado (`overflow-x: clip` en `.wrapper`) |
 | 2026-11-11 | Yadilton Torres | Opción "Accesos en LOGI" en el menú de cuenta (ver [Accesos en LOGI](../components/accesos-logi.md)) |
 | 2026-10-09 | Yadilton Torres | Botón "Consultar guía" con su modal (ver [Consultar Guía](../components/consulta-guia-modal.md)). |

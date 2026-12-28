@@ -51,7 +51,7 @@ pool:
 ## Límites
 
 - El agente propio atiende un trabajo a la vez; los demás esperan en la fila.
-- Todavía no tiene Docker. No corren en él: core, core-exportacion-s3, procesos-automaticos (TCC y Envía) ni los CI de novedades y core-logi-asistente.
+- Todavía no tiene Docker. No corren en él: core, core-exportacion-s3, el proceso de Envía ni los CI de procesos-automaticos, novedades y core-logi-asistente.
 
 ## Seguridad
 

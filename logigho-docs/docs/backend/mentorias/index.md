@@ -53,6 +53,7 @@ flowchart LR
 | `PUT /mentorias/mentores/{idMentor}/comision` | Controller |
 | `GET /mentorias/mentores/{idMentor}/estudiantes` | ver |
 | `GET /mentorias/usuarios?buscar=` | ver |
+| `GET /mentorias/tiendas-mentoria?buscar=` | ver |
 | `POST /mentorias/estudiantes` | estructura |
 | `GET /mentorias/estudiantes/{cognitoSub}/tiendas` | ver |
 | `DELETE /mentorias/estudiantes/{cognitoSub}` | estructura |

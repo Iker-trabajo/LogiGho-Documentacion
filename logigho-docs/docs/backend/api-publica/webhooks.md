@@ -133,6 +133,7 @@ La clave son los bytes del base64 del secreto `whsec_<base64 de 32 bytes>`. Dura
 - **Anti-SSRF** (`PoliticaDestinoWebhook`): la IP resuelta debe ser pública. Se rechazan privadas, loopback, link-local y metadata. No se siguen redirecciones. En una Lambda la política lanza si algo intenta saltársela; solo el host local de pruebas relaja la regla.
 - **La tienda debe seguir siendo de la cuenta.** El despachador lo re-verifica en cada envío. Si la tienda deja de pertenecer a la cuenta, ese webhook deja de recibir sus eventos.
 - **Datos del comprador.** El destinatario solo viaja con la aceptación de la cuenta (Ley 1581) y la casilla `incluirDestinatario` del webhook. Los registros nunca llevan nombre, teléfono ni dirección.
+- **Tiendas de un webhook creado por la API (spec 058).** Sin filtro guarda la lista de tiendas que la aplicación tiene ese día. Si la aplicación tiene acceso automático a tiendas, el webhook la sigue: el detector actualiza su lista en cada corrida (cada hora). Uno anterior con lista fija pasa a seguirla con un `PATCH` y `tiendas: []`.
 - **Pocas restricciones (Iker, 2026-12-11).** La suscripción es de la **cuenta** del portal, no de la aplicación, y ve todas sus tiendas. Hasta 50 por cuenta (el administrador sube el tope con `TopeWebhooks`), URL repetible, sin tope diario. **No cobra cuota del plan de uso.** Solo hay controles de seguridad.
 - Scope del API: `webhooks:gestionar`. Una app sin cuenta de portal recibe `403 WEBHOOKS_SIN_CUENTA`.
 

@@ -38,6 +38,8 @@ Cambiar cupo: `Logi Connect Administrador`, `Administrador`, `CEO`, `Controller`
 | `GET /admin/resumen` | Administración |
 | `GET /admin/clientes`, `/{id}`, `/{id}/cupo`, `/{id}/aplicaciones` | Administración (incluye `Controller`, solo lectura) |
 | `PUT /admin/clientes/{id}/tope-aplicaciones` (1 a 100), `PUT .../estado`, `POST .../aplicaciones/{appId}/inactivar` | Administración completa (no `Controller`) |
+| `GET /admin/ecosistemas` | Administración. Ecosistemas con tiendas activas, tal como están escritos |
+| `PUT /admin/clientes/{id}/aplicaciones/{appId}/acceso-tiendas` | Administración completa. Ver [Acceso automático a tiendas](#acceso-automatico-a-tiendas) |
 | `GET /admin/pedidos`, `/{id}` | Todos los pedidos del API, con cliente |
 | `GET /admin/solicitudes`, `POST .../{id}/revision`, `POST .../{id}/resolver` | Administración; el área se filtra antes de paginar |
 
@@ -68,6 +70,29 @@ Cambiar cupo: `Logi Connect Administrador`, `Administrador`, `CEO`, `Controller`
 - El secreto y la llave pasan por memoria hacia la respuesta: no se guardan ni van a logs ni a auditoría.
 - Tope de aplicaciones por defecto: 10.
 - En producción sin pool de pruebas **no** se crean credenciales de "prueba" (crearían guías reales).
+
+## Acceso automático a tiendas {#acceso-automatico-a-tiendas}
+
+Regla por aplicación para que reciba sola las tiendas nuevas (spec 058). Se guarda en `ApiClientes.AccesoTiendas`; sin el campo, la aplicación es manual.
+
+```json
+{ "modo": "ecosistemas", "ecosistemas": ["BTK"], "operar": false }
+```
+
+| Campo | Regla |
+|---|---|
+| `modo` | `manual`, `ecosistemas` o `todas` |
+| `ecosistemas` | Solo con `ecosistemas`: de 1 a 100. La comparación es exacta: «PRUEBAS» y «Pruebas» son dos |
+| `operar` | Obligatorio si no es manual. `false`: en las tiendas automáticas solo consulta. `true` no agrega permisos: los scopes siguen mandando |
+
+- El reconciliador agrega las tiendas activas que cumplen, cada 5 minutos, y también al guardar la regla. Las marca con `Tiendas[].Origen = "auto"`.
+- Sale la tienda automática que cambia de ecosistema. La que pasa a inactiva se queda, para seguir consultando sus pedidos.
+- Las elegidas a mano no se tocan. El dueño de la aplicación solo cambia esas.
+- Volver a `manual` quita las automáticas. Todo cambio de regla queda en la auditoría como `aplicacion.acceso-tiendas`.
+- Las tiendas quedan en la aplicación, nunca en el usuario (`Users.tiendas`).
+
+!!! warning "Antes de volver a una versión anterior"
+    Pasa a `manual` las aplicaciones con regla. El código anterior no conoce `Origen` y dejaría operar en las tiendas de solo consulta.
 
 ## Solicitudes
 

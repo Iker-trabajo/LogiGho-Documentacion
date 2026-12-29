@@ -1,5 +1,16 @@
 # API pública de pedidos y Logi Connect — diciembre 2026
 
+## [2026-12-29] — Acceso automático a tiendas por aplicación (spec 058)
+
+**Estado:** API construida en rama, sin desplegar. Falta la pantalla del panel administrativo.
+
+- Administración puede dar a una aplicación todas las tiendas, o las de unos ecosistemas; las nuevas entran solas cada 5 minutos.
+- Nuevos `GET /portal/v1/admin/ecosistemas` y `PUT /portal/v1/admin/clientes/{id}/aplicaciones/{appId}/acceso-tiendas`.
+- `GET /v1/tiendas` suma `soloConsulta`; error nuevo `403 TIENDA_SOLO_CONSULTA`.
+- Los webhooks creados por la API sin filtro de tiendas siguen a la aplicación si tiene regla.
+
+Documentación: [Backend del portal](../backend/api-publica/portal-backend.md#acceso-automatico-a-tiendas) · [Avisos automáticos](../backend/api-publica/webhooks.md).
+
 ## [2026-12-18] — Clientes de la tienda por API y `pedido.creado` con la etiqueta (spec 056)
 
 **Estado:** construido en ramas, sin desplegar. El refresco nocturno nace apagado (`clientes_refresco_habilitado = false`).

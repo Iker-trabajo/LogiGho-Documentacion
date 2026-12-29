@@ -3,7 +3,7 @@
 Un **mentor** trae vendedores (sus **estudiantes**) a LogiGho y gana una comisión por cada guía **entregada** de las tiendas de sus estudiantes. La comisión la asume LogiGho: la tienda del estudiante no paga nada.
 
 !!! warning "Estado al 2026-12-28"
-    El código está en la rama de liberación y se está probando en PreProd. **Aún no está en producción.** El registro automático con el link del mentor y el paso de los referidos antiguos a mentoría son entregas siguientes.
+    El código está en la rama de liberación y se está probando en PreProd. **Aún no está en producción.** El vínculo automático por link está construido y sin desplegar. El paso de los referidos antiguos a mentoría es una entrega siguiente.
 
 ## Quién hace qué
 
@@ -33,13 +33,40 @@ El pago lo hace `ApiLambdaLiquidacionesLogighoAOT` en el [motor legacy](../lambd
 
 ```mermaid
 flowchart LR
-    A[Comercial crea el mentor] --> B[Controller define la comisión]
-    B --> C[Comercial agrega estudiantes y asigna tiendas]
-    C --> D[La tienda despacha y la guía se entrega]
+    A[Comercial crea el mentor] --> A2[Rol Mentor y aviso en la campana]
+    A2 --> B[Controller define la comisión]
+    B --> B2[Correo de bienvenida con link y comisión]
+    B2 --> C[Estudiantes se registran con el link]
+    C --> C2[Cada 15 min se vinculan ellos y sus tiendas nuevas]
+    C2 --> D[La tienda despacha y la guía se entrega]
     D --> E[Liquidaciones paga a la tienda de mentoría]
     D --> F[Resumen mensual de pedidos]
     F --> G[El mentor ve sus conteos en Mi mentoría]
 ```
+
+## Avisos al mentor
+
+- **Al crearlo:** se le suma el rol `Mentor` sin tocar los demás y recibe una notificación en la campana. No lleva montos. Si tenía la sesión abierta, debe volver a entrar para ver «Mi mentoría».
+- **Al fijar su comisión por primera vez:** recibe **un solo** correo con su link y lo que gana. Los cambios siguientes no mandan correo.
+- Si el correo falla, la comisión queda guardada y la pantalla lo dice. Guardarla de nuevo lo reintenta.
+
+## Vínculo automático por link
+
+El link es `https://www.logigho.com/app/registro?mentor=CODIGO`. El registro guarda el código en el usuario y un reloj (EventBridge, cada 15 minutos) invoca la misma lambda, que:
+
+1. Vincula como estudiante a quien tenga el código de un mentor **activo**.
+2. Asigna a ese mentor las tiendas que el estudiante haya creado **después** de su alta. Aplica también a los estudiantes agregados a mano.
+
+Una asignación empieza a pagar comisión, así que ante la duda no asigna y la tienda queda como «Asignable» para que decida una persona:
+
+| No se asigna sola | Por qué |
+|---|---|
+| Tienda anterior al alta del estudiante | No la trajo el mentor |
+| Compartida con alguien que no es estudiante de ese mentor | No es claro de quién es |
+| Quitada antes por un administrador | Se respeta su decisión |
+| Con referido activo, de mentoría o con nombre repetido | Regla de asignación |
+
+Tampoco se vuelve a vincular a un estudiante que un administrador quitó. Un código mal escrito se ignora y el registro sigue normal.
 
 ## Lambda y rutas
 
@@ -94,7 +121,7 @@ El mentor **nunca** ve dinero, saldos, correos, teléfonos ni datos de clientes 
 
 ## Puesta en marcha por entorno
 
-1. Terraform `environments/<entorno>/mentorias`: lambda, rutas, alarmas y rol de despliegue.
+1. Terraform `environments/<entorno>/mentorias`: lambda, rutas, alarmas, reloj de vínculo y rol de despliegue. El grupo de variables del pipeline necesita `RESEND_API_KEY` (cifrada): sin ella el despliegue se detiene.
 2. Publicar el API Gateway (`create-deployment`) **antes** del despliegue: la prueba de humo espera 401 y, sin publicar, la ruta responde 403.
 3. Pipeline `Lambdas-Mentorias-CD-PreProd` o `Lambdas-Mentorias-CD-Prod`.
 4. Índices únicos de las colecciones y registros de menú (`Modulo`) con el rol `Mentor`.

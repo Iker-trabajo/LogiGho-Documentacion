@@ -80,6 +80,7 @@ Tampoco se vuelve a vincular a un estudiante que un administrador quitó. Un có
 | `PUT /mentorias/mentores/{idMentor}/comision` | Controller |
 | `GET /mentorias/mentores/{idMentor}/estudiantes` | ver |
 | `GET /mentorias/usuarios?buscar=` | ver |
+| `GET /mentorias/tiendas-mentoria?buscar=` | ver |
 | `POST /mentorias/estudiantes` | estructura |
 | `GET /mentorias/estudiantes/{cognitoSub}/tiendas` | ver |
 | `DELETE /mentorias/estudiantes/{cognitoSub}` | estructura |
@@ -88,6 +89,7 @@ Tampoco se vuelve a vincular a un estudiante que un administrador quitó. Un có
 | `GET /mentorias/historial` | ver |
 | `GET /mentorias/mi-organigrama` | Mentor |
 | `GET /mentorias/mi-organigrama/ventas?desde=&hasta=` | Mentor |
+| `GET /mentorias/mi-organigrama/ganancias` | Mentor |
 
 Las listas paginan con `pagina` y `tamano` (20 por defecto, máximo 100). Los errores responden `{ "error": "codigo", "mensaje": "texto" }`.
 
@@ -102,6 +104,8 @@ Las listas paginan con `pagina` y `tamano` (20 por defecto, máximo 100). Los er
 
 Los conteos del mentor salen de `ResumenMensualPedidos`, que ya viene sumado por tienda y mes. `ventas` son los pedidos **no anulados**.
 
+La ganancia del mentor sale de `LiquidacionesLogigho` (solo los registros con su `IdMentor`), sumada por mes de liquidación. Necesita el índice `ix_IdMentor` creado antes de desplegar.
+
 ## Pantallas
 
 ### Administración → Mentorías
@@ -112,19 +116,20 @@ Para crear un mentor, su tienda de mentoría debe existir antes y ser de tipo `M
 
 ### Mi mentoría
 
-- **Resumen del periodo:** ventas y en qué quedaron: entregadas, en curso o devueltas. `En curso` son las ventas que todavía no terminan.
-- **Ventas por mes**, hasta 12 meses.
-- **Organigrama:** el mentor, su tienda de mentoría, sus estudiantes y sus tiendas propias.
-- **Estudiantes y sus tiendas:** al tocar una tienda, el resumen muestra solo sus cifras.
+- **Tu red:** el mentor en el centro y sus estudiantes alrededor. Quien más vende se ve más grande y más cerca. Tocar a un estudiante muestra sus cifras; tocar el centro vuelve a toda la red. El «+» abre una tarjeta con el enlace para invitar.
+- **Tu equipo:** los tres estudiantes que más venden en el periodo.
+- **Periodo:** este mes, 3, 6 o 12 meses, o «Ver todo» (hasta 5 años).
+- **Tu ganancia:** lo que se le ha liquidado por la mentoría en el periodo. Siempre llega oculta y se consulta solo al tocar el ojo.
+- **Mes a mes** y **Quién mueve tu red:** cada estudiante se abre en el resumen de sus tiendas.
 
-El mentor **nunca** ve dinero, saldos, correos, teléfonos ni datos de clientes finales. La respuesta se arma con una lista cerrada de campos y una prueba exige ese conjunto exacto.
+El único dinero que ve el mentor es **su propia comisión**. **Nunca** ve recaudos, fletes, saldos, correos, teléfonos ni datos de clientes finales de sus estudiantes. La respuesta se arma con una lista cerrada de campos y una prueba exige ese conjunto exacto.
 
 ## Puesta en marcha por entorno
 
 1. Terraform `environments/<entorno>/mentorias`: lambda, rutas, alarmas, reloj de vínculo y rol de despliegue. El grupo de variables del pipeline necesita `RESEND_API_KEY` (cifrada): sin ella el despliegue se detiene.
 2. Publicar el API Gateway (`create-deployment`) **antes** del despliegue: la prueba de humo espera 401 y, sin publicar, la ruta responde 403.
 3. Pipeline `Lambdas-Mentorias-CD-PreProd` o `Lambdas-Mentorias-CD-Prod`.
-4. Índices únicos de las colecciones y registros de menú (`Modulo`) con el rol `Mentor`.
+4. Índices de las colecciones (incluidos `Users.codigoMentor` y `LiquidacionesLogigho.IdMentor`) y registros de menú (`Modulo`) con el rol `Mentor`. Van **antes** del despliegue de la lambda.
 5. Confirmar el correo de suscripción a las alarmas.
 
 **Comprobación:** `GET /mentorias/mentores` sin token debe responder 401. Un 502 indica que la lambda todavía tiene el código inicial de Terraform.

@@ -595,6 +595,7 @@ nav:
       - Pruebas E2E de autenticacion: guias/pruebas-autenticacion-e2e.md
       - Pruebas de novedades (distancia y reportes): guias/novedades-distancia-reportes-pruebas.md
       - PreProd, API HTTP y API REST: guias/apis-preprod-http-rest.md
+      - PreProd en otra cuenta AWS: guias/preprod-otra-cuenta.md
       - Rediseno La Red, validacion en PreProd y salida: guias/rediseno-la-red-validacion-y-salida.md
       - Rediseno La Red, rollback y hotfix: guias/rediseno-la-red-rollback-y-hotfix.md
 

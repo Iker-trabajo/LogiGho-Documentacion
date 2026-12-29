@@ -59,6 +59,7 @@ Cada elemento de `errores[]` trae `campo` (ruta del campo, como `productos[1].ca
 | 403 | `SCOPE_INSUFICIENTE` | El token no tiene el permiso del endpoint. | Usa una aplicación con ese permiso. |
 | 403 | `IP_NO_PERMITIDA` | La IP de origen no está permitida. | Llama desde un servidor permitido o pide agregar la IP. |
 | 403 | `TIENDA_NO_PERMITIDA` | La tienda no es de tu cuenta, o no tiene cupo configurado. | Usa una tienda de `GET /v1/tiendas`. |
+| 403 | `TIENDA_SOLO_CONSULTA` | Tu aplicación solo puede consultar esa tienda. | Usa una tienda con `soloConsulta: false` en `GET /v1/tiendas`. |
 | 403 | `TRANSPORTADORA_NO_PERMITIDA` | Tu cuenta no tiene esa transportadora. | Elige otra o pídela a LogiGho. |
 | 403 | `PRODUCTO_NO_PERMITIDO` | Un producto no está disponible para la tienda. | Revisa los productos. |
 | 403 | `CUPO_SUSPENDIDO` | El cupo de la tienda está suspendido. | Contacta a LogiGho. |

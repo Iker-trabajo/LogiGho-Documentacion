@@ -352,7 +352,7 @@ La etiqueta se genera en segundo plano, en el formato que elegiste al crear el p
 `GET /v1/tiendas`:
 
 ```json
-{ "tiendas": [ { "idTienda": 9001, "nombre": "Mi tienda", "transportadoras": ["ENVIA", "INTERRAPIDISIMO"] } ] }
+{ "tiendas": [ { "idTienda": 9001, "nombre": "Mi tienda", "transportadoras": ["ENVIA", "INTERRAPIDISIMO"], "soloConsulta": false } ] }
 ```
 
 `GET /v1/transportadoras`:
@@ -361,7 +361,7 @@ La etiqueta se genera en segundo plano, en el formato que elegiste al crear el p
 { "transportadoras": ["ENVIA", "INTERRAPIDISIMO", "SERVIENTREGA", "TCC"] }
 ```
 
-Es la forma de saber qué `tiendaId` y qué transportadoras puedes enviar.
+Es la forma de saber qué `tiendaId` y qué transportadoras puedes enviar. En una tienda con `soloConsulta: true` puedes ver los pedidos, pero no crear guías (`403 TIENDA_SOLO_CONSULTA`).
 
 ## Saldo y cupo
 
